@@ -14,16 +14,18 @@
  *   'both'    — both toolbars (default)
  */
 import type { WeaveEditorOptions, EditorSelection } from './types'
-import { el, sanitizeHtml, prettyHtml, countWords, normalizeHeight, youtubeId, vimeoId, debounce, escapeAttr } from './utils'
+import { el, sanitizeHtml, prettyHtml, countWords, normalizeHeight, videoEmbedUrl, imageSource, fileToDataUrl, debounce, escapeAttr } from './utils'
 import { commands, enableStyleWithCSS } from './commands'
 import { buildToolbar, buildFloatingToolbar, updateActiveStates, closeAllDropdowns, DEFAULT_TOOLBAR, FLOATING_TOOLBAR } from './toolbar'
 import { FloatingToolbarController } from './floating'
 import { ModalManager } from './modals'
+import { ObjectControls, resizeHandle } from './resize'
 import { getIcon } from './icons'
 
 let instanceId = 0
 
 export class WeaveEditor {
+  private objects: ObjectControls
   private target: HTMLElement
   private originalTextarea: HTMLTextAreaElement | null = null
   private options: WeaveEditorOptions
@@ -140,6 +142,9 @@ export class WeaveEditor {
 
     this.root.appendChild(editorWrap)
 
+    this.objects = new ObjectControls(this.editable, this.root, () => this.emitChange())
+    this.root.append(this.objects.ui)
+
     // Footer with word count
     if (this.options.wordCount) {
       this.footerEl = el('div', { class: 'weave-footer' })
@@ -149,6 +154,17 @@ export class WeaveEditor {
       this.footerEl.appendChild(hint)
       this.root.appendChild(this.footerEl)
     }
+
+    const grip = resizeHandle('Resize editor height', () => (this.isCodeView ? this.codeViewEl : this.editable)?.offsetHeight || 300, height => {
+      if (!this.isFullscreen) {
+        this.root.style.setProperty('--weave-height', `${Math.max(120, Math.min(1200, Math.round(height)))}px`)
+        this.root.classList.add('weave-user-resized')
+        this.floatingCtrl?.hide()
+        this.objects.refresh()
+      }
+    }, () => {}, true)
+    grip.className = 'weave-editor-grip'
+    this.root.append(grip)
 
     // Floating toolbar
     if (mode === 'floating' || mode === 'both') {
@@ -160,10 +176,10 @@ export class WeaveEditor {
     // Modals
     this.modals = new ModalManager({
       onInsertLink: (url, text, targetBlank) => this.insertLink(url, text, targetBlank),
-      onInsertImage: (url, alt) => this.insertImage(url, alt),
+      onInsertImage: (url, alt, caption) => this.insertImage(url, alt, caption),
       onInsertVideo: (url) => this.insertVideo(url),
       onInsertTable: (rows, cols) => this.insertTable(rows, cols),
-      onUploadImage: this.options.onImageUpload ? (file) => this.options.onImageUpload!(file, this) : undefined
+      onUploadImage: (file) => this.resolveImageUpload(file)
     })
 
     // Mount
@@ -207,6 +223,7 @@ export class WeaveEditor {
 
   /** Set HTML content */
   setValue(html: string): this {
+    this.objects.clear()
     const clean = this.options.sanitize ? sanitizeHtml(html) : html
     this.editable.innerHTML = clean || '<p><br></p>'
     if (this.codeViewEl) this.codeViewEl.value = prettyHtml(clean)
@@ -272,7 +289,7 @@ export class WeaveEditor {
       case 'insertHorizontalRule': result = commands.insertHorizontalRule(); break
       case 'undo': result = commands.undo(); break
       case 'redo': result = commands.redo(); break
-      case 'formatBlock': result = commands.formatBlock(value || 'p'); break
+      case 'formatBlock': result = this.toggleBlock(value || 'p'); break
       case 'fontName': result = commands.fontName(value || 'Arial'); break
       case 'fontSize': result = commands.fontSize(value || '16px'); break
       case 'foreColor': result = commands.foreColor(value || '#000000'); break
@@ -285,6 +302,7 @@ export class WeaveEditor {
         try { result = (document as any).execCommand(name, false, value ?? null) } catch { result = false }
     }
     this.saveSelection()
+    this.objects.refresh()
     this.refreshStates()
     this.emitChange()
     return result
@@ -296,18 +314,18 @@ export class WeaveEditor {
   }
 
   insertHTML(html: string): this {
+    if (this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return this
     this.restoreSelection()
     commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
     this.emitChange()
     return this
   }
 
-  insertImage(url: string, alt = ''): this {
-    this.restoreSelection()
-    const html = `<img src="${escapeAttr(url)}" alt="${escapeAttr(alt)}" loading="lazy" />`
-    commands.insertHTML(html + '<p><br></p>')
-    this.emitChange()
-    return this
+  insertImage(url: string, alt = '', caption = ''): this {
+    const source = imageSource(url)
+    if (!source || this.isCodeView || !this.editable.isContentEditable) return this
+    const img = `<img src="${escapeAttr(source)}" alt="${escapeAttr(alt)}">`
+    return this.insertHTML(caption ? `<figure class="weave-image-figure">${img}<figcaption class="weave-image-caption">${escapeAttr(caption)}</figcaption></figure><p><br></p>` : img)
   }
 
   insertLink(url: string, text?: string, targetBlank = true): this {
@@ -329,13 +347,9 @@ export class WeaveEditor {
 
   insertVideo(url: string): this {
     this.restoreSelection()
-    let embedUrl: string | null = null
-    const yt = youtubeId(url)
-    const vm = vimeoId(url)
-    if (yt) embedUrl = `https://www.youtube-nocookie.com/embed/${yt}`
-    else if (vm) embedUrl = `https://player.vimeo.com/video/${vm}`
+    const embedUrl = videoEmbedUrl(url)
     if (!embedUrl) return this
-    const html = `<div class="weave-video-wrap"><iframe src="${embedUrl}" width="100%" height="315" frameborder="0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Embedded video"></iframe></div><p><br></p>`
+    const html = `<div class="weave-video-wrap"><iframe src="${escapeAttr(embedUrl)}" width="100%" height="315" frameborder="0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Embedded video"></iframe></div><p><br></p>`
     commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
     this.emitChange()
     this.options.onVideoInsert?.(url, this)
@@ -361,30 +375,27 @@ export class WeaveEditor {
 
   /** Upload image file via callback or imageUploadUrl, then insert */
   async uploadImage(file: File): Promise<string> {
-    if (this.options.onImageUpload) {
-      const url = await this.options.onImageUpload(file, this)
-      this.insertImage(url)
-      return url
-    }
-    if (this.options.imageUploadUrl) {
-      const form = new FormData()
-      form.append(this.options.imageUploadField || 'file', file)
-      const res = await fetch(this.options.imageUploadUrl, { method: 'POST', body: form })
-      if (!res.ok) throw new Error(`Upload failed: ${res.status}`)
-      const data = await res.json().catch(() => ({}))
-      const url = data.url || data.src || data.path || ''
-      if (url) this.insertImage(url)
-      return url
-    }
-    // Fallback: data URL (demo only)
-    const { fileToDataUrl } = await import('./utils')
-    const url = await fileToDataUrl(file)
-    this.insertImage(url)
+    const url = await this.resolveImageUpload(file)
+    if (!this.isDestroyed && url) this.insertImage(url)
+    return url
+  }
+
+  private async resolveImageUpload(file: File): Promise<string> {
+    if (this.options.onImageUpload) return this.options.onImageUpload(file, this)
+    if (!this.options.imageUploadUrl) return fileToDataUrl(file)
+    const form = new FormData()
+    form.append(this.options.imageUploadField || 'file', file)
+    const res = await fetch(this.options.imageUploadUrl, { method: 'POST', body: form })
+    if (!res.ok) throw new Error(`Upload failed: ${res.status}`)
+    const data = await res.json()
+    const url = data.url || data.src || data.path
+    if (typeof url !== 'string' || !url) throw new Error('Missing image URL')
     return url
   }
 
   toggleCodeView(): this {
     if (!this.codeViewEl) return this
+    this.objects.clear()
     this.isCodeView = !this.isCodeView
     if (this.isCodeView) {
       this.codeViewEl.value = prettyHtml(this.editable.innerHTML)
@@ -407,6 +418,7 @@ export class WeaveEditor {
   toggleFullscreen(): this {
     this.isFullscreen = !this.isFullscreen
     this.root.classList.toggle('weave-fullscreen', this.isFullscreen)
+    this.objects.refresh()
     if (this.isFullscreen) {
       document.body.style.overflow = 'hidden'
     } else {
@@ -430,6 +442,7 @@ export class WeaveEditor {
     if (opts.readonly !== undefined || opts.disabled !== undefined) {
       const ro = opts.readonly || opts.disabled
       this.editable.contentEditable = ro ? 'false' : 'true'
+      if (ro) this.objects.clear()
       this.root.classList.toggle('weave-readonly', !!ro)
     }
     if (opts.theme !== undefined) {
@@ -446,12 +459,14 @@ export class WeaveEditor {
 
   disable(): this {
     this.editable.contentEditable = 'false'
+    this.objects.clear()
     this.root.classList.add('weave-disabled')
     return this
   }
 
   setReadonly(readonly: boolean): this {
     this.editable.contentEditable = readonly ? 'false' : 'true'
+    if (readonly) this.objects.clear()
     this.root.classList.toggle('weave-readonly', readonly)
     return this
   }
@@ -555,6 +570,7 @@ export class WeaveEditor {
     }, 80)
 
     this.addListener(this.editable, 'input', () => {
+      this.objects.refresh()
       this.syncTextarea()
       this.updateWordCount()
       debouncedChange()
@@ -609,7 +625,8 @@ export class WeaveEditor {
     // Click on links inside editor should not navigate
     this.addListener(this.editable, 'click', (e) => {
       const target = e.target as HTMLElement
-      if (target.tagName === 'A') e.preventDefault()
+      if (target.closest('a')) e.preventDefault()
+      this.objects.select(target, target.tagName === 'IMG')
     })
 
     // Code view sync
@@ -622,11 +639,9 @@ export class WeaveEditor {
     // Global selection change (for floating toolbar)
     this.addListener(document, 'selectionchange', () => {
       const sel = window.getSelection()
-      if (!sel || sel.isCollapsed) {
-        // Only hide if selection left the editor
-        if (sel && !this.editable.contains(sel.anchorNode)) {
-          this.floatingCtrl?.hide()
-        }
+      if (!sel || sel.isCollapsed || !this.editable.contains(sel.anchorNode) || !this.editable.contains(sel.focusNode)) {
+        this.floatingCtrl?.hide()
+        if (sel && this.editable.contains(sel.anchorNode)) this.saveSelection()
         return
       }
       if (sel.anchorNode && this.editable.contains(sel.anchorNode)) {
@@ -635,8 +650,9 @@ export class WeaveEditor {
     })
 
     // Hide floating on scroll/resize of root
-    this.addListener(window, 'resize', () => this.floatingCtrl?.hide())
-    this.addListener(this.editable, 'scroll', () => this.floatingCtrl?.hide(), { passive: true })
+    this.addListener(window, 'resize', () => { this.objects.refresh(); this.floatingCtrl?.scheduleShow() })
+    this.addListener(this.editable, 'scroll', () => { this.objects.refresh(); this.floatingCtrl?.scheduleShow() }, { passive: true })
+    this.addListener(window, 'scroll', () => this.floatingCtrl?.scheduleShow(), { capture: true, passive: true })
 
     // ESC exits fullscreen
     this.addListener(document, 'keydown', (e) => {
@@ -647,13 +663,62 @@ export class WeaveEditor {
   }
 
   private handleKeydown(e: KeyboardEvent): void {
-    const mod = e.ctrlKey || e.metaKey
+    const mod = (e.ctrlKey || e.metaKey) && !e.altKey
+    if (e.altKey && e.key === 'Enter') {
+      const anchor = window.getSelection()?.anchorNode
+      if (this.objects.select(anchor instanceof Element ? anchor : anchor?.parentElement ?? null, true)) e.preventDefault()
+      return
+    }
+    if (e.key === 'Escape') this.objects.clear()
+    if (mod && e.shiftKey) {
+      const command = e.code === 'KeyX' || e.key.toLowerCase() === 'x' ? 'strikeThrough' : e.code === 'Period' || e.key === '>' ? 'superscript' : e.code === 'Comma' || e.key === '<' ? 'subscript' : null
+      if (command) { e.preventDefault(); this.execCommand(command); return }
+    }
     if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); this.execCommand('bold') }
     else if (mod && e.key.toLowerCase() === 'i') { e.preventDefault(); this.execCommand('italic') }
     else if (mod && e.key.toLowerCase() === 'u') { e.preventDefault(); this.execCommand('underline') }
     else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openModal('link') }
     else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); this.emitChange() }
 
+  }
+
+  private toggleBlock(value: string): boolean {
+    const tag = value.replace(/[<>]/g, '').toLowerCase()
+    const selection = window.getSelection()
+    if (!selection?.rangeCount) return commands.formatBlock(tag)
+    const range = selection.getRangeAt(0)
+    const start = range.startContainer
+    const element = start instanceof Element ? start : start.parentElement
+    const block = /^(blockquote|pre|h[1-6])$/.test(tag) ? element?.closest(tag) : null
+    if (!block || !this.editable.contains(block) || !block.contains(range.endContainer)) return commands.formatBlock(tag)
+    if (tag !== 'blockquote') return commands.formatBlock('p')
+    // Chromium can put a paragraph inside a blockquote rather than removing it.
+    const end = range.endContainer, startOffset = range.startOffset, endOffset = range.endOffset
+    const fragment = document.createDocumentFragment()
+    let paragraph: HTMLParagraphElement | null = null
+    for (const child of Array.from(block.childNodes)) {
+      if (child instanceof Element && /^(P|DIV|H[1-6]|UL|OL|PRE|TABLE|FIGURE|BLOCKQUOTE)$/.test(child.tagName)) {
+        paragraph = null
+        fragment.append(child)
+      } else {
+        if (!paragraph) { paragraph = el('p'); fragment.append(paragraph) }
+        paragraph.append(child)
+      }
+    }
+    if (!fragment.firstChild) fragment.append(el('p', {}, [el('br')]))
+    const replacement = fragment.firstChild!
+    block.replaceWith(fragment)
+    const next = document.createRange()
+    if (this.editable.contains(start) && this.editable.contains(end)) {
+      next.setStart(start, startOffset)
+      next.setEnd(end, endOffset)
+    } else {
+      next.selectNodeContents(replacement)
+      next.collapse(false)
+    }
+    selection.removeAllRanges()
+    selection.addRange(next)
+    return true
   }
 
   private openModal(type: 'link' | 'image' | 'video' | 'table'): void {

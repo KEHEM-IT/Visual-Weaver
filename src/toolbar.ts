@@ -20,12 +20,12 @@ export interface ToolbarCallbacks {
 }
 
 export const DEFAULT_TOOLBAR: string[][] = [
+  ['undo', 'redo'],
   ['style', 'font', 'fontsize', 'color'],
   ['bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'clear'],
   ['align', 'ul', 'ol', 'indent', 'outdent'],
   ['link', 'image', 'video', 'table', 'hr'],
   ['blockquote', 'code'],
-  ['undo', 'redo'],
   ['codeview', 'fullscreen']
 ]
 
@@ -322,6 +322,16 @@ export function updateActiveStates(root: HTMLElement): void {
     }
     btn.classList.toggle('weave-active', active)
     btn.setAttribute('aria-pressed', String(active))
+  }
+  const selection = window.getSelection()
+  const anchor = selection?.anchorNode
+  const element = anchor instanceof Element ? anchor : anchor?.parentElement
+  for (const [name, tag] of [['blockquote','blockquote'], ['code','pre']]) {
+    const active = !!element?.closest(tag)
+    root.querySelectorAll(`[data-command="${name}"]`).forEach(btn => {
+      btn.classList.toggle('weave-active', active)
+      btn.setAttribute('aria-pressed', String(active))
+    })
   }
   // Align active
   const alignMap: Record<string, string> = {

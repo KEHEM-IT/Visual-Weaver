@@ -2,14 +2,14 @@
  * Lightweight modals for Link / Image / Video / Table / Help.
  * No external UI library. Focus-trapped, ESC to close, Enter to submit.
  */
-import { el, escapeAttr, isUrl, youtubeId, vimeoId } from './utils'
+import { el, isUrl, imageSource, videoEmbedUrl, fileToDataUrl } from './utils'
 import { getIcon } from './icons'
 
 export type ModalType = 'link' | 'image' | 'video' | 'table' | 'help'
 
 export interface ModalCallbacks {
   onInsertLink: (url: string, text: string, targetBlank: boolean) => void
-  onInsertImage: (url: string, alt: string) => void
+  onInsertImage: (url: string, alt: string, caption: string) => void
   onInsertVideo: (url: string) => void
   onInsertTable: (rows: number, cols: number) => void
   onUploadImage?: (file: File) => Promise<string> | string
@@ -70,20 +70,22 @@ export class ModalManager {
   }
 
   close(): void {
+    const restoreFocus = this.overlay?.contains(document.activeElement)
     if (this.overlay) {
       this.overlay.remove()
       this.overlay = null
     }
-    if (this.lastFocus && document.contains(this.lastFocus)) {
+    if (restoreFocus && this.lastFocus && document.contains(this.lastFocus)) {
       this.lastFocus.focus()
     }
+    this.lastFocus = null
   }
 
   isOpen(): boolean {
     return !!this.overlay
   }
 
-  private footer(body: HTMLElement, onSubmit: () => void, submitLabel = 'Insert'): void {
+  private footer(body: HTMLElement, onSubmit: () => void, submitLabel = 'Insert'): HTMLButtonElement {
     const footer = el('div', { class: 'weave-modal-footer' })
     const cancel = el('button', { type: 'button', class: 'weave-btn-secondary' }, ['Cancel']) as HTMLButtonElement
     cancel.addEventListener('click', () => this.close())
@@ -92,12 +94,12 @@ export class ModalManager {
     footer.appendChild(cancel)
     footer.appendChild(submit)
     body.appendChild(footer)
+    return submit
   }
 
   private field(label: string, input: HTMLElement): HTMLElement {
     const wrap = el('div', { class: 'weave-field' })
-    wrap.appendChild(el('label', { class: 'weave-field-label' }, [label]))
-    wrap.appendChild(input)
+    wrap.appendChild(el('label', { class: 'weave-field-label' }, [label, input]))
     return wrap
   }
 
@@ -139,92 +141,113 @@ export class ModalManager {
   }
 
   private buildImageForm(body: HTMLElement): void {
-    const urlInput = el('input', { type: 'url', class: 'weave-input', placeholder: 'https://example.com/image.jpg' }) as HTMLInputElement
-    const altInput = el('input', { type: 'text', class: 'weave-input', placeholder: 'Alt text (for accessibility)' }) as HTMLInputElement
-    const fileInput = el('input', { type: 'file', class: 'weave-input', accept: 'image/*' }) as HTMLInputElement
-    const preview = el('div', { class: 'weave-preview', style: 'display:none' })
-    const error = el('div', { class: 'weave-error', style: 'display:none' })
-    const status = el('div', { class: 'weave-status', style: 'display:none' })
-
-    fileInput.addEventListener('change', async () => {
-      const file = fileInput.files?.[0]
-      if (!file) return
-      if (this.cb.onUploadImage) {
-        status.textContent = 'Uploading…'
-        status.style.display = 'block'
-        try {
-          const url = await this.cb.onUploadImage(file)
-          urlInput.value = url
-          preview.innerHTML = `<img src="${escapeAttr(url)}" alt="" />`
-          preview.style.display = 'block'
-          status.style.display = 'none'
-        } catch {
-          error.textContent = 'Upload failed. Please try again or paste a URL.'
-          error.style.display = 'block'
-          status.style.display = 'none'
-        }
-      } else {
-        // Fallback: read as data URL (demo only — not for production)
-        const reader = new FileReader()
-        reader.onload = () => {
-          urlInput.value = reader.result as string
-          preview.innerHTML = `<img src="${escapeAttr(reader.result as string)}" alt="" />`
-          preview.style.display = 'block'
-        }
-        reader.readAsDataURL(file)
-      }
-    })
-
-    urlInput.addEventListener('input', () => {
-      const v = urlInput.value.trim()
-      if (v) {
-        preview.innerHTML = `<img src="${escapeAttr(v)}" alt="" onerror="this.parentElement.style.display='none'" />`
-        preview.style.display = 'block'
-      } else {
-        preview.style.display = 'none'
-      }
-    })
-
-    body.appendChild(this.field('Image URL', urlInput))
-    body.appendChild(this.field('Alt text', altInput))
-    body.appendChild(this.field('Or upload a file', fileInput))
-    body.appendChild(preview)
-    body.appendChild(status)
-    body.appendChild(error)
-
-    const submit = () => {
-      const url = urlInput.value.trim()
-      if (!url) {
-        error.textContent = 'Please enter an image URL or upload a file.'
-        error.style.display = 'block'
-        return
-      }
-      this.cb.onInsertImage(url, altInput.value.trim())
+    const input = (type: string, placeholder: string) => el('input', { type, class: 'weave-input', placeholder })
+    const url = input('text', 'https://example.com/image.jpg')
+    const alt = input('text', 'Describe the image')
+    const caption = input('text', 'Optional visible caption')
+    const file = input('file', '')
+    file.accept = 'image/*'
+    const preview = el('div', { class: 'weave-preview' })
+    const status = el('p', { class: 'weave-status', role: 'status' })
+    body.append(this.field('Image URL', url), this.field('Alt text', alt), this.field('Caption', caption), this.field('Or upload a file', file), preview, status)
+    let verified: string | null = null
+    let request = 0
+    const submit = this.footer(body, () => {
+      if (!verified || submit.disabled) return
+      this.cb.onInsertImage(verified, alt.value.trim(), caption.value.trim())
       this.close()
+    }, 'Insert image')
+    submit.disabled = true
+    const clear = (text: string) => {
+      verified = null
+      submit.disabled = true
+      preview.replaceChildren()
+      status.textContent = text
+      return ++request
     }
-    this.footer(body, submit, 'Insert image')
+    const show = () => {
+      const candidate = url.value.trim()
+      const source = candidate && imageSource(candidate)
+      const id = clear(source ? 'Loading image preview…' : 'Enter a valid image URL or choose a file.')
+      if (!source) return
+      const img = el('img', { alt: 'Image preview' })
+      img.onload = () => {
+        if (id !== request || !body.isConnected || !img.naturalWidth) return
+        verified = source
+        submit.disabled = false
+        status.textContent = 'Image preview ready.'
+      }
+      img.onerror = () => {
+        if (id === request) clear('Image preview unavailable. Check the URL or choose another file.')
+      }
+      preview.append(img)
+      img.src = source
+    }
+    url.addEventListener('input', show)
+    file.addEventListener('change', async () => {
+      const selected = file.files?.[0]
+      if (!selected) return
+      url.value = ''
+      const id = clear('Preparing image preview…')
+      try {
+        const source = this.cb.onUploadImage ? await this.cb.onUploadImage(selected) : await fileToDataUrl(selected)
+        if (id !== request || !body.isConnected) return
+        url.value = source
+        show()
+      } catch {
+        if (id === request) clear('Could not prepare the image. Try another file or URL.')
+      }
+    })
   }
 
   private buildVideoForm(body: HTMLElement): void {
-    const urlInput = el('input', { type: 'url', class: 'weave-input', placeholder: 'https://www.youtube.com/watch?v=…' }) as HTMLInputElement
-    const hint = el('p', { class: 'weave-hint' }, ['Supports YouTube and Vimeo URLs. Videos are embedded responsively.'])
-    const error = el('div', { class: 'weave-error', style: 'display:none' })
-    body.appendChild(this.field('Video URL', urlInput))
-    body.appendChild(hint)
-    body.appendChild(error)
-
-    const submit = () => {
-      const url = urlInput.value.trim()
-      if (!url || (!youtubeId(url) && !vimeoId(url))) {
-        error.textContent = 'Please enter a valid YouTube or Vimeo URL.'
-        error.style.display = 'block'
-        return
-      }
-      this.cb.onInsertVideo(url)
+    const url = el('input', { type: 'url', class: 'weave-input', placeholder: 'Public YouTube, Vimeo or Facebook URL' })
+    const load = el('button', { type: 'button', class: 'weave-btn-secondary' }, ['Load preview'])
+    const preview = el('div', { class: 'weave-preview' })
+    const status = el('p', { class: 'weave-status', role: 'status' }, ['Load the preview and verify that the video plays before inserting.'])
+    const confirm = el('input', { type: 'checkbox' })
+    confirm.disabled = true
+    const label = el('label', { class: 'weave-check' }, [confirm, 'I verified that this preview plays'])
+    body.append(this.field('Video URL', url), load, preview, status, label)
+    let candidate = ''
+    const submit = this.footer(body, () => {
+      if (submit.disabled || !candidate || candidate !== url.value.trim()) return
+      this.cb.onInsertVideo(candidate)
       this.close()
+    }, 'Insert video')
+    const reset = () => {
+      candidate = ''
+      confirm.checked = false
+      confirm.disabled = true
+      submit.disabled = true
+      preview.replaceChildren()
     }
-    urlInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit() })
-    this.footer(body, submit, 'Insert video')
+    reset()
+    url.addEventListener('input', () => { reset(); status.textContent = 'Load the preview to continue.' })
+    load.addEventListener('click', () => {
+      reset()
+      const original = url.value.trim()
+      const embed = videoEmbedUrl(original)
+      if (!embed) { status.textContent = 'Enter a supported public video URL.'; return }
+      const frame = el('iframe', { title: 'Video preview', allowfullscreen: '', referrerpolicy: 'strict-origin-when-cross-origin' })
+      status.textContent = 'Loading video preview…'
+      const timeout = window.setTimeout(() => {
+        if (frame.isConnected) { reset(); status.textContent = 'Video preview timed out. Try loading it again.' }
+      }, 15000)
+      frame.addEventListener('load', () => {
+        window.clearTimeout(timeout)
+        if (!frame.isConnected) return
+        // Cross-origin players can load an error page; the user must test playback.
+        candidate = original
+        confirm.disabled = false
+        status.textContent = 'Try playing the video. If it is blocked or unavailable, leave the box unchecked.'
+      })
+      frame.addEventListener('error', () => { window.clearTimeout(timeout); if (frame.isConnected) { reset(); status.textContent = 'Video preview unavailable.' } })
+      frame.src = embed
+      preview.append(frame)
+    })
+    confirm.addEventListener('change', () => { submit.disabled = !candidate || !confirm.checked || confirm.disabled })
+    url.addEventListener('keydown', e => { if (e.key === 'Enter') load.click() })
   }
 
   private buildTableForm(body: HTMLElement): void {
@@ -254,6 +277,9 @@ export class ModalManager {
       ['Ctrl / Cmd + B', 'Bold'],
       ['Ctrl / Cmd + I', 'Italic'],
       ['Ctrl / Cmd + U', 'Underline'],
+      ['Ctrl / Cmd + Shift + X', 'Strikethrough'],
+      ['Ctrl / Cmd + Shift + .', 'Superscript'],
+      ['Ctrl / Cmd + Shift + ,', 'Subscript'],
       ['Ctrl / Cmd + K', 'Insert link'],
       ['Ctrl / Cmd + Z / Y', 'Undo / Redo'],
       ['Enter', 'New paragraph'],

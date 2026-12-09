@@ -461,3 +461,24 @@
     --weave-code-bg: #111827;
   }
 }
+
+/* Object selection controls are outside the saved HTML. */
+.weave-object-tools { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:8px; padding:5px 10px; border-top:1px solid var(--weave-border); background:var(--weave-toolbar-bg); }
+.weave-object-tools[hidden], .weave-object-outline[hidden] { display:none; }
+.weave-object-tools button, .weave-editor-grip { font:inherit; color:inherit; background:var(--weave-toolbar-bg); border:1px solid var(--weave-border); border-radius:4px; }
+.weave-object-tools button { padding:2px 8px; cursor:pointer; }
+.weave-object-tools button:first-of-type { cursor:ew-resize; touch-action:none; }
+.weave-object-outline { position:absolute; pointer-events:none; z-index:2; outline:2px solid var(--weave-primary); outline-offset:-2px; }
+.weave-editor-grip { display:block; width:100%; min-height:20px; line-height:1; flex:none; cursor:ns-resize; touch-action:none; border-radius:0; border-width:1px 0 0; color:var(--weave-fg); }
+.weave-fullscreen .weave-editor-grip { display:none; }
+.weave-user-resized:not(.weave-fullscreen) .weave-editable,
+.weave-user-resized:not(.weave-fullscreen) .weave-codeview { height:var(--weave-height); max-height:var(--weave-height); }
+.weave-editable { overflow-x:auto; }
+.weave-editable .weave-image-figure { margin:12px 0; }
+.weave-image-caption { color:var(--weave-caption-color, inherit); font-size:var(--weave-caption-size, .875em); text-align:var(--weave-caption-align, center); margin:2px 0 12px; opacity:.8; }
+.weave-preview iframe { display:block; width:100%; aspect-ratio:16 / 9; border:0; background:#101010; }
+.weave-btn-primary:disabled { opacity:.5; cursor:not-allowed; }
+.weave-floating-toolbar .weave-dropdown-menu { top:calc(100% + 6px); bottom:auto; }
+.weave-floating-toolbar.weave-floating-above .weave-dropdown-menu { bottom:calc(100% + 6px); top:auto; }
+.weave-floating-toolbar { max-width:calc(100% - 8px); flex-wrap:wrap; overflow:visible; border-radius:12px; }
+.weave-editable table[style] :is(th,td) { min-width:0; overflow-wrap:anywhere; }

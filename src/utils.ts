@@ -72,8 +72,8 @@ export function sanitizeHtml(html: string): string {
     }
     if (tag === 'iframe') {
       const src = node.getAttribute('src') || ''
-      // Only allow known embed hosts
-      if (!/^(https?:\/\/)?(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com|www\.dailymotion\.com)/.test(src)) {
+      node.removeAttribute('srcdoc')
+      if (!isAllowedEmbed(src)) {
         toRemove.push(node)
       } else {
         node.setAttribute('loading', 'lazy')
@@ -132,6 +132,45 @@ export function youtubeId(url: string): string | null {
 export function vimeoId(url: string): string | null {
   const m = url.match(/vimeo\.com\/(\d+)/)
   return m ? m[1] : null
+}
+
+export function isAllowedEmbed(value: string): boolean {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) return false
+    return ((url.hostname === 'www.youtube-nocookie.com' || url.hostname === 'www.youtube.com') && /^\/embed\/[\w-]{11}$/.test(url.pathname)) ||
+      (url.hostname === 'player.vimeo.com' && /^\/video\/\d+$/.test(url.pathname)) ||
+      (url.hostname === 'www.facebook.com' && url.pathname === '/plugins/video.php')
+  } catch { return false }
+}
+
+export function videoEmbedUrl(value: string): string | null {
+  try {
+    const url = new URL(value)
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port) return null
+    const host = url.hostname.replace(/^www\./, '')
+    if (['youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'youtu.be'].includes(host)) {
+      const parts = url.pathname.split('/')
+      const id = host === 'youtu.be' ? parts[1] : url.pathname === '/watch' ? url.searchParams.get('v') : ['shorts','embed','live'].includes(parts[1]) ? parts[2] : null
+      return id && /^[\w-]{11}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null
+    }
+    if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+      const id = url.pathname.match(/^\/(?:video\/)?(\d+)\/?$/)?.[1]
+      return id ? `https://player.vimeo.com/video/${id}` : null
+    }
+    if (['facebook.com','m.facebook.com','fb.watch'].includes(host) && (host === 'fb.watch' || /\/(?:videos|watch|reel|share)(?:\/|$)/.test(url.pathname))) {
+      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url.href)}&show_text=false`
+    }
+  } catch { /* Invalid URL */ }
+  return null
+}
+
+export function imageSource(value: string): string | null {
+  if (/^data:image\/(?:png|jpeg|gif|webp|avif|bmp);base64,[a-z0-9+/=]+$/i.test(value)) return value
+  try {
+    const url = new URL(value, document.baseURI)
+    return ['https:', 'http:'].includes(url.protocol) ? url.href : null
+  } catch { return null }
 }
 
 export function debounce<T extends (...args: any[]) => void>(fn: T, wait = 150): T {
