@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Visual Weaver
- * Description:       Free open-source WYSIWYG rich text editor (Summernote/Froala style). Zero dependencies. Works anywhere.
+ * Description:       Free open-source WYSIWYG rich text editor. Zero dependencies. Works anywhere.
  * Version:           1.0.0
  * Author:            Visual Weaver Contributors
  * License:           MIT

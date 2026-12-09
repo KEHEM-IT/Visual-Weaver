@@ -1,5 +1,5 @@
 /**
- * VisualWeaver — free open-source WYSIWYG editor (Summernote/Froala style).
+ * VisualWeaver — free open-source WYSIWYG editor.
  * Zero dependencies. HTML + CSS + TypeScript + SVG icons.
  *
  * CDN:

@@ -1,0 +1,36 @@
+# Visual Weaver Changelog
+
+User-facing changes are listed by release, newest first. Changes under **Unreleased** are on the main branch but are not part of a tagged release yet.
+
+## [Unreleased]
+
+### Documentation
+
+- Added separate setup guides for HTML/jsDelivr, Vanilla JavaScript, TypeScript, React, Next.js, Vue, Nuxt, Svelte, Angular, Node.js, Python, Flask, Django, and WordPress.
+- Added editor settings and dark mode guides, copyable examples, and a documentation theme selector with System, Light, and Dark settings.
+- Updated setup instructions to use the published `visual-weaver` npm package and removed competitor comparisons.
+
+## [1.1.0] — 2026-12-09
+
+### Added
+
+- Standalone Visual Weaver Lite JavaScript and CSS, available on jsDelivr and through the npm subpaths `visual-weaver/lite` and `visual-weaver/lite.css`.
+- Superscript, subscript, and linked article citations in Lite.
+
+### Changed
+
+- Full and Lite production builds now ship minified JavaScript and CSS. npm includes ESM, CommonJS, browser builds, and TypeScript declarations.
+- The playground switches between the separate Full and Lite builds while preserving the current draft.
+
+## [1.0.0] — 2026-12-09
+
+### Added
+
+- Initial tagged release with top and selection-based floating toolbars, rich-text formatting, keyboard shortcuts, and an essentials-only Lite preset in the full bundle.
+- Image captions and previews, video previews, selectable and resizable media and tables, contextual table row and column insertion, and a visual table-size picker.
+- Linked superscript citations, an automatically generated References section, and backlinks to the article.
+- GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
+
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.0...main
+[1.1.0]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/KEHEM-IT/Visual-Weaver/tree/v1.0.0

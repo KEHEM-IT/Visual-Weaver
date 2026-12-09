@@ -64,7 +64,7 @@ export interface VisualWeaverCallbacks {
   onLinkInsert?: (url: string, text: string, editor: any) => void
   onSelectionChange?: (editor: any) => void
   onFullscreen?: (isFullscreen: boolean, editor: any) => void
-  /** Summernote-compatible alias */
+  /** Image upload callback alias */
   onImageUploadHandler?: (file: File, editor: any) => Promise<string> | string
 }
 
@@ -76,7 +76,7 @@ export interface VisualWeaverOptions extends VisualWeaverCallbacks {
   minHeight?: number | string
   maxHeight?: number | string
   placeholder?: string
-  /** 'top' = classic toolbar on top (Summernote style). 'floating' = toolbar on text selection (Froala/Medium style). 'both' = both. Default: 'both' */
+  /** 'top' = classic toolbar on top. 'floating' = toolbar on text selection. 'both' = both. Default: 'both' */
   mode?: ToolbarMode
   /** Toolbar layout. Array of groups. Each group is array of button names. */
   toolbar?: string[][]
@@ -106,7 +106,7 @@ export interface VisualWeaverOptions extends VisualWeaverCallbacks {
   fullscreen?: boolean
   /** Extra CSS class on root */
   className?: string
-  /** Summernote-style callbacks object */
+  /** Nested callbacks object */
   callbacks?: VisualWeaverCallbacks
   /** Allow pasting HTML. Default: true */
   pasteHTML?: boolean

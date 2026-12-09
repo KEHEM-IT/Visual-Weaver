@@ -1,5 +1,5 @@
 /**
- * Floating toolbar — appears above text selection (Froala / Medium style).
+ * Floating toolbar — appears above text selection.
  * Positioned relative to the editor root, clamped to viewport.
  */
 import { clamp } from './utils'

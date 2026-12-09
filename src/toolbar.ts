@@ -1,5 +1,5 @@
 /**
- * Toolbar builder — classic top toolbar (Summernote style).
+ * Toolbar builder — classic top toolbar.
  * Renders groups, dropdowns (style/font/size/color/align), and buttons with SVG icons.
  */
 import { el } from './utils'
