@@ -499,3 +499,5 @@
 .weave-editable[contenteditable="true"] :is(iframe,video) { pointer-events:none; }
 .weave-editable :is(iframe, video), .weave-editable .weave-video-wrap { max-width:100%; }
 .weave-video-wrap[style*="width"] { aspect-ratio:16/9; height:auto; padding-bottom:0; }
+
+.weave-footer-hint a { color:inherit; text-decoration:underline; }

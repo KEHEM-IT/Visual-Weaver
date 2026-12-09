@@ -150,7 +150,7 @@ export class WeaveEditor {
       this.footerEl = el('div', { class: 'weave-footer' })
       this.wordCountEl = el('span', { class: 'weave-wordcount' }, ['0 words'])
       this.footerEl.appendChild(this.wordCountEl)
-      const hint = el('span', { class: 'weave-footer-hint' }, ['WeaveEditor · MIT'])
+      const hint = el('span', { class: 'weave-footer-hint' }, ['VisualWeaver · ', el('a', { href: 'https://kehem.com' }, ['KEHEM IT'])])
       this.footerEl.appendChild(hint)
       this.root.appendChild(this.footerEl)
     }
