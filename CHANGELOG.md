@@ -4,6 +4,7 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Added a Run HTML button to render the current playground output in a sandboxed preview.
 - Added Previous and Next guide links and Font Awesome SVG icons across the website and documentation.
 - Added Open Graph and X sharing metadata with the Visual Weaver technology showcase cover.
 - Added subtle homepage hero motion that respects reduced-motion preferences.

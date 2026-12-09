@@ -13,7 +13,11 @@
     <button id="reset" type="button"> <!-- ICON:rotate-left --> Reset sample</button>
   </div>
   <div id="editor"><p role="status">Loading the playground…</p></div>
-  <section class="panel" aria-labelledby="html-title"><div class="html-output-header"><h2 id="html-title"> <!-- ICON:code --> HTML output</h2><div class="controls"><button id="copy" type="button"> <!-- ICON:copy --> Copy HTML</button><button id="download" type="button"> <!-- ICON:download --> Download HTML</button></div></div><output id="status" role="status"></output><pre><code id="output"></code></pre></section>
+  <section class="panel" aria-labelledby="html-title"><div class="html-output-header"><h2 id="html-title"> <!-- ICON:code --> HTML output</h2><div class="controls"><button id="copy" type="button"> <!-- ICON:copy --> Copy HTML</button><button id="run-html" type="button" aria-controls="html-preview" aria-expanded="false" disabled><!-- ICON:play --> Run HTML</button><button id="download" type="button"> <!-- ICON:download --> Download HTML</button></div></div><output id="status" role="status"></output><pre><code id="output"></code></pre>
+    <section id="html-preview" class="html-preview" aria-labelledby="html-preview-title" hidden>
+      <div class="html-preview-header"><h3 id="html-preview-title">Rendered HTML</h3><button id="close-html-preview" type="button"><!-- ICON:xmark --> Close preview</button></div>
+      <iframe id="html-preview-frame" title="Rendered HTML preview" sandbox="" referrerpolicy="no-referrer"></iframe>
+    </section></section>
 </section><footer>Zero runtime dependencies · MIT licensed · <a href="{{home}}docs/">Get started with Visual Weaver</a></footer></main>
 <script src="{{home}}dist/visual-weaver.umd.js"></script><script src="{{home}}dist/visual-weaver-lite.umd.js"></script><script>
 const sample = '<h2>A blank page is a good start.</h2><p>Select <strong>these words</strong> to try the floating toolbar. Switch between toolbar modes without losing your draft.</p><ul><li>Format a heading</li><li>Insert a link or a table</li><li>Copy the resulting HTML</li><li>Select <span>1</span> and click Insert reference to create a linked citation.</li></ul><table><tbody><tr><th>Try it</th><th>How</th></tr><tr><td>Resize a table</td><td>Click a cell to resize the table, or use + to insert a row or column.</td></tr></tbody></table>';
@@ -52,6 +56,25 @@ mode.onchange = () => mount(editor.getValue());
 byId('editor').addEventListener('input', refresh);
 byId('reset').onclick = () => {mount(sample);status.textContent = 'Sample reset.';};
 byId('copy').onclick = async () => { try {await navigator.clipboard.writeText(editor.getValue());status.textContent = 'HTML copied.';} catch {status.textContent = 'Clipboard unavailable. Select and copy the output below.';} };
+const runHtml = byId('run-html'), preview = byId('html-preview'), previewFrame = byId('html-preview-frame');
+runHtml.disabled = false;
+runHtml.onclick = () => {
+  const html = editor.getValue();
+  previewFrame.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><style>
+    body{margin:0;padding:1rem;font:16px/1.6 system-ui,sans-serif;background:#fff;color:#171923;overflow-wrap:anywhere} img,video,iframe{max-width:100%} img,video{height:auto} figure{max-width:100%;margin-inline:0} table{border-collapse:collapse} td,th{padding:.35em .6em;border:1px solid #cbd5e1} pre{white-space:pre-wrap}
+    </style></head><body>${html}</body></html>`;
+  preview.hidden = false;
+  runHtml.setAttribute('aria-expanded', 'true');
+  status.textContent = 'HTML preview updated.';
+  preview.scrollIntoView({ block:'nearest' });
+};
+byId('close-html-preview').onclick = () => {
+  preview.hidden = true;
+  previewFrame.removeAttribute('srcdoc');
+  runHtml.setAttribute('aria-expanded', 'false');
+  status.textContent = 'HTML preview closed.';
+  runHtml.focus();
+};
 byId('download').onclick = () => { const url = URL.createObjectURL(new Blob([editor.getValue()], {type:'text/html;charset=utf-8'})); const link = document.createElement('a');link.href=url;link.download='visual-weaver-draft.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='HTML downloaded.'; };
 mount(sample);
 }
