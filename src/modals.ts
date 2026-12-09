@@ -256,7 +256,6 @@ export class ModalManager {
       ['Ctrl / Cmd + U', 'Underline'],
       ['Ctrl / Cmd + K', 'Insert link'],
       ['Ctrl / Cmd + Z / Y', 'Undo / Redo'],
-      ['Tab / Shift+Tab', 'Indent / Outdent'],
       ['Enter', 'New paragraph'],
       ['Select text', 'Floating toolbar appears (in floating/both mode)']
     ]

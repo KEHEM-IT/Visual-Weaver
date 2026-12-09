@@ -46,7 +46,8 @@
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "demo": "python3 -m http.server 3000 --bind 0.0.0.0",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "build:site": "npm run build && node scripts/build-site.mjs"
   },
   "devDependencies": {
     "tsup": "^8.3.0",

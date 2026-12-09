@@ -1,15 +1,20 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weave Editor Playground</title>
-<link rel="stylesheet" href="../dist/weave-editor.css">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#202237;font:15px/1.55 system-ui,sans-serif}main{width:min(960px,92%);margin:55px auto}header span{color:#5446b0;font-weight:750;letter-spacing:.12em;font-size:12px}h1{font-size:clamp(36px,7vw,64px);letter-spacing:-.05em;line-height:1.05;margin:12px 0}header p{color:#55586e;margin-bottom:26px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}select,.controls button{font:inherit;background:white;color:inherit;border:1px solid #d3d5e2;border-radius:8px;padding:7px 12px}.controls button{cursor:pointer}.controls button:hover{background:#efedff}details{margin-top:22px;background:#fff;border:1px solid #dedfeb;border-radius:10px;padding:14px 18px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#48466a;font-size:13px}footer{margin-top:22px;color:#585b70}
-</style>
-<main><header><span>WEAVE EDITOR / PLAYGROUND</span><h1>Write it your way.</h1><p>A lightweight rich-text editor. Select text to try the floating toolbar, or use the formatting controls above the page.</p></header>
-<div class="controls"><label for="mode">Toolbar</label><select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select><button id="theme" type="button" aria-pressed="false">Dark editor</button><button id="reset" type="button">Reset sample</button></div>
-<div id="editor"></div><details><summary>View HTML output</summary><pre id="output"></pre></details><footer>HTML · CSS · TypeScript · SVG &nbsp; / &nbsp; MIT licensed</footer></main>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Weaver · Playground</title><link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="../dist/weave-editor.css"></head><body>
+<nav aria-label="Primary"><div><strong>Visual Weaver</strong><a href="./" aria-current="page">Playground</a><a href="../docs/">Documentation</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div></nav>
+<main><header><span class="eyebrow">WEAVE EDITOR / LIVE PLAYGROUND</span><h1>Write it your way.</h1><p>Try the top toolbar, select text for contextual formatting, or use both. Inspect the HTML as you edit and copy it into your own project.</p></header>
+<div class="controls"><label for="mode">Toolbar</label><select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select><label for="theme">Theme</label><select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select><button id="reset" type="button">Reset sample</button><button id="copy" type="button">Copy HTML</button><button id="download" type="button">Download HTML</button><output id="status" role="status"></output></div>
+<div id="editor"></div><section class="panel" aria-labelledby="html-title"><h2 id="html-title">HTML output</h2><pre><code id="output"></code></pre></section><footer>Zero runtime dependencies · MIT licensed · <a href="../docs/">Get started with Weave Editor</a></footer></main>
 <script src="../dist/weave-editor.umd.js"></script><script>
-const sample = '<h2>A blank page is a good start.</h2><p>Try selecting <strong>these words</strong> to bring up the floating formatting toolbar. Switch between toolbar modes without losing your draft.</p><p>Make a list, add a link, or turn this sample into something of your own.</p>';
-const mode = document.querySelector('#mode'), theme = document.querySelector('#theme'), output = document.querySelector('#output');
-let editor, dark = false;
-function mount(value) { editor?.destroy(); editor = new WeaveEditor('#editor', {mode:mode.value,theme:dark?'dark':'light',value,onChange:html=>output.textContent=html}); output.textContent=editor.getValue(); }
-mode.onchange=()=>mount(editor.getValue()); theme.onclick=()=>{dark=!dark; theme.setAttribute('aria-pressed',String(dark));editor.setOptions({theme:dark?'dark':'light'});};document.querySelector('#reset').onclick=()=>editor.setValue(sample); mount(sample);
-</script></html>
+const sample = '<h2>A blank page is a good start.</h2><p>Select <strong>these words</strong> to try the floating toolbar. Switch between toolbar modes without losing your draft.</p><ul><li>Format a heading</li><li>Insert a link or a table</li><li>Copy the resulting HTML</li></ul>';
+const byId = id => document.getElementById(id);
+const mode = byId('mode'), theme = byId('theme'), output = byId('output'), status = byId('status');
+let editor;
+function refresh() { output.textContent = editor.getValue(); }
+function mount(value) { editor?.destroy(); editor = new WeaveEditor('#editor', {mode:mode.value, theme:theme.value, value, onChange:html => { output.textContent = html; }}); refresh(); }
+mode.onchange = () => mount(editor.getValue());
+theme.onchange = () => editor.setOptions({theme:theme.value});
+byId('editor').addEventListener('input', refresh);
+byId('reset').onclick = () => {mount(sample);status.textContent = 'Sample reset.';};
+byId('copy').onclick = async () => { try {await navigator.clipboard.writeText(editor.getValue());status.textContent = 'HTML copied.';} catch {status.textContent = 'Clipboard unavailable. Select and copy the output below.';} };
+byId('download').onclick = () => { const url = URL.createObjectURL(new Blob([editor.getValue()], {type:'text/html;charset=utf-8'})); const link = document.createElement('a');link.href=url;link.download='weave-draft.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='HTML downloaded.'; };
+mount(sample);
+</script></body></html>
