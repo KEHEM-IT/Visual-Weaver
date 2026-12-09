@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.5/cdn'
+const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.2.0/cdn'
 const repo = 'https://github.com/KEHEM-IT/Visual-Weaver/tree/main/frameworks'
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const siteUrl = 'https://kehem-it.github.io/Visual-Weaver/'
@@ -332,6 +332,36 @@ Object.assign(guides, {
   troubleshooting: ['Troubleshooting', 'Solve common setup issues and prepare your integration for production.', reference('troubleshooting')],
   development: ['Development & deployment', 'Build the playground and docs locally or deploy them with GitHub Pages.', reference('development')]
 })
+const featureOption = "disabledTools: ['undo', 'redo', 'italic', 'table']"
+const standardFeatures = `new VisualWeaver('#article', { ${featureOption} })`
+const featureExamples = {
+  'html-cdn': [`<script>
+  ${standardFeatures}
+</script>`, 'html'],
+  vanilla: [standardFeatures],
+  typescript: [`const options: VisualWeaverOptions = { ${featureOption} }
+new VisualWeaver('#article', options)`, 'typescript'],
+  react: [`// If using the wrapper from the repository:
+<VisualWeaver disabledTools={['undo', 'redo', 'italic', 'table']} />`, 'jsx'],
+  next: [`// Pass the option to the client-side wrapper:
+<VisualWeaver disabledTools={['undo', 'redo', 'italic', 'table']} />`, 'jsx'],
+  vue: [`<!-- With the VisualWeaver.vue wrapper from the repository -->
+<VisualWeaver :options="{ ${featureOption} }" />`, 'html'],
+  nuxt: [`<!-- With the VisualWeaver.vue wrapper, inside ClientOnly -->
+<VisualWeaver :options="{ ${featureOption} }" />`, 'html'],
+  svelte: [`// Inside onMount:
+const editor = new VisualWeaver(host, { ${featureOption} })`],
+  angular: [`// Inside ngAfterViewInit, after the browser check:
+this.editor = new VisualWeaver(this.host.nativeElement, { ${featureOption} })`, 'typescript'],
+  wordpress: ['[visual_weaver name="article" disabled_tools="undo,redo,italic,table"]', 'plaintext'],
+  lite: ["new VisualWeaverLite('#article', { disabledTools: ['undo', 'redo', 'italic'] })"],
+}
+for (const slug of ['quick-start','html-cdn','vanilla','typescript','lite','react','next','vue','nuxt','svelte','angular','node','python','flask','django','wordpress']) {
+  const [example, syntax = 'javascript'] = featureExamples[slug] ?? [standardFeatures]
+  const note = slug === 'wordpress' ? 'Use the updated plugin and matching Full browser assets.' : ['react','next','vue','nuxt'].includes(slug) ? 'If constructing the editor directly, pass the same <code>disabledTools</code> array in its constructor options.' : ['node','python','flask','django'].includes(slug) ? 'Put this JavaScript in the page or template served to the browser, not in your server handler.' : 'Set this when creating the editor. Tools not listed keep their default settings.'
+  guides[slug][2] += step('Choose which features to keep', `<p>${note} See <a href="../settings/#editor-tools">all configurable tools</a>.</p>` + block(example, syntax))
+}
+
 guides.settings[2] += reference('settings')
 
 export const highlightAssets = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous"><script id="doc-highlighter" async src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>`

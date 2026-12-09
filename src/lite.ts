@@ -1,3 +1,4 @@
+import { commandTool, nativeTool } from './tool-policy'
 import { el, sanitizeHtml, normalizeHeight, countWords } from './utils'
 import { LITE_TOOLBAR, LITE_FLOATING_TOOLBAR } from './lite-tools'
 import { FloatingToolbarController } from './floating'
@@ -6,7 +7,7 @@ import { resizeHandle } from './resize-handle'
 import { getIcon } from './icons'
 import type { ToolbarMode, VisualWeaverOptions as Options } from './types'
 
-export type VisualWeaverLiteOptions = Pick<Options, 'height' | 'value' | 'placeholder' | 'theme' | 'wordCount' | 'mode' | 'sanitize' | 'autofocus' | 'readonly' | 'disabled' | 'spellcheck' | 'className'> & {
+export type VisualWeaverLiteOptions = Pick<Options, 'height' | 'value' | 'placeholder' | 'theme' | 'wordCount' | 'mode' | 'sanitize' | 'autofocus' | 'readonly' | 'disabled' | 'spellcheck' | 'className' | 'toolbar' | 'floatingToolbar' | 'disabledTools' | 'resize'> & {
   onChange?: (html: string, text: string, editor: VisualWeaverLite) => void
   onReady?: (editor: VisualWeaverLite) => void
 }
@@ -18,6 +19,7 @@ const tools: Record<string, [string, string]> = {
 }
 
 export class VisualWeaverLite {
+  private blockedTools: Set<string>
   private root: HTMLElement
   private area: HTMLElement
   private source?: HTMLTextAreaElement
@@ -38,23 +40,29 @@ export class VisualWeaverLite {
     this.root.style.setProperty('--visual-weaver-height', normalizeHeight(options.height, 300))
     this.area = el('div', { class: 'visual-weaver-editable', contenteditable: String(!options.readonly && !options.disabled), role: 'textbox', 'aria-multiline': 'true', 'aria-label': 'Rich text editor', 'data-placeholder': options.placeholder ?? 'Write something…', spellcheck: String(options.spellcheck !== false) })
     this.area.innerHTML = this.clean(options.value ?? this.source?.value ?? host.innerHTML)
+    this.blockedTools = new Set(options.disabledTools)
+    const allowed = (name: string) => Object.prototype.hasOwnProperty.call(tools, name) && !this.blockedTools.has(name)
+    const topTools = (options.toolbar ?? LITE_TOOLBAR).flat().filter(allowed)
+    const floatTools = (options.floatingToolbar ?? LITE_FLOATING_TOOLBAR).filter(allowed)
     const mode: ToolbarMode = options.mode ?? 'top'
-    if (mode !== 'floating') this.root.append(this.toolbar(LITE_TOOLBAR.flat(), false))
+    if (mode !== 'floating' && topTools.length) this.root.append(this.toolbar(topTools, false))
     this.root.append(this.area)
     if (options.wordCount !== false) {
       this.status = el('span', { class: 'visual-weaver-wordcount' })
       this.root.append(el('div', { class: 'visual-weaver-footer' }, [this.status, el('span', {}, ['Visual Weaver · ', el('a', { href: 'https://kehem.com', target: '_blank', rel: 'noopener noreferrer' }, ['KEHEM IT'])])]))
     }
-    const grip = resizeHandle('Resize editor height', () => this.area.offsetHeight, value => {
-      this.area.style.height = `${Math.min(1200, Math.max(120, Math.round(value)))}px`
-      this.area.style.minHeight = '0'
-      this.area.style.maxHeight = 'none'
-      this.floating?.hide()
-    }, () => {}, true)
-    grip.className = 'visual-weaver-editor-grip'
-    this.root.append(grip)
-    if (mode !== 'top') {
-      const bar = this.toolbar(LITE_FLOATING_TOOLBAR, true)
+    if (options.resize !== false) {
+      const grip = resizeHandle('Resize editor height', () => this.area.offsetHeight, value => {
+        this.area.style.height = `${Math.min(1200, Math.max(120, Math.round(value)))}px`
+        this.area.style.minHeight = '0'
+        this.area.style.maxHeight = 'none'
+        this.floating?.hide()
+      }, () => {}, true)
+      grip.className = 'visual-weaver-editor-grip'
+      this.root.append(grip)
+    }
+    if (mode !== 'top' && floatTools.length) {
+      const bar = this.toolbar(floatTools, true)
       this.root.append(bar)
       this.floating = new FloatingToolbarController(bar, this.root, this.area)
     }
@@ -65,9 +73,13 @@ export class VisualWeaverLite {
     } else host.replaceChildren(this.root)
     const { signal } = this.abort
     this.area.addEventListener('input', () => this.sync(), { signal })
+    this.area.addEventListener('beforeinput', event => {
+      if (this.blockedTools.has(nativeTool(event.inputType))) event.preventDefault()
+    }, { signal })
     this.area.addEventListener('keydown', event => {
       if ((!event.ctrlKey && !event.metaKey) || event.altKey) return
       const key = event.key.toLowerCase()
+      if ((key === 'z' && this.blockedTools.has(event.shiftKey ? 'redo' : 'undo')) || (key === 'y' && this.blockedTools.has('redo'))) { event.preventDefault(); return }
       const cmd = event.shiftKey ? event.code === 'Period' ? 'superscript' : event.code === 'Comma' ? 'subscript' : '' : ({ b:'bold', i:'italic', u:'underline', k:'link' } as Record<string, string>)[key]
       if (cmd) { event.preventDefault(); this.run(cmd) }
     }, { signal })
@@ -116,7 +128,7 @@ export class VisualWeaverLite {
   }
 
   private run(name: string): void {
-    if (this.dead || !this.area.isContentEditable) return
+    if (this.dead || !this.area.isContentEditable || this.blockedTools.has(name)) return
     if (name === 'link' || name === 'reference') this.open(name)
     else this.exec(tools[name][1])
   }
@@ -205,7 +217,7 @@ export class VisualWeaverLite {
   setValue(html: string): this { this.area.innerHTML = this.clean(html); this.saved = undefined; this.sync(); return this }
   focus(): this { this.restore(); return this }
   exec(command: string, value?: string): boolean {
-    if (this.dead || !this.area.isContentEditable) return false
+    if (this.dead || !this.area.isContentEditable || this.blockedTools.has(commandTool(command, value))) return false
     this.restore()
     const ok = document.execCommand(command, false, command === 'insertHTML' ? this.clean(value ?? '') : value)
     this.capture()
@@ -213,6 +225,7 @@ export class VisualWeaverLite {
     return ok
   }
   insertReference(number: string, text: string, url = ''): string | null {
+    if (this.blockedTools.has('reference')) return 'The reference tool is disabled.'
     if (this.dead || !this.area.isContentEditable) return 'The editor is not editable.'
     this.restore()
     const error = addReference(this.area, number, text, url)

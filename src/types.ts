@@ -82,6 +82,12 @@ export interface VisualWeaverOptions extends VisualWeaverCallbacks {
   toolbar?: string[][]
   /** Floating toolbar buttons. Default: compact inline set */
   floatingToolbar?: string[]
+  /** Tool IDs to disable for this instance, including matching shortcuts. Set at initialization. */
+  disabledTools?: ToolbarButtonName[]
+  /** Show the editor height resize handle. Default: true. */
+  resize?: boolean
+  /** Show contextual resize, delete and table controls in Full. Default: true. */
+  objectControls?: boolean
   theme?: 'light' | 'dark' | 'auto'
   language?: string
   fontNames?: string[]

@@ -1,3 +1,4 @@
+import { commandTool, nativeTool } from './tool-policy'
 import { addReference } from './references'
 /**
  * VisualWeaver — main class.
@@ -31,6 +32,7 @@ export class VisualWeaver {
   private originalTextarea: HTMLTextAreaElement | null = null
   private options: VisualWeaverOptions
   private root: HTMLElement
+  private blockedTools: Set<string>
   private toolbarEl: HTMLElement | null = null
   private floatingEl: HTMLElement | null = null
   private floatingCtrl: FloatingToolbarController | null = null
@@ -77,6 +79,12 @@ export class VisualWeaver {
       ...merged
     }
 
+    this.blockedTools = new Set(this.options.disabledTools)
+    if (this.options.codeView === false) this.blockedTools.add('codeview')
+    if (this.options.fullscreen === false) this.blockedTools.add('fullscreen')
+    const allowed = (name: string) => !this.blockedTools.has(name)
+    const topTools = (this.options.toolbar ?? DEFAULT_TOOLBAR).map(group => group.filter(allowed)).filter(group => group.length)
+    const floatTools = (this.options.floatingToolbar ?? FLOATING_TOOLBAR).filter(allowed)
     enableStyleWithCSS()
 
     // If target is a textarea, replace it with editor but keep it synced (form-friendly)
@@ -108,8 +116,8 @@ export class VisualWeaver {
 
     const mode = this.options.mode || 'both'
 
-    if (mode === 'top' || mode === 'both') {
-      this.toolbarEl = buildToolbar(toolbarCb, this.options.toolbar || DEFAULT_TOOLBAR)
+    if (topTools.length && (mode === 'top' || mode === 'both')) {
+      this.toolbarEl = buildToolbar(toolbarCb, topTools)
       this.root.appendChild(this.toolbarEl)
     }
 
@@ -133,7 +141,7 @@ export class VisualWeaver {
     editorWrap.appendChild(this.editable)
 
     // Code view textarea (hidden by default)
-    if (this.options.codeView) {
+    if (this.options.codeView && allowed('codeview')) {
       this.codeViewEl = el('textarea', {
         class: 'visual-weaver-codeview',
         'aria-label': 'HTML code view',
@@ -145,8 +153,8 @@ export class VisualWeaver {
 
     this.root.appendChild(editorWrap)
 
-    this.objects = new ObjectControls(this.editable, this.root, () => this.emitChange())
-    this.root.append(this.objects.ui)
+    this.objects = new ObjectControls(this.editable, this.root, () => this.emitChange(), tool => allowed(tool))
+    if (this.options.objectControls !== false) this.root.append(this.objects.ui)
 
     // Footer with word count
     if (this.options.wordCount) {
@@ -158,20 +166,22 @@ export class VisualWeaver {
       this.root.appendChild(this.footerEl)
     }
 
-    const grip = resizeHandle('Resize editor height', () => (this.isCodeView ? this.codeViewEl : this.editable)?.offsetHeight || 300, height => {
-      if (!this.isFullscreen) {
-        this.root.style.setProperty('--visual-weaver-height', `${Math.max(120, Math.min(1200, Math.round(height)))}px`)
-        this.root.classList.add('visual-weaver-user-resized')
-        this.floatingCtrl?.hide()
-        this.objects.refresh()
-      }
-    }, () => {}, true)
-    grip.className = 'visual-weaver-grip'
-    this.root.append(grip)
+    if (this.options.resize !== false) {
+      const grip = resizeHandle('Resize editor height', () => (this.isCodeView ? this.codeViewEl : this.editable)?.offsetHeight || 300, height => {
+        if (!this.isFullscreen) {
+          this.root.style.setProperty('--visual-weaver-height', `${Math.max(120, Math.min(1200, Math.round(height)))}px`)
+          this.root.classList.add('visual-weaver-user-resized')
+          this.floatingCtrl?.hide()
+          this.objects.refresh()
+        }
+      }, () => {}, true)
+      grip.className = 'visual-weaver-grip'
+      this.root.append(grip)
+    }
 
     // Floating toolbar
-    if (mode === 'floating' || mode === 'both') {
-      this.floatingEl = buildFloatingToolbar(toolbarCb, this.options.floatingToolbar || FLOATING_TOOLBAR)
+    if (floatTools.length && (mode === 'floating' || mode === 'both')) {
+      this.floatingEl = buildFloatingToolbar(toolbarCb, floatTools)
       this.root.appendChild(this.floatingEl)
       this.floatingCtrl = new FloatingToolbarController(this.floatingEl, this.root, this.editable)
     }
@@ -271,6 +281,7 @@ export class VisualWeaver {
   /** Execute a formatting command */
   execCommand(name: string, value?: string): boolean {
     if (this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return false
+    if (this.blockedTools.has(commandTool(name, value))) return false
     const alignment = name === 'justifyCenter' ? 'center' : name === 'justifyLeft' ? 'left' : name === 'justifyRight' ? 'right' : undefined
     if (alignment && this.objects.alignMedia(alignment)) {
       this.emitChange()
@@ -331,6 +342,7 @@ export class VisualWeaver {
   }
 
   insertImage(url: string, alt = '', caption = ''): this {
+    if (this.blockedTools.has('image')) return this
     const source = imageSource(url)
     if (!source || this.isCodeView || !this.editable.isContentEditable) return this
     const img = `<img src="${escapeAttr(source)}" alt="${escapeAttr(alt)}">`
@@ -338,6 +350,7 @@ export class VisualWeaver {
   }
 
   insertLink(url: string, text?: string, targetBlank = true): this {
+    if (this.blockedTools.has('link')) return this
     this.restoreSelection()
     const sel = window.getSelection()
     const selected = sel ? sel.toString() : ''
@@ -355,6 +368,7 @@ export class VisualWeaver {
   }
 
   insertVideo(url: string): this {
+    if (this.blockedTools.has('video')) return this
     this.restoreSelection()
     const embedUrl = videoEmbedUrl(url)
     if (!embedUrl) return this
@@ -367,6 +381,7 @@ export class VisualWeaver {
 
   /** Add a numbered citation at the selection and a matching entry at the end. Returns an error message on failure. */
   insertReference(number: string, text: string, url = ''): string | null {
+    if (this.blockedTools.has('reference')) return 'The reference tool is disabled.'
     if (this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'Switch to visual editing first.'
     this.restoreSelection()
     const error = addReference(this.editable, number, text, url)
@@ -377,6 +392,7 @@ export class VisualWeaver {
   }
 
   insertTable(rows = 3, cols = 3, header = true): this {
+    if (this.blockedTools.has('table')) return this
     this.restoreSelection()
     let html = '<table class="visual-weaver-table"><tbody>'
     for (let r = 0; r < rows; r++) {
@@ -395,6 +411,7 @@ export class VisualWeaver {
 
   /** Upload image file via callback or imageUploadUrl, then insert */
   async uploadImage(file: File): Promise<string> {
+    if (this.blockedTools.has('image')) throw new Error('Image uploads are disabled.')
     const url = await this.resolveImageUpload(file)
     if (!this.isDestroyed && url) this.insertImage(url)
     return url
@@ -437,6 +454,7 @@ export class VisualWeaver {
   }
 
   toggleFullscreen(): this {
+    if (this.blockedTools.has('fullscreen')) return this
     this.isFullscreen = !this.isFullscreen
     this.root.classList.toggle('visual-weaver-fullscreen', this.isFullscreen)
     this.objects.refresh()
@@ -612,9 +630,12 @@ export class VisualWeaver {
       setTimeout(() => this.floatingCtrl?.hide(), 150)
     })
 
-    if (this.options.variant !== 'lite') this.addListener(this.editable, 'pointermove', e => this.objects.setActiveCell(e.target))
+    if (this.options.variant !== 'lite' && this.options.objectControls !== false) this.addListener(this.editable, 'pointermove', e => this.objects.setActiveCell(e.target))
     this.addListener(this.editable, 'keyup', () => debouncedSelection())
     this.addListener(this.editable, 'mouseup', () => debouncedSelection())
+    this.addListener(this.editable, 'beforeinput', event => {
+      if (this.blockedTools.has(nativeTool((event as InputEvent).inputType))) event.preventDefault()
+    })
     this.addListener(this.editable, 'keydown', (e) => this.handleKeydown(e as KeyboardEvent))
 
     // Paste: optionally strip to HTML, sanitize
@@ -637,7 +658,7 @@ export class VisualWeaver {
     this.addListener(this.editable, 'drop', async (e) => {
       e.preventDefault()
       const files = (e as DragEvent).dataTransfer?.files
-      if (this.options.variant === 'lite' || !files || files.length === 0) return
+      if (this.blockedTools.has('image') || this.options.variant === 'lite' || !files || files.length === 0) return
       for (const file of Array.from(files)) {
         if (file.type.startsWith('image/')) {
           try { await this.uploadImage(file) } catch { /* noop */ }
@@ -666,7 +687,7 @@ export class VisualWeaver {
           }
         }
       }
-      if (this.options.variant !== 'lite') this.objects.select(target, false, { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY })
+      if (this.options.variant !== 'lite' && this.options.objectControls !== false) this.objects.select(target, false, { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY })
     })
 
     // Code view sync
@@ -679,7 +700,7 @@ export class VisualWeaver {
     // Global selection change (for floating toolbar)
     this.addListener(document, 'selectionchange', () => {
       const sel = window.getSelection()
-      if (this.options.variant !== 'lite' && sel?.isCollapsed && document.activeElement === this.editable) {
+      if (this.options.variant !== 'lite' && this.options.objectControls !== false && sel?.isCollapsed && document.activeElement === this.editable) {
         const node = sel.anchorNode
         this.objects.setActiveCell(node instanceof Element ? node : node?.parentElement ?? null)
       }
@@ -707,8 +728,10 @@ export class VisualWeaver {
   }
 
   private handleKeydown(e: KeyboardEvent): void {
+    const key = e.key.toLowerCase()
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && ((key === 'z' && this.blockedTools.has(e.shiftKey ? 'redo' : 'undo')) || (key === 'y' && this.blockedTools.has('redo')))) { e.preventDefault(); return }
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey
-    if (this.options.variant !== 'lite' && e.altKey && e.key === 'Enter') {
+    if (this.options.variant !== 'lite' && this.options.objectControls !== false && e.altKey && e.key === 'Enter') {
       const anchor = window.getSelection()?.anchorNode
       if (this.objects.select(anchor instanceof Element ? anchor : anchor?.parentElement ?? null, true)) e.preventDefault()
       return
@@ -766,6 +789,7 @@ export class VisualWeaver {
   }
 
   private openModal(type: 'link' | 'image' | 'video' | 'table' | 'reference'): void {
+    if (this.blockedTools.has(type)) return
     this.saveSelection()
     const sel = window.getSelection()
     const selectedText = this.savedRange?.toString() || ''

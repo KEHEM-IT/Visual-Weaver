@@ -15,7 +15,7 @@ export class ObjectControls {
   private rowButton = this.plusButton('Add row below', 'row')
   private columnButton = this.plusButton('Add column after', 'column')
 
-  constructor(private editable: HTMLElement, private root: HTMLElement, private changed: () => void) {
+  constructor(private editable: HTMLElement, private root: HTMLElement, private changed: () => void, private allowed: (tool: string) => boolean = () => true) {
     this.resize = resizeHandle('Resize selected object', () => this.object?.getBoundingClientRect().width || 0, width => {
       if (!this.object) return
       const style = getComputedStyle(this.editable)
@@ -72,6 +72,7 @@ export class ObjectControls {
   }
 
   setActiveCell(target: EventTarget | null): void {
+    if (!this.allowed('table')) return
     const next = target instanceof Element ? target.closest<HTMLTableCellElement>('td,th') : null
     if (!next || !this.editable.contains(next) || !this.editable.isContentEditable || this.cell === next) return
     this.cell = next
@@ -90,6 +91,7 @@ export class ObjectControls {
       if (media) object = media
     }
     if (!object || !this.editable.contains(object) || !this.editable.isContentEditable) { this.clear(); return false }
+    if (!this.allowed(object.tagName === 'TABLE' ? 'table' : object.tagName === 'IMG' ? 'image' : 'video')) { this.clear(); return false }
     const wrapper = object.closest<HTMLElement>('.visual-weaver-video-wrap')
     this.object = wrapper && this.editable.contains(wrapper) ? wrapper : object
     const isTable = this.object.tagName === 'TABLE'
