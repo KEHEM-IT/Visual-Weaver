@@ -149,3 +149,28 @@
 .playground-theme-switch button { font:650 12px/1.2 system-ui,sans-serif;padding:5px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--doc-muted);cursor:pointer; }
 .playground-theme-switch button:hover { background:var(--doc-hover);color:var(--doc-text); }
 .playground-theme-switch button[aria-pressed="true"] { background:var(--doc-hover);border-color:var(--doc-border);color:var(--doc-link); }
+
+/* Small screens: one drawer for site navigation and the docs sidebar. */
+.mobile-nav-trigger, .mobile-nav-drawer:not([open]) { display:none; }
+.mobile-nav-trigger, .mobile-nav-header button { place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--doc-border);border-radius:8px;background:var(--doc-panel);color:var(--doc-text);cursor:pointer; }
+.mobile-nav-trigger:hover,.mobile-nav-header button:hover { background:var(--doc-hover); }
+.mobile-nav-drawer[open] { position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:min(calc(100% - 38px),340px);max-width:none;height:100vh;height:100dvh;max-height:none;box-sizing:border-box;margin:0;padding:0;overflow:hidden;border:0;border-right:1px solid var(--doc-border);background:var(--doc-panel);color:var(--doc-text);box-shadow:14px 0 40px #0006; }
+.mobile-nav-drawer::backdrop { background:#04040be0; }
+.mobile-nav-header { display:flex;align-items:center;justify-content:space-between;flex:none;gap:10px;padding:11px 14px;border-bottom:1px solid var(--doc-border); }
+.mobile-nav-header h2 { margin:0;font-size:20px; }
+.mobile-nav-header button { display:grid; }
+.mobile-nav-scroll { flex:1;min-height:0;padding:12px 14px 20px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#70658e transparent; }
+.docs-site .mobile-nav-scroll nav { border:0;background:transparent; }
+.mobile-nav-scroll a { display:block;padding:7px 10px;border-radius:6px;text-decoration:none; }
+.mobile-nav-scroll a:hover,.mobile-nav-scroll a[aria-current="page"] { background:var(--doc-hover); }
+.mobile-primary-links a { color:var(--doc-text);font-weight:680; }
+.mobile-primary-links .site-nav-cta { width:max-content;max-width:100%;margin:6px 0; }
+.mobile-guide-links h3 { margin:15px 0 7px;padding:12px 4px 0;border-top:1px solid var(--doc-border);font-size:16px; }
+.mobile-guide-links strong { display:block;margin:12px 0 2px;padding-inline:4px;color:var(--doc-muted);font-size:11px;text-transform:uppercase;letter-spacing:.09em; }
+.mobile-guide-links a { font-size:14px; }
+.vw-site-root.mobile-nav-open { overflow:hidden; }
+@media(max-width:760px){
+  .has-mobile-nav .docs-site .docs-topbar-inner { grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:8px 12px; }
+  .has-mobile-nav .docs-topbar .docs-topbar-links,.has-mobile-nav .docs-topbar .site-nav-cta,.has-mobile-nav .docs-nav { display:none; }
+  .has-mobile-nav .mobile-nav-trigger { display:grid;grid-column:2;grid-row:1; }
+}

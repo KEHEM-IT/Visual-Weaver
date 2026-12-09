@@ -4,6 +4,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Added a mobile navigation drawer with the main site links and the documentation sidebar on docs pages.
+
 ## [1.1.4] — 2026-12-09
 
 - Added readable color names and hex values on swatch hover and keyboard focus, and expanded the text and highlight palettes.

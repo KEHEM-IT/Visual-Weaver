@@ -1,6 +1,33 @@
 (() => {
   const root = document.documentElement
   document.addEventListener('DOMContentLoaded', () => {
+    const menuTrigger = document.querySelector<HTMLButtonElement>('.mobile-nav-trigger')
+    const drawer = document.querySelector<HTMLDialogElement>('#mobile-site-menu')
+    if (menuTrigger && drawer && typeof drawer.showModal === 'function') {
+      const mobile = window.matchMedia('(max-width: 760px)')
+      root.classList.add('has-mobile-nav')
+      menuTrigger.addEventListener('click', () => {
+        if (!mobile.matches || drawer.open) return
+        drawer.showModal()
+        menuTrigger.setAttribute('aria-expanded', 'true')
+        root.classList.add('mobile-nav-open')
+      })
+      drawer.querySelector('[data-close-site-menu]')?.addEventListener('click', () => drawer.close())
+      drawer.addEventListener('click', event => {
+        if (event.target !== drawer) return
+        const box = drawer.getBoundingClientRect()
+        if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) drawer.close()
+      })
+      drawer.addEventListener('close', () => {
+        menuTrigger.setAttribute('aria-expanded', 'false')
+        root.classList.remove('mobile-nav-open')
+        if (mobile.matches) menuTrigger.focus({ preventScroll: true })
+      })
+      window.addEventListener('resize', () => {
+        if (!mobile.matches && drawer.open) drawer.close()
+      })
+    }
+
     const skip = document.querySelector<HTMLButtonElement>('.docs-skip')
     if (skip) {
       skip.hidden = false
