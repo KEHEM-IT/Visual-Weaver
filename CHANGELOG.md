@@ -4,6 +4,11 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+## [1.1.5] — 2026-12-09
+
+- Automatically preview supported video links without a separate load button or playback checkbox.
+- Accept ImgBB-style image upload responses alongside existing custom endpoint responses.
+
 - Added a mobile navigation drawer with the main site links and the documentation sidebar on docs pages.
 
 ## [1.1.4] — 2026-12-09
@@ -64,7 +69,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Linked superscript citations, an automatically generated References section, and backlinks to the article.
 - GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
 
-[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.4...main
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.5...main
+[1.1.5]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.4...v1.1.5
 [1.1.4]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.1...v1.1.2

@@ -217,66 +217,67 @@ export class ModalManager {
       const selected = file.files?.[0]
       if (!selected) return
       url.value = ''
-      const id = clear('Preparing image preview…')
+      const id = clear('Preparing image…')
       try {
         const source = this.cb.onUploadImage ? await this.cb.onUploadImage(selected) : await fileToDataUrl(selected)
         if (id !== request || !body.isConnected) return
         url.value = source
         show()
       } catch {
-        if (id === request) clear('Could not prepare the image. Try another file or URL.')
+        if (id === request) clear('Could not upload or preview the image. Try another file or URL.')
       }
     })
   }
 
   private buildVideoForm(body: HTMLElement): void {
     const url = el('input', { type: 'url', class: 'visual-weaver-input', placeholder: 'Public YouTube, Vimeo or Facebook URL' })
-    const load = el('button', { type: 'button', class: 'visual-weaver-btn-secondary' }, ['Load preview'])
     const preview = el('div', { class: 'visual-weaver-preview' })
-    const status = el('p', { class: 'visual-weaver-status', role: 'status' }, ['Load the preview and verify that the video plays before inserting.'])
-    const confirm = el('input', { type: 'checkbox' })
-    confirm.disabled = true
-    const label = el('label', { class: 'visual-weaver-check' }, [confirm, 'I verified that this preview plays'])
-    body.append(this.field('Video URL', url), load, preview, status, label)
+    const status = el('p', { class: 'visual-weaver-status', role: 'status' }, ['Paste a public YouTube, Vimeo or Facebook URL to preview it.'])
+    body.append(this.field('Video URL', url), preview, status)
     let candidate = ''
+    let pending = 0
+    let timeout = 0
     const submit = this.footer(body, () => {
       if (submit.disabled || !candidate || candidate !== url.value.trim()) return
       this.cb.onInsertVideo(candidate)
       this.close()
     }, 'Insert video')
     const reset = () => {
+      window.clearTimeout(pending)
+      window.clearTimeout(timeout)
       candidate = ''
-      confirm.checked = false
-      confirm.disabled = true
       submit.disabled = true
       preview.replaceChildren()
     }
     reset()
-    url.addEventListener('input', () => { reset(); status.textContent = 'Load the preview to continue.' })
-    load.addEventListener('click', () => {
+    url.addEventListener('input', () => {
       reset()
       const original = url.value.trim()
       const embed = videoEmbedUrl(original)
       if (!embed) { status.textContent = 'Enter a supported public video URL.'; return }
-      const frame = el('iframe', { title: 'Video preview', allowfullscreen: '', referrerpolicy: 'strict-origin-when-cross-origin' })
       status.textContent = 'Loading video preview…'
-      const timeout = window.setTimeout(() => {
-        if (frame.isConnected) { reset(); status.textContent = 'Video preview timed out. Try loading it again.' }
-      }, 15000)
-      frame.addEventListener('load', () => {
-        window.clearTimeout(timeout)
-        if (!frame.isConnected) return
-        // Cross-origin players can load an error page; the user must test playback.
-        candidate = original
-        confirm.disabled = false
-        status.textContent = 'Try playing the video. If it is blocked or unavailable, leave the box unchecked.'
-      })
-      frame.addEventListener('error', () => { window.clearTimeout(timeout); if (frame.isConnected) { reset(); status.textContent = 'Video preview unavailable.' } })
-      frame.src = embed
-      preview.append(frame)
+      pending = window.setTimeout(() => {
+        if (!body.isConnected) return
+        const frame = el('iframe', { title: 'Video preview', allowfullscreen: '', referrerpolicy: 'strict-origin-when-cross-origin' })
+        const unavailable = (message: string) => {
+          if (!frame.isConnected) return
+          reset()
+          status.textContent = message
+        }
+        timeout = window.setTimeout(() => unavailable('Video preview timed out. Check the link and try again.'), 15000)
+        frame.addEventListener('load', () => {
+          if (!frame.isConnected) return
+          window.clearTimeout(timeout)
+          // Cross-origin iframe load reports navigation, not provider playback success.
+          candidate = original
+          submit.disabled = false
+          status.textContent = 'Preview loaded. Try playing it to check that embedding is allowed.'
+        }, { once: true })
+        frame.addEventListener('error', () => unavailable('Video preview unavailable. Try another link.'), { once: true })
+        frame.src = embed
+        preview.append(frame)
+      }, 350)
     })
-    confirm.addEventListener('change', () => { submit.disabled = !candidate || !confirm.checked || confirm.disabled })
-    url.addEventListener('keydown', e => { if (e.key === 'Enter') load.click() })
   }
 
   private buildTableForm(body: HTMLElement): void {

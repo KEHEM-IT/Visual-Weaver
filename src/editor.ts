@@ -408,8 +408,9 @@ export class VisualWeaver {
     const res = await fetch(this.options.imageUploadUrl, { method: 'POST', body: form })
     if (!res.ok) throw new Error(`Upload failed: ${res.status}`)
     const data = await res.json()
-    const url = data.url || data.src || data.path
-    if (typeof url !== 'string' || !url) throw new Error('Missing image URL')
+    const candidate = [data?.url, data?.src, data?.path, data?.data?.url].find(value => typeof value === 'string' && value.trim())
+    const url = candidate && imageSource(candidate.trim())
+    if (!url) throw new Error('Missing or invalid image URL')
     return url
   }
 

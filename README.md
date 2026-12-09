@@ -18,9 +18,9 @@ Open `http://localhost:3000/`. The documentation is available at `http://localho
 Load Visual Weaver from jsDelivr using the version-pinned GitHub build below. No npm install or bundler is required. To self-host, copy the same CSS and JavaScript files from `dist/`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.4/cdn/visual-weaver.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.5/cdn/visual-weaver.css">
 <textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.4/cdn/visual-weaver.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.5/cdn/visual-weaver.umd.js"></script>
 <script>
   const editor = new VisualWeaver('#article', {
     mode: 'both', // 'top' or 'floating' to show just one toolbar
@@ -61,7 +61,7 @@ The [documentation site](https://kehem-it.github.io/Visual-Weaver/docs/) has sep
 - `new VisualWeaver(selectorOrElement, options)` — options include `mode`, `height`, `value`, `placeholder`, `theme`, `toolbar`, `floatingToolbar`, `onChange` and `onImageUpload`.
 - `getValue()`, `getText()`, `setValue(html)`, `focus()`, `destroy()`.
 - `insertLink()`, `insertImage()`, `insertVideo()`, `insertTable()` and `exec()`.
-- For image uploads, supply `onImageUpload(file)` returning an image URL, or use `imageUploadUrl` for a multipart endpoint returning `{ "url": "…" }`.
+- For image uploads, supply `onImageUpload(file)` returning an image URL, or use `imageUploadUrl` for a multipart endpoint returning `{ "url": "…" }` or an ImgBB-style `{ "data": { "url": "…" } }`. Use `imageUploadField` for a custom file field. Keep provider keys in a server-side proxy.
 
 Formatting uses the browser’s native editing engine (`contenteditable` and deprecated `execCommand`), so some behavior varies by browser. The built-in HTML filtering is not a trust boundary: validate permissions and sanitize submitted HTML server-side before storing or rendering it. Treat the integration files as starter examples.
 
@@ -74,9 +74,9 @@ Run `npm run build:site` to stage the playground and full documentation in `_sit
 Lite includes subscript, superscript, and linked citations alongside basic formatting. The separate minified assets can be loaded without the full editor:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.4/cdn/visual-weaver-lite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.5/cdn/visual-weaver-lite.css">
 <textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.4/cdn/visual-weaver-lite.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.5/cdn/visual-weaver-lite.umd.js"></script>
 <script>new VisualWeaverLite('#article')</script>
 ```
 

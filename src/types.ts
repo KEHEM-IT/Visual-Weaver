@@ -88,7 +88,7 @@ export interface VisualWeaverOptions extends VisualWeaverCallbacks {
   fontSizes?: string[]
   colors?: string[]
   backgroundColors?: string[]
-  /** URL to POST image file to (multipart/form-data, field name: file). If onImageUpload is set, it takes precedence. */
+  /** URL to POST image file to (multipart/form-data, default field: file). Accepts JSON url, src, path, or data.url. onImageUpload takes precedence. */
   imageUploadUrl?: string
   imageUploadField?: string
   tableRows?: number
