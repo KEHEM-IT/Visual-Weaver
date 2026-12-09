@@ -4,7 +4,8 @@
  */
 import { el } from './utils'
 import { getIcon } from './icons'
-import { FONT_NAMES, FONT_SIZES, DEFAULT_COLORS } from './commands'
+import { FONT_NAMES, FONT_SIZES } from './commands'
+import { DEFAULT_COLORS, colorLabel } from './palette'
 import type { VisualWeaverOptions } from './types'
 
 export interface ToolbarCallbacks {
@@ -120,6 +121,37 @@ function handleButton(name: string, cb: ToolbarCallbacks) {
   }
 }
 
+function buildColorGroup(title: string, values: string[], command: 'foreColor' | 'backColor', cb: ToolbarCallbacks): HTMLElement {
+  const group = el('div', { class: 'visual-weaver-color-group', role: 'group', 'aria-label': title })
+  const readout = el('span', { class: 'visual-weaver-color-readout', 'aria-hidden': 'true' }, ['Choose a color'])
+  group.append(el('div', { class: 'visual-weaver-color-label' }, [title, readout]))
+  const grid = el('div', { class: 'visual-weaver-color-grid' })
+  const update = () => {
+    const swatch = grid.querySelector<HTMLButtonElement>('button:hover') ?? grid.querySelector<HTMLButtonElement>('button:focus')
+    readout.textContent = swatch?.title || 'Choose a color'
+  }
+  for (const color of values) {
+    const label = colorLabel(color)
+    const swatch = el('button', {
+      type: 'button', class: 'visual-weaver-color-swatch', role: 'menuitem',
+      title: label, 'aria-label': label, 'data-value': color
+    })
+    swatch.style.backgroundColor = color
+    swatch.addEventListener('mousedown', event => event.preventDefault())
+    swatch.addEventListener('pointerenter', () => { readout.textContent = label })
+    swatch.addEventListener('pointerleave', update)
+    swatch.addEventListener('focus', () => { readout.textContent = label })
+    swatch.addEventListener('blur', update)
+    swatch.addEventListener('click', () => {
+      cb.onCommand(command, color)
+      closeAllDropdowns()
+    })
+    grid.append(swatch)
+  }
+  group.append(grid)
+  return group
+}
+
 function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
   const opts = cb.getOptions()
   const wrap = el('div', { class: 'visual-weaver-dropdown', 'data-dropdown': name })
@@ -193,39 +225,13 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
       menu.appendChild(item)
     }
   } else if (name === 'color') {
-    const colors = opts.colors || DEFAULT_COLORS
-    const bgColors = opts.backgroundColors || DEFAULT_COLORS
-    const label = el('div', { class: 'visual-weaver-color-label' }, ['Text color'])
-    menu.appendChild(label)
-    const grid = el('div', { class: 'visual-weaver-color-grid' })
-    for (const color of colors) {
-      const swatch = el('button', { type: 'button', class: 'visual-weaver-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
-      swatch.style.background = color
-      swatch.addEventListener('mousedown', (e) => e.preventDefault())
-      swatch.addEventListener('click', () => {
-        cb.onCommand('foreColor', color)
-        closeAllDropdowns()
-      })
-      grid.appendChild(swatch)
-    }
-    menu.appendChild(grid)
-    const label2 = el('div', { class: 'visual-weaver-color-label' }, ['Highlight'])
-    menu.appendChild(label2)
-    const grid2 = el('div', { class: 'visual-weaver-color-grid' })
-    for (const color of bgColors) {
-      const swatch = el('button', { type: 'button', class: 'visual-weaver-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
-      swatch.style.background = color
-      swatch.addEventListener('mousedown', (e) => e.preventDefault())
-      swatch.addEventListener('click', () => {
-        cb.onCommand('backColor', color)
-        closeAllDropdowns()
-      })
-      grid2.appendChild(swatch)
-    }
-    menu.appendChild(grid2)
+    menu.append(
+      buildColorGroup('Text color', opts.colors ?? DEFAULT_COLORS, 'foreColor', cb),
+      buildColorGroup('Highlight', opts.backgroundColors ?? DEFAULT_COLORS, 'backColor', cb)
+    )
     // Custom color input
     const customRow = el('div', { class: 'visual-weaver-custom-color' })
-    const input = el('input', { type: 'color', class: 'visual-weaver-color-input' }) as HTMLInputElement
+    const input = el('input', { type: 'color', class: 'visual-weaver-color-input', 'aria-label': 'Custom text color' }) as HTMLInputElement
     input.value = '#000000'
     input.addEventListener('mousedown', (e) => e.preventDefault())
     input.addEventListener('change', () => {

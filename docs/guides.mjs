@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.3/cdn'
+const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.4/cdn'
 const repo = 'https://github.com/KEHEM-IT/Visual-Weaver/tree/main/frameworks'
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const language = text => {

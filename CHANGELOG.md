@@ -4,6 +4,9 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+## [1.1.4] — 2026-12-09
+
+- Added readable color names and hex values on swatch hover and keyboard focus, and expanded the text and highlight palettes.
 - Added a Light / Dark switch to the live playground without changing the rest of the site theme.
 
 ## [1.1.3] — 2026-12-09
@@ -59,7 +62,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Linked superscript citations, an automatically generated References section, and backlinks to the article.
 - GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
 
-[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.3...main
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.4...main
+[1.1.4]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.3...v1.1.4
 [1.1.3]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.0...v1.1.1

@@ -164,9 +164,4 @@ export const FONT_NAMES = [
   'Mekholi', 'Arial', 'Arial Black', 'Comic Sans MS', 'Courier New', 'Georgia',
   'Helvetica', 'Impact', 'Times New Roman', 'Trebuchet MS', 'Verdana'
 ]
-export const DEFAULT_COLORS = [
-  '#000000', '#434343', '#666666', '#999999', '#cccccc', '#eeeeee', '#f3f3f3', '#ffffff',
-  '#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4',
-  '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722',
-  '#795548', '#607d8b'
-]
+export { DEFAULT_COLORS } from './palette'
