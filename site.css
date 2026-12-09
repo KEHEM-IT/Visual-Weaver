@@ -62,7 +62,7 @@
 .doc-card-group { margin:18px 0 25px; }
 .doc-card-group h3 { color:var(--doc-muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 9px; }
 .doc-card-group .doc-card strong { display:flex; align-items:start; justify-content:space-between; gap:8px; }
-.doc-card-group .doc-card strong span { color:var(--doc-link); opacity:.65; }
+.doc-card-group .doc-card strong .site-icon { color:var(--doc-link); opacity:.65; }
 
 /* Shared site shell: the hero belongs to the homepage, not the docs. */
 .docs-site main { width:min(1180px, calc(100% - 48px)); }
@@ -174,3 +174,17 @@
   .has-mobile-nav .docs-topbar .docs-topbar-links,.has-mobile-nav .docs-topbar .site-nav-cta,.has-mobile-nav .docs-nav { display:none; }
   .has-mobile-nav .mobile-nav-trigger { display:grid;grid-column:2;grid-row:1; }
 }
+
+/* Decorative Font Awesome SVGs: no icon font or external requests. */
+.site-icon-defs { position:absolute;width:0;height:0;overflow:hidden;pointer-events:none; }
+.site-icon { width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none; }
+.docs-topbar-links .site-icon,.mobile-primary-links .site-icon,.docs-nav .site-icon,.mobile-guide-links .site-icon { margin-inline-end:.18em; }
+.mobile-nav-trigger .site-icon,.mobile-nav-header .site-icon { width:1.2em;height:1.2em; }
+.docs-site .docs-pager { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:36px 0 20px;border:0;background:transparent; }
+.docs-pager a { display:flex;align-items:center;gap:12px;min-width:0;padding:14px 16px;border:1px solid var(--doc-border);border-radius:12px;background:var(--doc-panel); }
+.docs-pager a:hover { background:var(--doc-hover);border-color:var(--doc-focus); }
+.docs-pager small,.docs-pager strong { display:block;overflow-wrap:anywhere; }
+.docs-pager small { color:var(--doc-muted);font-size:12px; }
+.docs-pager-next { grid-column:2;justify-content:space-between;text-align:right; }
+.docs-pager-next .site-icon { order:1; }
+@media(max-width:480px){.docs-site .docs-pager{grid-template-columns:minmax(0,1fr);gap:8px}.docs-pager-next{grid-column:1}}

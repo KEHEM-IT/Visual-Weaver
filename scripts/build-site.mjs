@@ -16,7 +16,15 @@ for (const asset of ['site.css', 'docs/site.js', 'dist/visual-weaver.css', 'dist
   const bytes = await readFile(`_site/${asset}`);
   assetVersions.set(asset.split('/').at(-1), createHash('sha256').update(bytes).digest('hex').slice(0, 12));
 }
+const iconSprite = await readFile('docs/site-icons.svg', 'utf8');
+await copyFile('docs/FONTAWESOME-LICENSE.txt', '_site/FONTAWESOME-LICENSE.txt');
 function versionAssets(html) {
+  if (html.includes('<!-- ICON:')) {
+    html = html.replace('</body>', () => `${iconSprite}</body>`).replace(/<!-- ICON:([\w-]+) -->/g, (_, name) => {
+      if (!iconSprite.includes(`id="fa-${name}"`)) throw new Error(`Unknown site icon: ${name}`);
+      return `<svg class="site-icon" aria-hidden="true" focusable="false"><use href="#fa-${name}"/></svg>`;
+    });
+  }
   return html.replace(/\b(href|src)="(\.[^"<>]+)"/g, (match, attr, url) => {
     const version = assetVersions.get(url.split('/').at(-1));
     return version ? `${attr}="${url}?v=${version}"` : match;

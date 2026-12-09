@@ -10,6 +10,7 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Accept ImgBB-style image upload responses alongside existing custom endpoint responses.
 
 - Added a mobile navigation drawer with the main site links and the documentation sidebar on docs pages.
+- Added Previous and Next guide links and Font Awesome SVG icons across the website and documentation.
 
 ## [1.1.4] — 2026-12-09
 

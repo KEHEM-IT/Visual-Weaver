@@ -327,8 +327,18 @@ export const groups = [
   ['Reference', ['api','citations','forms-media','troubleshooting','development']]
 ]
 
+const groupIcons = ['gear', 'layer-group', 'server', 'circle-info']
+const icon = name => `<!-- ICON:${name} -->`
+
+function guidePager(slug) {
+  const order = groups.flatMap(([, routes]) => routes)
+  const index = order.indexOf(slug)
+  const link = (route, direction, label) => route ? `<a class="docs-pager-${direction}" href="../${route}/" rel="${direction}">${icon(direction === 'prev' ? 'chevron-left' : 'chevron-right')}<span><small>${label}</small><strong>${esc(guides[route][0])}</strong></span></a>` : ''
+  return `<nav class="docs-pager" aria-label="Previous and next guides">${link(order[index - 1], 'prev', 'Previous')}${link(order[index + 1], 'next', 'Next')}</nav>`
+}
+
 function guideLinks(base, current) {
-  return `<a href="${base}"${current ? '' : ' aria-current="page"'}>Overview</a>${groups.map(([label, routes]) => `<strong>${label}</strong>${routes.map(slug => `<a href="${base}${slug}/"${current === slug ? ' aria-current="page"' : ''}>${esc(guides[slug][0])}</a>`).join('')}`).join('')}`
+  return `<a href="${base}"${current ? '' : ' aria-current="page"'}>${icon('house')} Overview</a>${groups.map(([label, routes], i) => `<strong>${icon(groupIcons[i])} ${label}</strong>${routes.map(slug => `<a href="${base}${slug}/"${current === slug ? ' aria-current="page"' : ''}>${esc(guides[slug][0])}</a>`).join('')}`).join('')}`
 }
 
 export function docsNav(base = './', current = '') {
@@ -336,23 +346,23 @@ export function docsNav(base = './', current = '') {
 }
 
 export function docsCards() {
-  return groups.map(([label, slugs]) => `<div class="doc-card-group"><h3>${esc(label)}</h3><div class="doc-cards">${slugs.map(slug => `<a class="doc-card" href="./${slug}/"><strong>${esc(guides[slug][0])}<span aria-hidden="true">↗</span></strong><p>${esc(guides[slug][1])}</p></a>`).join('')}</div></div>`).join('')
+  return groups.map(([label, slugs], i) => `<div class="doc-card-group"><h3>${icon(groupIcons[i])} ${esc(label)}</h3><div class="doc-cards">${slugs.map(slug => `<a class="doc-card" href="./${slug}/"><strong>${esc(guides[slug][0])}${icon('arrow-up-right-from-square')}</strong><p>${esc(guides[slug][1])}</p></a>`).join('')}</div></div>`).join('')
 }
 
 
 export function docsTopbar(base, home, current = 'docs', currentGuide = '') {
-  const primaryLinks = `<a href="${base}"${current === 'docs' ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}"${current === 'home' ? ' aria-current="page"' : ''}>Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a>`
-  const getStarted = `<a class="site-nav-cta" href="${base}quick-start/">Get Started <span aria-hidden="true">↗</span></a>`
+  const primaryLinks = `<a href="${base}"${current === 'docs' ? ' aria-current="page"' : ''}>${icon('book-open')} Documentation</a><a href="${home}"${current === 'home' ? ' aria-current="page"' : ''}>${icon('play')} Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">${icon('github')} GitHub</a>`
+  const getStarted = `<a class="site-nav-cta" href="${base}quick-start/">Get Started ${icon('arrow-up-right-from-square')}</a>`
   const guideMenu = current === 'docs' ? `<nav class="mobile-guide-links" aria-label="Documentation sections"><h3>Documentation guides</h3>${guideLinks(base, currentGuide)}</nav>` : ''
   return `<button type="button" class="docs-skip" hidden>Skip to content</button>
 <nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${home}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links">${primaryLinks}</div>${getStarted}
-<button type="button" class="mobile-nav-trigger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-site-menu"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></nav>
-<dialog id="mobile-site-menu" class="mobile-nav-drawer" aria-labelledby="mobile-site-menu-title"><div class="mobile-nav-header"><h2 id="mobile-site-menu-title">Menu</h2><button type="button" data-close-site-menu aria-label="Close navigation menu" autofocus><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="mobile-nav-scroll"><nav class="mobile-primary-links" aria-label="Mobile primary">${primaryLinks}${getStarted}</nav>${guideMenu}</div></dialog>`
+<button type="button" class="mobile-nav-trigger" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobile-site-menu">${icon('bars')}</button></div></nav>
+<dialog id="mobile-site-menu" class="mobile-nav-drawer" aria-labelledby="mobile-site-menu-title"><div class="mobile-nav-header"><h2 id="mobile-site-menu-title">Menu</h2><button type="button" data-close-site-menu aria-label="Close navigation menu" autofocus>${icon('xmark')}</button></div><div class="mobile-nav-scroll"><nav class="mobile-primary-links" aria-label="Mobile primary">${primaryLinks}${getStarted}</nav>${guideMenu}</div></dialog>`
 }
 
 export function guidePage(slug) {
   const [title, intro, body] = guides[slug]
   return `<!doctype html><html lang="en" class="vw-site-root"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script>${highlightAssets}</head><body class="docs-site">
 ${docsTopbar('../', '../../', 'docs', slug)}
-<main class="docs-layout">${docsNav('../', slug)}<article class="docs-content" id="docs-content" tabindex="-1"><header><p class="eyebrow">VISUAL WEAVER / DOCUMENTATION</p><h1>${esc(title)}</h1><p>${esc(intro)}</p></header>${body}<footer><a href="../">All guides</a> · <a href="../settings/">Editor settings</a> · <a href="../../">Try the playground</a></footer></article></main></body></html>`
+<main class="docs-layout">${docsNav('../', slug)}<article class="docs-content" id="docs-content" tabindex="-1"><header><p class="eyebrow">VISUAL WEAVER / DOCUMENTATION</p><h1>${esc(title)}</h1><p>${esc(intro)}</p></header>${body}${guidePager(slug)}<footer><a href="../">${icon('book-open')} All guides</a> · <a href="../settings/">${icon('gear')} Editor settings</a> · <a href="../../">${icon('play')} Try the playground</a></footer></article></main></body></html>`
 }
