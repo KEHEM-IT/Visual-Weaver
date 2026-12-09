@@ -5,12 +5,13 @@
 import { el, isUrl, imageSource, videoEmbedUrl, fileToDataUrl } from './utils'
 import { getIcon } from './icons'
 
-export type ModalType = 'link' | 'image' | 'video' | 'table' | 'help'
+export type ModalType = 'link' | 'image' | 'video' | 'table' | 'reference' | 'help'
 
 export interface ModalCallbacks {
   onInsertLink: (url: string, text: string, targetBlank: boolean) => void
   onInsertImage: (url: string, alt: string, caption: string) => void
   onInsertVideo: (url: string) => void
+  onInsertReference: (number: string, text: string, url: string) => string | null
   onInsertTable: (rows: number, cols: number) => void
   onUploadImage?: (file: File) => Promise<string> | string
 }
@@ -36,6 +37,7 @@ export class ModalManager {
       image: 'Insert image',
       video: 'Insert video',
       table: 'Insert table',
+      reference: 'Insert reference',
       help: 'Help & keyboard shortcuts'
     }
     header.appendChild(el('h3', { class: 'weave-modal-title' }, [titles[type]]))
@@ -52,6 +54,7 @@ export class ModalManager {
     else if (type === 'image') this.buildImageForm(body)
     else if (type === 'video') this.buildVideoForm(body)
     else if (type === 'table') this.buildTableForm(body)
+    else if (type === 'reference') this.buildReferenceForm(body, selectedText)
     else if (type === 'help') this.buildHelp(body)
 
     overlay.appendChild(dialog)
@@ -101,6 +104,24 @@ export class ModalManager {
     const wrap = el('div', { class: 'weave-field' })
     wrap.appendChild(el('label', { class: 'weave-field-label' }, [label, input]))
     return wrap
+  }
+
+  private buildReferenceForm(body: HTMLElement, number: string): void {
+    const num = el('input', { type: 'text', inputmode: 'numeric', class: 'weave-input' })
+    num.value = number
+    const citation = el('input', { type: 'text', class: 'weave-input', placeholder: 'A Brief History of Time — Stephen Hawking' })
+    const url = el('input', { type: 'url', class: 'weave-input', placeholder: 'https://example.com/source' })
+    const error = el('p', { class: 'weave-error', role: 'alert' })
+    error.hidden = true
+    body.append(this.field('Reference number', num), this.field('Reference text', citation), this.field('Source URL (optional)', url), error)
+    const submit = () => {
+      const message = this.cb.onInsertReference(num.value.trim(), citation.value.trim(), url.value.trim())
+      if (!message) { this.close(); return }
+      error.textContent = message
+      error.hidden = false
+    }
+    this.footer(body, submit, 'Insert reference')
+    body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target instanceof HTMLInputElement) { e.preventDefault(); submit() } })
   }
 
   private buildLinkForm(body: HTMLElement, selectedText: string): void {

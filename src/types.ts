@@ -28,6 +28,7 @@ export type ToolbarButtonName =
   | 'strikethrough'
   | 'subscript'
   | 'superscript'
+  | 'reference'
   | 'clear'
   | 'align'
   | 'ul'

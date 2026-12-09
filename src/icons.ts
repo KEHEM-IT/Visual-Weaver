@@ -13,6 +13,7 @@ export const icons: Record<string, string> = {
   underline: svg('<path d="M6 3v7a6 6 0 0 0 12 0V3"/><line x1="4" y1="21" x2="20" y2="21"/>'),
   strikethrough: svg('<path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" y1="12" x2="20" y2="12"/>'),
   subscript: svg('<path d="M5 4h9"/><path d="M9 4v16"/><path d="M13 16l4 4"/><path d="M17 16l-4 4"/>'),
+  reference: svg('<path d="M5 4h14v16l-7-4-7 4z"/><path d="m10 8 2-1v6m-2 0h4"/>'),
   superscript: svg('<path d="M5 4h9"/><path d="M9 4v16"/><path d="M13 8l4-4"/><path d="M17 8l-4-4"/>'),
   clear: svg('<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
   alignLeft: svg('<line x1="17" y1="10" x2="3" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="17" y1="18" x2="3" y2="18"/>'),

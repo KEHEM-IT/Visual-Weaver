@@ -482,3 +482,10 @@
 .weave-floating-toolbar.weave-floating-above .weave-dropdown-menu { bottom:calc(100% + 6px); top:auto; }
 .weave-floating-toolbar { max-width:calc(100% - 8px); flex-wrap:wrap; overflow:visible; border-radius:12px; }
 .weave-editable table[style] :is(th,td) { min-width:0; overflow-wrap:anywhere; }
+
+/* Citation links and the reference list are part of the saved article HTML. */
+.weave-references { margin-block-start:2em; }
+.weave-references ol { padding-inline-start:1.8em; }
+.weave-reference-marker { font-size:.75em; line-height:0; }
+.weave-reference-marker a, .weave-reference-backlink { padding-inline:.12em; }
+.weave-references li:target, .weave-reference-marker:target { background:#fff1ab; color:#252123; }

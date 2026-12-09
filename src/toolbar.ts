@@ -9,7 +9,7 @@ import type { WeaveEditorOptions } from './types'
 
 export interface ToolbarCallbacks {
   onCommand: (name: string, value?: string) => void
-  onOpenModal: (type: 'link' | 'image' | 'video' | 'table') => void
+  onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference') => void
   onToggleCodeView: () => void
   onToggleFullscreen: () => void
   onHelp: () => void
@@ -22,7 +22,7 @@ export interface ToolbarCallbacks {
 export const DEFAULT_TOOLBAR: string[][] = [
   ['undo', 'redo'],
   ['style', 'font', 'fontsize', 'color'],
-  ['bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'clear'],
+  ['bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'reference', 'clear'],
   ['align', 'ul', 'ol', 'indent', 'outdent'],
   ['link', 'image', 'video', 'table', 'hr'],
   ['blockquote', 'code'],
@@ -30,7 +30,7 @@ export const DEFAULT_TOOLBAR: string[][] = [
 ]
 
 export const FLOATING_TOOLBAR: string[] = [
-  'bold', 'italic', 'underline', 'strikethrough', 'link', 'color', 'fontsize', 'style'
+  'bold', 'italic', 'underline', 'strikethrough', 'link', 'reference', 'color', 'fontsize', 'style'
 ]
 
 const BUTTON_DEFS: Record<string, { icon: string; label: string; title: string; shortcut?: string }> = {
@@ -39,6 +39,7 @@ const BUTTON_DEFS: Record<string, { icon: string; label: string; title: string; 
   underline: { icon: 'underline', label: 'Underline', title: 'Underline (Ctrl+U)', shortcut: 'Ctrl+U' },
   strikethrough: { icon: 'strikethrough', label: 'Strikethrough', title: 'Strikethrough' },
   subscript: { icon: 'subscript', label: 'Subscript', title: 'Subscript' },
+  reference: { icon: 'reference', label: 'Insert reference', title: 'Insert citation and reference' },
   superscript: { icon: 'superscript', label: 'Superscript', title: 'Superscript' },
   clear: { icon: 'clear', label: 'Clear formatting', title: 'Clear formatting' },
   ul: { icon: 'ul', label: 'Bulleted list', title: 'Bulleted list' },
@@ -84,6 +85,7 @@ function handleButton(name: string, cb: ToolbarCallbacks) {
     case 'image':
     case 'video':
     case 'table':
+    case 'reference':
       cb.onOpenModal(name)
       break
     case 'codeview':

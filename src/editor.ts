@@ -93,7 +93,7 @@ export class WeaveEditor {
 
     const toolbarCb = {
       onCommand: (name: string, value?: string) => this.execCommand(name, value),
-      onOpenModal: (type: 'link' | 'image' | 'video' | 'table') => this.openModal(type),
+      onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference') => this.openModal(type),
       onToggleCodeView: () => this.toggleCodeView(),
       onToggleFullscreen: () => this.toggleFullscreen(),
       onHelp: () => this.modals.open('help'),
@@ -178,6 +178,7 @@ export class WeaveEditor {
       onInsertLink: (url, text, targetBlank) => this.insertLink(url, text, targetBlank),
       onInsertImage: (url, alt, caption) => this.insertImage(url, alt, caption),
       onInsertVideo: (url) => this.insertVideo(url),
+      onInsertReference: (number, text, url) => this.insertReference(number, text, url),
       onInsertTable: (rows, cols) => this.insertTable(rows, cols),
       onUploadImage: (file) => this.resolveImageUpload(file)
     })
@@ -354,6 +355,51 @@ export class WeaveEditor {
     this.emitChange()
     this.options.onVideoInsert?.(url, this)
     return this
+  }
+
+  /** Add a numbered citation at the selection and a matching entry at the end. Returns an error message on failure. */
+  insertReference(number: string, text: string, url = ''): string | null {
+    if (this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'Switch to visual editing first.'
+    if (!/^[1-9]\d{0,5}$/.test(number)) return 'Enter a positive reference number (up to six digits).'
+    if (!text.trim()) return 'Enter the reference text.'
+    let source = ''
+    if (url) {
+      try {
+        const parsed = new URL(url)
+        if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error()
+        source = parsed.href
+      } catch { return 'Enter a valid http or https source URL.' }
+    }
+    const references = this.editable.querySelector<HTMLDivElement>(':scope > .weave-references')
+    const list = references?.querySelector<HTMLOListElement>(':scope > ol')
+    if (list?.querySelector(`li[value="${number}"]`)) return `Reference ${number} already exists. Choose a different number.`
+    this.restoreSelection()
+    const selection = window.getSelection()
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null
+    if (!range || !this.editable.contains(range.commonAncestorContainer)) return 'Place the cursor inside the article.'
+    for (const node of [range.startContainer, range.endContainer]) {
+      const element = node instanceof Element ? node : node.parentElement
+      if (element?.closest('a, .weave-references')) return 'Place the citation in the article, outside existing links and references.'
+    }
+    if (!range.collapsed && range.toString().trim() !== number) {
+      // Keep selected article text intact; put the citation after it.
+      selection!.collapse(range.endContainer, range.endOffset)
+    }
+    const key = `weave-ref-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`
+    const marker = el('sup', { class: 'weave-reference-marker', id: `${key}-cite` }, [el('a', { href: `#${key}`, 'aria-label': `Go to reference ${number}` }, [number])])
+    commands.insertHTML(marker.outerHTML)
+    if (!this.editable.querySelector(`#${key}-cite`)) return 'The browser could not insert the citation at this position.'
+    const backlink = el('a', { class: 'weave-reference-backlink', href: `#${key}-cite`, 'aria-label': `Back to citation ${number}`, title: `Back to citation ${number}` }, ['⚓︎'])
+    const entry = el('li', { id: key, value: number }, [source ? el('a', { href: source }, [text.trim()]) : text.trim(), ' ', backlink])
+    const section = references ?? el('div', { class: 'weave-references' }, [el('h2', {}, ['References:']), el('hr')])
+    const entries = list ?? el('ol')
+    if (!list) section.append(entries)
+    const next = Array.from(entries.children).find(item => Number(item.getAttribute('value')) > Number(number))
+    entries.insertBefore(entry, next ?? null)
+    if (this.editable.lastElementChild !== section) this.editable.append(section)
+    this.saveSelection()
+    this.emitChange()
+    return null
   }
 
   insertTable(rows = 3, cols = 3): this {
@@ -625,7 +671,24 @@ export class WeaveEditor {
     // Click on links inside editor should not navigate
     this.addListener(this.editable, 'click', (e) => {
       const target = e.target as HTMLElement
-      if (target.closest('a')) e.preventDefault()
+      const anchor = target.closest('a')
+      if (anchor) {
+        e.preventDefault()
+        const hash = anchor.getAttribute('href') || ''
+        if (anchor.closest('.weave-reference-marker, .weave-reference-backlink') && /^#weave-ref-[a-z0-9-]+$/i.test(hash)) {
+          const destination = this.editable.querySelector<HTMLElement>(hash)
+          if (destination) {
+            destination.scrollIntoView({ block: 'nearest' })
+            const jump = document.createRange()
+            jump.selectNodeContents(destination)
+            jump.collapse(true)
+            const selection = window.getSelection()
+            selection?.removeAllRanges()
+            selection?.addRange(jump)
+            this.saveSelection()
+          }
+        }
+      }
       this.objects.select(target, target.tagName === 'IMG')
     })
 
@@ -721,11 +784,19 @@ export class WeaveEditor {
     return true
   }
 
-  private openModal(type: 'link' | 'image' | 'video' | 'table'): void {
+  private openModal(type: 'link' | 'image' | 'video' | 'table' | 'reference'): void {
     this.saveSelection()
     const sel = window.getSelection()
-    const selectedText = sel ? sel.toString() : ''
-    this.modals.open(type, selectedText)
+    const selectedText = this.savedRange?.toString() || ''
+    if (type === 'reference') {
+      if (this.isCodeView || !this.editable.isContentEditable) return
+      const used = new Set(Array.from(this.editable.querySelectorAll('.weave-references li[value]'), item => item.getAttribute('value')))
+      let next = 1
+      while (used.has(String(next))) next++
+      this.modals.open(type, /^[1-9]\d{0,5}$/.test(selectedText.trim()) ? selectedText.trim() : String(next))
+      return
+    }
+    this.modals.open(type, sel ? sel.toString() : selectedText)
   }
 
   private setCurrentLinkTarget(target: string): void {
