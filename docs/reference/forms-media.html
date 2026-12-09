@@ -4,7 +4,67 @@
   --visual-weaver-caption-color: #555;
   --visual-weaver-caption-size: 0.85rem;
   --visual-weaver-caption-align: left;
-}</code></pre><p>Paste a public YouTube, Vimeo, or Facebook URL to load its preview automatically. Insert becomes available after the frame loads, without a confirmation checkbox. A loaded frame does not guarantee playback: private videos and providers that block embedding may still show an error. The provider receives a request when its preview loads.</p><h3>Image uploads</h3><p>Set <code>imageUploadUrl</code> to POST a multipart file to your own endpoint. The default field is <code>file</code>, and the response can contain <code>url</code>, <code>src</code>, <code>path</code>, or <code>data.url</code>. The returned image must load before it can be inserted.</p><pre><code class="language-javascript">new VisualWeaver('#article', { imageUploadUrl: '/api/images' })</code></pre><p>For ImgBB, point <code>imageUploadUrl</code> to your server-side proxy and set <code>imageUploadField: 'image'</code> if your proxy expects that field. Have the proxy forward the file to ImgBB and return its JSON response. Keep the API key on the server, not in browser code. If your upload endpoint is on another origin, configure CORS to allow your site.</p><p>For custom authentication or response mapping, implement <code>onImageUpload(file, editor)</code> instead. It takes precedence over the endpoint option.</p><pre><code class="language-javascript">const editor = new VisualWeaver('#article', {
+}</code></pre><p>Paste a public YouTube, Vimeo, or Facebook URL to load its preview automatically. Insert becomes available after the frame loads, without a confirmation checkbox. A loaded frame does not guarantee playback: private videos and providers that block embedding may still show an error. The provider receives a request when its preview loads.</p><h3>Image uploads</h3><p>Set <code>imageUploadUrl</code> to POST a multipart file to your own endpoint. The default field is <code>file</code>, and the response can contain <code>url</code>, <code>src</code>, <code>path</code>, or <code>data.url</code>. The returned image must load before it can be inserted.</p><pre><code class="language-javascript">new VisualWeaver('#article', { imageUploadUrl: '/api/images' })</code></pre><h3 id="imgbb">ImgBB setup</h3>
+<p>ImgBB hosts the file and returns a shareable image URL. Use a server-side route so your API key is never sent to the editor. Only upload images you intend to store on a third-party service.</p>
+<ol><li>Create an API key at <a href="https://api.imgbb.com/">api.imgbb.com</a> and set <code>IMGBB_API_KEY</code> in your server environment or hosting secrets. Do not commit the key or put it in client JavaScript.</li><li>In an existing Express app running Node.js 22 or newer, install Multer and save the backend example as <code>imgbb-upload.mjs</code>.</li></ol>
+<pre><code class="language-bash">npm install multer</code></pre><pre><code class="language-javascript">import multer from 'multer'
+
+const key = process.env.IMGBB_API_KEY
+if (!key) throw new Error('Set IMGBB_API_KEY on the server')
+
+const receive = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 0, parts: 2 }
+}).single('image')
+
+// Require PNG, JPEG, GIF, or WebP file signatures; never trust the filename.
+function imageType(bytes) {
+  if (bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') return 'image/png'
+  if (bytes.subarray(0, 3).toString('hex') === 'ffd8ff') return 'image/jpeg'
+  if (['GIF87a', 'GIF89a'].includes(bytes.toString('ascii', 0, 6))) return 'image/gif'
+  if (bytes.toString('ascii', 0, 4) === 'RIFF' &amp;&amp;
+      bytes.toString('ascii', 8, 12) === 'WEBP') return 'image/webp'
+  return null
+}
+
+export function installImgBBUpload(app, protectUpload) {
+  if (typeof protectUpload !== 'function') {
+    throw new Error('Provide upload authorization middleware')
+  }
+  app.post('/api/images', protectUpload, (req, res) =&gt; {
+    receive(req, res, async error =&gt; {
+      if (error) {
+        return res.status(error.code === 'LIMIT_FILE_SIZE' ? 413 : 400)
+          .json({ error: 'Upload one image, up to 5 MiB.' })
+      }
+      const bytes = req.file?.buffer
+      const type = bytes &amp;&amp; imageType(bytes)
+      if (!type) return res.status(415).json({ error: 'Choose a PNG, JPEG, GIF, or WebP image.' })
+
+      const payload = new FormData()
+      payload.append('key', key)
+      payload.append('image', new Blob([bytes], { type }), `upload.${type.split('/')[1]}`)
+      try {
+        const response = await fetch('https://api.imgbb.com/1/upload', {
+          method: 'POST', body: payload, signal: AbortSignal.timeout(15000)
+        })
+        const result = response.ok ? await response.json() : null
+        const url = result?.data?.url
+        if (result?.success !== true || typeof url !== 'string' || !url.startsWith('https://')) {
+          return res.status(502).json({ error: 'ImgBB did not return an image URL.' })
+        }
+        return res.json({ url })
+      } catch {
+        return res.status(502).json({ error: 'ImgBB is unavailable. Try again.' })
+      }
+    })
+  })
+}</code></pre><p>In your Express entry point, register the route before your 404 handler. Replace <code>protectUpload</code> with your app’s middleware that authenticates the user, checks upload permission, rate-limits requests, and validates CSRF if you use cookie sessions. File signatures are a basic check; add image decoding and validation if accepting uploads from untrusted users.</p><pre><code class="language-javascript">import { installImgBBUpload } from './imgbb-upload.mjs'
+
+installImgBBUpload(app, protectUpload)</code></pre><p>Serve the editor from the same origin as the Express route, then configure Visual Weaver to send the <code>image</code> field:</p><pre><code class="language-javascript">new VisualWeaver('#article', {
+  imageUploadUrl: '/api/images',
+  imageUploadField: 'image'
+})</code></pre><p>In the Full editor, open <strong>Insert image</strong>, choose a file, and wait for the preview before inserting it. GitHub Pages cannot run this backend; if you host the route separately, configure CORS for your frontend origin and use <code>onImageUpload</code> if you need to attach authentication or CSRF headers.</p><p>For custom authentication or response mapping, implement <code>onImageUpload(file, editor)</code> instead. It takes precedence over the endpoint option.</p><pre><code class="language-javascript">const editor = new VisualWeaver('#article', {
   async onImageUpload(file) {
     const body = new FormData()
     body.append('file', file)
@@ -14,5 +74,5 @@
     if (typeof url !== 'string' || !url) throw new Error('Missing image URL')
     return url
   }
-})</code></pre><p>Add authentication, any required CSRF token, and server-side image validation to your own endpoint. Without an upload callback, the dialog can embed local images as data URLs, which increases the size of the document.</p>
+})</code></pre><p>Add authentication, any required CSRF token, and server-side image validation to your own endpoint. Without an upload endpoint or callback, the dialog can embed local images as data URLs, which increases the size of the document.</p>
 </section>
