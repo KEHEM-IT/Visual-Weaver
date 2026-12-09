@@ -10,8 +10,8 @@ import { addReference } from './references'
  *   const editor = new VisualWeaver(textareaElement, { mode: 'top' })
  *
  * Modes:
- *   'top'     — classic toolbar pinned on top (Summernote style)
- *   'floating'— toolbar floats above text selection (Froala/Medium style)
+ *   'top'     — classic toolbar pinned on top
+ *   'floating'— toolbar floats above text selection
  *   'both'    — both toolbars (default)
  */
 import type { VisualWeaverOptions, EditorSelection } from './types'
@@ -53,9 +53,9 @@ export class VisualWeaver {
     this.target = elTarget as HTMLElement
     this.id = ++instanceId
 
-    // Merge Summernote-style callbacks object
+    // Merge nested callbacks
     const merged: VisualWeaverOptions = { ...options, ...(options.callbacks || {}) }
-    // Summernote alias: callbacks.onImageUpload -> onImageUpload
+    // Nested image upload callback
     if (!merged.onImageUpload && (options.callbacks as any)?.onImageUpload) {
       merged.onImageUpload = (options.callbacks as any).onImageUpload
     }
@@ -237,13 +237,13 @@ export class VisualWeaver {
     return this
   }
 
-  /** Alias for getValue (Summernote compat: code()) */
+  /** Alias for reading or setting HTML */
   code(html?: string): string | this {
     if (html !== undefined) return this.setValue(html)
     return this.getValue()
   }
 
-  /** Alias (Summernote compat: isEmpty()) */
+  /** Check whether the editor contains text */
   isEmpty(): boolean {
     const text = this.getText().trim()
     return text.length === 0
@@ -834,7 +834,7 @@ export class VisualWeaver {
     return Array.from(nodes).map((n) => new VisualWeaver(n as HTMLElement, options))
   }
 
-  /** Summernote-compatible init: $(selector).visualWeaver(options) style helper */
+  /** Alias for initializing all matching hosts */
   static init(selector: string, options: VisualWeaverOptions = {}): VisualWeaver[] {
     return VisualWeaver.initAll(selector, options)
   }

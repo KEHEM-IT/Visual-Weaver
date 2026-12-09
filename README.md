@@ -1,16 +1,15 @@
 # Visual Weaver
 
-MIT-licensed browser WYSIWYG editor inspired by Summernote, Froala and [the original Visual Weaver Text Editor](https://github.com/surajit-singha-sisir/Visual-Weaver-Text-Editor). Built with HTML, CSS, TypeScript and inline SVG, with zero runtime dependencies.
+Visual Weaver is an MIT-licensed rich-text editor for the browser. Built with HTML, CSS, TypeScript and inline SVG, with zero runtime dependencies.
 
 ## Build and try
 
 ```sh
 npm ci
-npm run build
 npm run demo
 ```
 
-Open `http://localhost:3000/demo/`. Select text to test the floating toolbar, or switch to the top toolbar using the playground controls.
+Open `http://localhost:3000/`. The documentation is available at `http://localhost:3000/docs/`. Select text to test the floating toolbar, or switch to the top toolbar using the playground controls.
 
 ## Plain HTML or CDN
 
@@ -32,11 +31,11 @@ A mounted textarea continues to submit under its original `name` when inside a f
 
 ## JavaScript and TypeScript packages
 
-Run `npm pack` after building and install the resulting `.tgz` in your app. Import the class and stylesheet in your browser bundle:
+Run `npm install visual-weaver` in your app. Import the class and stylesheet in your browser bundle:
 
 ```ts
 import VisualWeaver from 'visual-weaver'
-import 'visual-weaver/dist/visual-weaver.css'
+import 'visual-weaver/style.css'
 
 const editor = new VisualWeaver('#article', { mode: 'floating' })
 editor.setValue('<p>Hello, world.</p>')
@@ -46,17 +45,14 @@ console.log(editor.getValue())
 
 CommonJS: `const { VisualWeaver } = require('visual-weaver')`. Node.js can import the package and build or serve it, but constructing the editor requires a browser DOM. For SSR or other frontend frameworks, construct it after client mount and destroy it on unmount.
 
-## Integrations
+## Documentation and integrations
 
-| Environment | Setup |
-| --- | --- |
-| Vanilla JS | See [classic script](examples/cdn.html) or [ES modules](examples/vanilla.html). |
-| React | Copy [VisualWeaver.tsx](frameworks/react/VisualWeaver.tsx) and import the stylesheet. |
-| Next.js | Copy the [client component](frameworks/next/VisualWeaver.tsx); load CSS in your app layout. |
-| Vue 3 | Copy the [Vue component](frameworks/vue/VisualWeaver.vue) and use `v-model`. |
-| Nuxt | Copy the [component](frameworks/nuxt/VisualWeaver.vue); add `visual-weaver/dist/visual-weaver.css` to `nuxt.config.ts` `css`. A client plugin is optional. |
-| WordPress | Put [the PHP plugin](frameworks/wordpress/visual-weaver.php) in `wp-content/plugins/visual-weaver/`, copy both build assets into its `assets/` directory, activate it, and embed `[visual_weaver]`. This is a shortcode, not a Gutenberg block. |
-| Python | Serve the two build assets as static files; see the [Flask](frameworks/python/flask_app.py) or [Django](frameworks/python/django_views.py) form example. |
+The [documentation site](https://kehem-it.github.io/Visual-Weaver/docs/) has separate step-by-step guides for:
+
+- [HTML & CDN](https://kehem-it.github.io/Visual-Weaver/docs/html-cdn/), [Vanilla JavaScript](https://kehem-it.github.io/Visual-Weaver/docs/vanilla/), and [TypeScript](https://kehem-it.github.io/Visual-Weaver/docs/typescript/)
+- [React](https://kehem-it.github.io/Visual-Weaver/docs/react/), [Next.js](https://kehem-it.github.io/Visual-Weaver/docs/next/), [Vue](https://kehem-it.github.io/Visual-Weaver/docs/vue/), [Nuxt](https://kehem-it.github.io/Visual-Weaver/docs/nuxt/), [Svelte](https://kehem-it.github.io/Visual-Weaver/docs/svelte/), and [Angular](https://kehem-it.github.io/Visual-Weaver/docs/angular/)
+- [Node.js](https://kehem-it.github.io/Visual-Weaver/docs/node/), [Python](https://kehem-it.github.io/Visual-Weaver/docs/python/), [Flask](https://kehem-it.github.io/Visual-Weaver/docs/flask/), [Django](https://kehem-it.github.io/Visual-Weaver/docs/django/), and [WordPress](https://kehem-it.github.io/Visual-Weaver/docs/wordpress/)
+- [Editor settings](https://kehem-it.github.io/Visual-Weaver/docs/settings/) and [dark mode](https://kehem-it.github.io/Visual-Weaver/docs/dark-mode/)
 
 ## API at a glance
 
