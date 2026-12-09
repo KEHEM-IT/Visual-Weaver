@@ -11,6 +11,29 @@
   root.dataset.docTheme = preference
 
   document.addEventListener('DOMContentLoaded', () => {
+    const skip = document.querySelector<HTMLButtonElement>('.docs-skip')
+    if (skip) {
+      skip.hidden = false
+      skip.addEventListener('click', () => {
+        const content = document.getElementById('docs-content')
+        content?.focus({ preventScroll: true })
+        content?.scrollIntoView({ block: 'start' })
+      })
+    }
+
+    function highlight() {
+      const { hljs } = window as Window & { hljs?: { highlightElement: (code: HTMLElement) => void } }
+      if (!hljs) return
+      for (const code of document.querySelectorAll<HTMLElement>('.docs-content pre code, .hero-code pre code')) {
+        if (code.dataset.highlighted) continue
+        // The hero has local fallback colors. Hand only plain snippet text to the highlighter.
+        if (code.childElementCount) code.textContent = code.textContent ?? ''
+        hljs.highlightElement(code)
+      }
+    }
+    document.getElementById('doc-highlighter')?.addEventListener('load', highlight, { once: true })
+    highlight()
+
     const select = document.querySelector<HTMLSelectElement>('#doc-theme')
     if (select) {
       select.value = preference
@@ -61,18 +84,27 @@
       heroCopy.hidden = false
       wireCopy(heroCopy, () => document.querySelector('.hero-code [role="tabpanel"]:not([hidden]) pre')?.textContent?.trim() ?? '')
     }
-    if (typeof navigator.clipboard?.writeText === 'function') {
-      for (const pre of document.querySelectorAll<HTMLPreElement>('.docs-content pre')) {
-        const wrapper = document.createElement('div')
-        wrapper.className = 'snippet'
-        pre.before(wrapper)
+    const labels: Record<string, string> = { bash: 'Terminal', css: 'CSS', html: 'HTML', javascript: 'JavaScript', plaintext: 'Text', python: 'Python', typescript: 'TypeScript', xml: 'HTML' }
+    for (const pre of document.querySelectorAll<HTMLPreElement>('.docs-content pre')) {
+      const wrapper = document.createElement('div')
+      wrapper.className = 'snippet'
+      pre.before(wrapper)
+      const header = document.createElement('div')
+      header.className = 'snippet-bar'
+      const label = document.createElement('span')
+      const language = Array.from(pre.querySelector('code')?.classList ?? [])
+        .find(name => name.startsWith('language-'))?.slice('language-'.length)
+      label.textContent = (language && labels[language]) || 'Example'
+      header.append(label)
+      if (typeof navigator.clipboard?.writeText === 'function') {
         const copy = document.createElement('button')
         copy.type = 'button'
         copy.className = 'copy-snippet'
         copy.textContent = 'Copy'
         wireCopy(copy, () => pre.textContent ?? '')
-        wrapper.append(copy, pre)
+        header.append(copy)
       }
+      wrapper.append(header, pre)
     }
   })
 })()

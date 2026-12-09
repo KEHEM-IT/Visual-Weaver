@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Weaver · Documentation</title><link rel="stylesheet" href="../site.css"><link rel="icon" type="image/png" href="../visual-weaver-logo.png"><script src="./site.js"></script></head><body class="docs-site">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Weaver · Documentation</title><link rel="stylesheet" href="../site.css"><link rel="icon" type="image/png" href="../visual-weaver-logo.png"><script src="./site.js"></script><!-- DOC_HIGHLIGHT --></head><body class="docs-site">
 <!-- DOC_TOPBAR -->
 <main class="docs-overview">
   <header class="docs-hero" aria-labelledby="docs-title">
@@ -6,7 +6,7 @@
       <p class="eyebrow"><span class="hero-indicator"></span> VISUAL WEAVER DOCUMENTATION</p>
       <h1 id="docs-title">Rich text.<br><span>Ready to build.</span></h1>
       <p>Give your users a place to write. Add an open-source editor with zero runtime dependencies, then tailor its toolbars, theme, and features to your app.</p>
-      <div class="hero-actions"><a class="hero-primary" href="#start">Get started <span aria-hidden="true">→</span></a><a class="hero-secondary" href="../">Open playground <span aria-hidden="true">↗</span></a></div>
+      <div class="hero-actions"><a class="hero-primary" href="./quick-start/">Get started <span aria-hidden="true">→</span></a><a class="hero-secondary" href="../">Open playground <span aria-hidden="true">↗</span></a></div>
       <p class="hero-meta">MIT licensed <span aria-hidden="true">·</span> Full and Lite builds</p>
     </div>
     <div class="hero-code">
@@ -17,7 +17,7 @@
       </div>
       <div id="hero-panel-ts" class="hero-code-panel" role="tabpanel" aria-labelledby="hero-tab-ts">
         <p class="hero-command"><span aria-hidden="true">$</span> npm install visual-weaver</p>
-        <pre tabindex="0" aria-label="TypeScript quick-start code"><code><span class="syntax-keyword">import</span> VisualWeaver <span class="syntax-keyword">from</span> <span class="syntax-string">'visual-weaver'</span>
+        <pre tabindex="0" aria-label="TypeScript quick-start code"><code class="language-typescript"><span class="syntax-keyword">import</span> VisualWeaver <span class="syntax-keyword">from</span> <span class="syntax-string">'visual-weaver'</span>
 <span class="syntax-keyword">import</span> <span class="syntax-string">'visual-weaver/style.css'</span>
 
 <span class="syntax-keyword">const</span> editor = <span class="syntax-keyword">new</span> <span class="syntax-call">VisualWeaver</span>(<span class="syntax-string">'#article'</span>, {
@@ -28,7 +28,7 @@
       </div>
       <div id="hero-panel-html" class="hero-code-panel" role="tabpanel" aria-labelledby="hero-tab-html" hidden>
         <p class="hero-command">index.html <span class="hero-no-build">No build step</span></p>
-        <pre tabindex="0" aria-label="HTML quick-start code"><code>&lt;link rel="stylesheet"
+        <pre tabindex="0" aria-label="HTML quick-start code"><code class="language-html">&lt;link rel="stylesheet"
   href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.css"&gt;
 &lt;textarea id="article"&gt;&lt;/textarea&gt;
 &lt;script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.umd.js"&gt;&lt;/script&gt;
@@ -40,64 +40,5 @@
     </div>
   </header>
   <div class="docs-layout"><!-- DOC_NAV --><article class="docs-content" id="docs-content" tabindex="-1">
-<section id="platforms"><h2>Choose your platform</h2><!-- DOC_CARDS --></section>
-<nav class="panel" aria-label="On this page"><div><a href="#start">Quick start</a><a href="#options">Configuration</a><a href="#api">API</a><a href="#references">Citations</a><a href="#forms">Forms &amp; media</a><a href="#production">Troubleshooting</a></div></nav>
-<section id="start"><h2>1. Quick start</h2><p>Load Visual Weaver from jsDelivr: <a href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.css">CSS</a> and <a href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.umd.js">JavaScript</a>. These links are pinned to <code>v1.1.0</code> and served from the GitHub repository; no npm install or bundler is required. Load the script after the target element. Use a textarea for a form or a div for an editor managed through JavaScript.</p>
-<pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.css"&gt;
-&lt;textarea id="article" name="article"&gt;&lt;/textarea&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.umd.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  const editor = new VisualWeaver('#article', { mode: 'both' });
-&lt;/script&gt;</code></pre>
-<p>Prefer to self-host? Use the <a href="../dist/visual-weaver.css">local CSS</a> and <a href="../dist/visual-weaver.umd.js">local JavaScript</a> together.</p>
-<p>Using a framework or bundler? Install the published package:</p><pre><code>npm install visual-weaver</code></pre><pre><code>import VisualWeaver from 'visual-weaver'
-import type { VisualWeaverOptions } from 'visual-weaver' // TypeScript only
-import 'visual-weaver/style.css'
-
-const editor = new VisualWeaver('#article', { mode: 'top' })</code></pre><p>CommonJS: <code>const { VisualWeaver } = require('visual-weaver')</code>. The module is importable in Node.js, but the editor must be constructed in a browser DOM.</p></section>
-<section id="options"><h2>2. Configuration</h2><p>See <a href="./settings/">Editor settings</a> for copy-paste recipes and <a href="./dark-mode/">Dark mode</a> for theme setup.</p><h3>Visual Weaver Lite</h3><p>The standalone Lite build includes undo/redo, bold, italic, underline, <strong>subscript, superscript, and linked citations</strong>, lists, links, and clear formatting. It defaults to a top toolbar; set <code>mode: 'both'</code> or <code>'floating'</code> for selection controls. For the smaller download, load only the Lite assets. With the full bundle, <code>variant: 'lite'</code> offers the compact toolbar without reducing the download size.</p>
-<pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver-lite.css"&gt;
-&lt;textarea id="article" name="article"&gt;&lt;/textarea&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver-lite.umd.js"&gt;&lt;/script&gt;
-&lt;script&gt;new VisualWeaverLite('#article')&lt;/script&gt;</code></pre>
-<p>For npm projects, use the minified Lite subpath:</p><pre><code>import VisualWeaverLite from 'visual-weaver/lite'
-import 'visual-weaver/lite.css'
-
-const editor = new VisualWeaverLite('#article', { mode: 'both' })</code></pre><p>Lite exposes <code>getValue()</code>, <code>getText()</code>, <code>setValue()</code>, <code>focus()</code>, <code>exec()</code>, <code>insertReference()</code>, and <code>destroy()</code>. Use the full entry for advanced methods and integrations that rely on them.</p><div class="table-wrap"><table><thead><tr><th scope="col">Option</th><th scope="col">Default</th><th scope="col">Behavior</th></tr></thead><tbody>
-<tr><td><code>mode</code></td><td><code>'both'</code></td><td><code>'top'</code> is always visible; <code>'floating'</code> appears on text selection.</td></tr><tr><td><code>height</code></td><td><code>300</code></td><td>Minimum editing-area height. Numbers are pixels; CSS lengths are accepted.</td></tr><tr><td><code>value</code>, <code>placeholder</code></td><td>Host content; “Write something…”</td><td>Initial HTML and empty-editor prompt.</td></tr><tr><td><code>theme</code></td><td><code>'light'</code></td><td>Also accepts <code>'dark'</code> or <code>'auto'</code> for system preference.</td></tr><tr><td><code>toolbar</code>, <code>floatingToolbar</code></td><td>Built-in layouts</td><td>Grouped button arrays for the top toolbar; a flat array for the floating toolbar.</td></tr><tr><td><code>wordCount</code>, <code>codeView</code>, <code>fullscreen</code></td><td><code>true</code></td><td>Toggle the footer and the corresponding source-view and fullscreen controls.</td></tr><tr><td><code>spellcheck</code>, <code>autofocus</code></td><td><code>true</code>, <code>false</code></td><td>Browser spell check and focus on initialization.</td></tr><tr><td><code>readonly</code>, <code>disabled</code></td><td>Unset</td><td>Disable direct visual editing. Not a permissions control.</td></tr><tr><td><code>sanitize</code>, <code>pasteHTML</code></td><td><code>true</code></td><td>Basic HTML filtering and custom rich-paste handling. <code>pasteHTML: false</code> leaves paste to the browser; it does not enforce plain text.</td></tr></tbody></table></div>
-<h3>Customize the toolbar</h3><pre><code>const editor = new VisualWeaver('#article', {
-  toolbar: [['style', 'bold', 'italic'], ['ul', 'ol', 'link'], ['undo', 'redo']],
-  floatingToolbar: ['bold', 'italic', 'link'],
-  theme: 'auto'
-})</code></pre><p>Other built-in controls include <code>font</code>, <code>fontsize</code>, <code>color</code>, <code>align</code>, <code>image</code>, <code>video</code>, <code>table</code>, <code>codeview</code>, and <code>fullscreen</code>. Use <code>setOptions()</code> to change theme, height, or placeholder; recreate the instance to change its toolbar layout or mode.</p></section>
-<section id="api"><h2>3. API and events</h2><ul><li><code>getValue()</code> returns HTML; <code>getText()</code> returns plain text; <code>setValue(html)</code> replaces content.</li><li><code>focus()</code>, <code>blur()</code>, and <code>getSelection()</code> expose focus and browser selection.</li><li><code>exec('bold')</code> applies a browser formatting command. <code>insertHTML()</code>, <code>insertLink()</code>, <code>insertImage()</code>, <code>insertVideo()</code>, and <code>insertTable()</code> insert content. Video embeds use public YouTube, Vimeo, or Facebook URLs.</li><li><code>wordCount()</code> returns word and character counts. <code>toggleCodeView()</code> switches between visual and HTML editing.</li><li><code>destroy()</code> removes the editor. Call it before removing your host or remounting. Read the draft before destroying if you need to preserve it.</li><li><code>VisualWeaver.initAll('.rich-text', options)</code> initializes multiple hosts and returns their instances.</li></ul><pre><code>const onChange = (html, text) =&gt; {
-  document.querySelector('#preview-source').textContent = html
-}
-editor.on('change', onChange)
-// During cleanup:
-editor.off('change', onChange)
-editor.destroy()</code></pre><p>Use the constructor’s <code>onReady(editor)</code> callback for setup. Other callback options include <code>onInput(html, text, editor)</code>, <code>onChange(html, text, editor)</code>, <code>onFocus</code>, <code>onBlur</code>, <code>onSelectionChange</code>, and <code>onFullscreen</code>. Use <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd>, <kbd>I</kbd>, <kbd>U</kbd>, or <kbd>K</kbd> for bold, italic, underline, and links.</p></section>
-<section id="references"><h2>Article references</h2><p>The <strong>Insert reference</strong> button is separate from ordinary superscript. Select a number such as <strong>1</strong>, click the reference button, and enter a citation such as <em>A Brief History of Time — Stephen Hawking</em>. You can also start at the caret; the dialog suggests an unused number.</p><p>The superscript number links to the matching item in a <strong>References:</strong> section at the end of the article. The anchor icon jumps back to the inline citation. If you supply a source URL, the reference text links to it in published HTML. Preserve <code>id</code> and fragment <code>href</code> attributes when sanitizing saved HTML so both jumps still work.</p><pre><code>const error = editor.insertReference('1', 'A Brief History of Time — Stephen Hawking')
-if (error) console.warn(error)</code></pre></section>
-<section id="forms"><h2>4. Forms, media, and resizing</h2><p>Initialize a textarea inside your form to keep its name. If you offer HTML source view, exit that view before submitting so the textarea reflects the latest source edits. For AJAX submissions, read <code>getValue()</code> at submit time.</p><h3>Insert a table</h3><p>Open Insert table and type the row and column counts, or hover over the visual grid to preview a size and click to select it. With the keyboard, Tab into the grid, use the arrow keys to preview, and press Enter or Space to select. Then choose Insert table. The grid offers up to 8 rows by 10 columns; numeric fields support up to 20 rows by 10 columns.</p><h3>Select, resize, or delete</h3><p>Click an image, table, iframe, or video to reveal the width handle and Delete button next to it. Drag the handle or focus it and use the Left and Right arrow keys. Embedded video players select on click in visual editing; test playback in the preview dialog or on the published page. Deleting a captioned image also removes its caption.</p><p>Hover over a table cell or place the text cursor inside it. Use the small <strong>+</strong> beside the row to insert a row below it, or the <strong>+</strong> at the bottom of the cell to insert a column after it. The new cells are empty, and the editor moves the cursor into the new row or column. For keyboard access, move the caret into a cell and Tab to the contextual controls; <kbd>Alt</kbd> + <kbd>Enter</kbd> moves focus to the selected table’s resize handle.</p><p>Drag the editor’s bottom grip to resize the editor height itself, or focus the grip and use the Up and Down arrow keys.</p>
-<h3>Preview before inserting</h3><p>Images require a successful preview load. Enter alt text for accessibility and an optional visible caption. Style saved captions through <code>.visual-weaver-image-caption</code> or set the editor variables <code>--visual-weaver-caption-color</code>, <code>--visual-weaver-caption-size</code>, and <code>--visual-weaver-caption-align</code>.</p><pre><code>.visual-weaver {
-  --visual-weaver-caption-color: #555;
-  --visual-weaver-caption-size: 0.85rem;
-  --visual-weaver-caption-align: left;
-}</code></pre><p>For a public YouTube, Vimeo, or Facebook video, choose Load preview, test playback in the embedded player, and confirm playback to enable Insert. Private videos or providers that block embedding may not play. These providers receive a request when their preview loads.</p><h3>Image uploads</h3><p>Supply <code>onImageUpload(file, editor)</code> returning a URL, or set <code>imageUploadUrl</code> to POST multipart data (default field <code>file</code>) to an endpoint returning <code>{"url":"…"}</code>.</p><pre><code>const editor = new VisualWeaver('#article', {
-  async onImageUpload(file) {
-    const body = new FormData()
-    body.append('file', file)
-    const response = await fetch('/uploads', { method: 'POST', body })
-    if (!response.ok) throw new Error('Image upload failed')
-    const { url } = await response.json()
-    if (typeof url !== 'string' || !url) throw new Error('Missing image URL')
-    return url
-  }
-})</code></pre><p>Add authentication, any required CSRF token, and server-side image validation to your own endpoint. Without an upload callback, the dialog can embed local images as data URLs, which increases the size of the document.</p></section>
-<section id="frameworks"><h2>5. Framework integrations</h2><p>Use the <a href="#platforms">platform guides</a> for a complete example. Mount on the client and call <code>destroy()</code> when your component unmounts. For server-rendered applications, the module can be imported without a browser, but the editor instance needs a DOM.</p></section>
-<section id="production"><h2>6. Production notes and troubleshooting</h2><ul><li><strong>Untrusted content:</strong> The built-in filtering is not a security boundary. Validate and sanitize submitted HTML on the server before storing or rendering it. Use <code>textContent</code> when displaying raw source.</li><li><strong>Browser behavior:</strong> Native <code>contenteditable</code> and deprecated <code>execCommand</code> underpin formatting. Test selection, paste, and undo in your supported browsers and on mobile.</li><li><strong>No floating toolbar?</strong> Use <code>floating</code> or <code>both</code> and select a nonempty range inside the visual editor.</li><li><strong><code>VisualWeaver is not defined</code>?</strong> Check the browser bundle URL, script load order and network response. The CSS and JavaScript must both be available.</li><li><strong>SSR DOM error?</strong> Construct the instance only after client mount.</li></ul></section>
-<section id="development"><h2>7. Development and deployment</h2><pre><code>npm ci
-npm run typecheck
-npm run build:site
-python3 -m http.server 3000 --directory _site</code></pre><p>The generated <code>_site/</code> contains the playground at its root, this guide under <code>docs/</code>, examples, and built assets. In GitHub, set <strong>Settings → Pages → Source</strong> to <strong>GitHub Actions</strong>. The Pages workflow builds and deploys the site on pushes to <code>main</code>. Relative URLs support repository subpaths such as <code>/Visual-Weaver/</code>.</p></section><footer><a href="../">Try the playground</a> · <a href="./settings/">Editor settings</a> · <a href="./dark-mode/">Dark mode</a></footer></article></div></main></body></html>
+<section><h2>Find the right guide</h2><p class="docs-intro">From your first install to toolbar settings, framework integrations, and the editor API.</p><!-- DOC_CARDS --></section>
+<footer><a href="../">Try the playground</a> · <a href="./settings/">Editor settings</a> · <a href="./dark-mode/">Dark mode</a></footer></article></div></main></body></html>

@@ -6,6 +6,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ### Documentation
 
+- Added jsDelivr syntax highlighting for code examples and replaced fragment navigation with standalone documentation URLs. Moved Editor settings to the top of Setup.
+
 - Added a branded documentation hero, interactive Vanilla TypeScript and HTML CDN examples, and sticky navigation.
 
 - Added separate setup guides for HTML/jsDelivr, Vanilla JavaScript, TypeScript, React, Next.js, Vue, Nuxt, Svelte, Angular, Node.js, Python, Flask, Django, and WordPress.

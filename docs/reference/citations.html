@@ -1,0 +1,4 @@
+<section><h2>Insert a citation</h2>
+<p>The <strong>Insert reference</strong> button is separate from ordinary superscript. Select a number such as <strong>1</strong>, click the reference button, and enter a citation such as <em>A Brief History of Time — Stephen Hawking</em>. You can also start at the caret; the dialog suggests an unused number.</p><p>The superscript number links to the matching item in a <strong>References:</strong> section at the end of the article. The anchor icon jumps back to the inline citation. If you supply a source URL, the reference text links to it in published HTML. Preserve <code>id</code> and fragment <code>href</code> attributes when sanitizing saved HTML so both jumps still work.</p><pre><code class="language-javascript">const error = editor.insertReference('1', 'A Brief History of Time — Stephen Hawking')
+if (error) console.warn(error)</code></pre>
+</section>

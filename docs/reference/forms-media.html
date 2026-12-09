@@ -1,0 +1,18 @@
+<section><h2>Forms, media, and objects</h2>
+<p>Initialize a textarea inside your form to keep its name. If you offer HTML source view, exit that view before submitting so the textarea reflects the latest source edits. For AJAX submissions, read <code>getValue()</code> at submit time.</p><h3>Insert a table</h3><p>Open Insert table and type the row and column counts, or hover over the visual grid to preview a size and click to select it. With the keyboard, Tab into the grid, use the arrow keys to preview, and press Enter or Space to select. Then choose Insert table. The grid offers up to 8 rows by 10 columns; numeric fields support up to 20 rows by 10 columns.</p><h3>Select, resize, or delete</h3><p>Click an image, table, iframe, or video to reveal the width handle and Delete button next to it. Drag the handle or focus it and use the Left and Right arrow keys. Embedded video players select on click in visual editing; test playback in the preview dialog or on the published page. Deleting a captioned image also removes its caption.</p><p>Hover over a table cell or place the text cursor inside it. Use the small <strong>+</strong> beside the row to insert a row below it, or the <strong>+</strong> at the bottom of the cell to insert a column after it. The new cells are empty, and the editor moves the cursor into the new row or column. For keyboard access, move the caret into a cell and Tab to the contextual controls; <kbd>Alt</kbd> + <kbd>Enter</kbd> moves focus to the selected table’s resize handle.</p><p>Drag the editor’s bottom grip to resize the editor height itself, or focus the grip and use the Up and Down arrow keys.</p>
+<h3>Preview before inserting</h3><p>Images require a successful preview load. Enter alt text for accessibility and an optional visible caption. Style saved captions through <code>.visual-weaver-image-caption</code> or set the editor variables <code>--visual-weaver-caption-color</code>, <code>--visual-weaver-caption-size</code>, and <code>--visual-weaver-caption-align</code>.</p><pre><code class="language-css">.visual-weaver {
+  --visual-weaver-caption-color: #555;
+  --visual-weaver-caption-size: 0.85rem;
+  --visual-weaver-caption-align: left;
+}</code></pre><p>For a public YouTube, Vimeo, or Facebook video, choose Load preview, test playback in the embedded player, and confirm playback to enable Insert. Private videos or providers that block embedding may not play. These providers receive a request when their preview loads.</p><h3>Image uploads</h3><p>Supply <code>onImageUpload(file, editor)</code> returning a URL, or set <code>imageUploadUrl</code> to POST multipart data (default field <code>file</code>) to an endpoint returning <code>{"url":"…"}</code>.</p><pre><code class="language-javascript">const editor = new VisualWeaver('#article', {
+  async onImageUpload(file) {
+    const body = new FormData()
+    body.append('file', file)
+    const response = await fetch('/uploads', { method: 'POST', body })
+    if (!response.ok) throw new Error('Image upload failed')
+    const { url } = await response.json()
+    if (typeof url !== 'string' || !url) throw new Error('Missing image URL')
+    return url
+  }
+})</code></pre><p>Add authentication, any required CSRF token, and server-side image validation to your own endpoint. Without an upload callback, the dialog can embed local images as data URLs, which increases the size of the document.</p>
+</section>

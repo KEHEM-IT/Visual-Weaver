@@ -1,7 +1,21 @@
+import { readFileSync } from 'node:fs'
+
 const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn'
 const repo = 'https://github.com/KEHEM-IT/Visual-Weaver/tree/main/frameworks'
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const block = text => `<pre><code>${esc(text.trim())}</code></pre>`
+const language = text => {
+  if (/^<|<(?:template>|script setup>)/.test(text)) return 'xml'
+  if (/^(?:npm |cd |python -m |git |node )/.test(text)) return 'bash'
+  if (/^(?:from (?:flask|django)|def )/.test(text)) return 'python'
+  if (/^\.[\w-]+(?:\[|\s*\{)/.test(text)) return 'css'
+  if (/^(?:\[visual_weaver|wp-content\/)/.test(text)) return 'plaintext'
+  return /(?:^| \b)(?:interface|implements|type VisualWeaver)|<HTMLDivElement>/.test(text) ? 'typescript' : 'javascript'
+}
+const block = (source, syntax) => {
+  const text = source.trim()
+  return `<pre><code class="language-${syntax ?? language(text)}">${esc(text)}</code></pre>`
+}
+const reference = slug => readFileSync(new URL(`./reference/${slug}.html`, import.meta.url), 'utf8')
 const step = (title, html, id) => `<section${id ? ` id="${id}"` : ''}><h2>${title}</h2>${html}</section>`
 const tip = text => `<p class="doc-note">${text}</p>`
 const install = block('npm install visual-weaver')
@@ -278,9 +292,9 @@ export class ArticleEditorComponent implements AfterViewInit, OnDestroy {
   floatingToolbar: ['bold', 'italic', 'link', 'reference'],
   codeView: false,
   fullscreen: false
-})`) + '<p>Top toolbar items are grouped; floating items use one flat array. Set <code>variant: \'lite\'</code> for a preset in the full bundle, or load the <a href="../html-cdn/#lite">standalone Lite assets</a> to reduce download size.</p>') + step('Change settings after mounting', block(`editor.setOptions({ theme: 'dark', height: 400 })
+})`) + '<p>Top toolbar items are grouped; floating items use one flat array. Set <code>variant: \'lite\'</code> for a preset in the full bundle, or load the <a href="../lite/">standalone Lite assets</a> to reduce download size.</p>') + step('Change settings after mounting', block(`editor.setOptions({ theme: 'dark', height: 400 })
 editor.setValue('<p>Updated text</p>')
-console.log(editor.getValue())`) + '<p><code>setOptions()</code> is part of the Full API. To change the toolbar mode or layout, save the HTML, destroy the instance, and create a new one. See the <a href="../#api">API overview</a> and the <a href="../dark-mode/">dark mode guide</a>.</p>')],
+console.log(editor.getValue())`) + '<p><code>setOptions()</code> is part of the Full API. To change the toolbar mode or layout, save the HTML, destroy the instance, and create a new one. See the <a href="../api/">API overview</a> and the <a href="../dark-mode/">dark mode guide</a>.</p>')],
   'dark-mode': ['Dark mode', 'Choose a documentation theme or match the editor to your website.',
     step('Documentation theme', '<p>Use the <strong>Docs theme</strong> selector in the navigation. <strong>System</strong> follows your operating system, while <strong>Light</strong> and <strong>Dark</strong> override it. The choice is remembered when browser storage is available. It does not change your editor configuration.</p>') + step('Make the editor follow the system', block(`const editor = new VisualWeaver('#article', { theme: 'auto' })
 // Or initialize Lite with its separate stylesheet:
@@ -293,29 +307,43 @@ editor.setOptions({ theme: isDark ? 'dark' : 'light' })`) + '<p>For standalone L
 }`) + '<p>Load overrides after the editor stylesheet. Style published article content separately; the editor theme changes its editing UI, not the HTML saved in your article.</p>')]
 }
 
+Object.assign(guides, {
+  'quick-start': ['Quick start', 'Install the browser editor with npm or load it directly from jsDelivr.', reference('quick-start')],
+  lite: ['Visual Weaver Lite', 'Load only the essentials with the standalone Lite CSS and JavaScript.', reference('lite')],
+  api: ['API and events', 'Read and write HTML, run formatting commands, and listen for editor changes.', reference('api')],
+  citations: ['Citations and references', 'Add a linked superscript citation and a reference at the end of an article.', reference('citations')],
+  'forms-media': ['Forms & media', 'Submit HTML, insert and resize media and tables, or connect image uploads.', reference('forms-media')],
+  troubleshooting: ['Troubleshooting', 'Solve common setup issues and prepare your integration for production.', reference('troubleshooting')],
+  development: ['Development & deployment', 'Build the playground and docs locally or deploy them with GitHub Pages.', reference('development')]
+})
+guides.settings[2] += reference('settings')
+
+export const highlightAssets = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous"><script id="doc-highlighter" async src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>`
+
 export const groups = [
-  ['Setup', ['html-cdn','vanilla','typescript','settings','dark-mode']],
+  ['Setup', ['settings','quick-start','html-cdn','vanilla','typescript','lite','dark-mode']],
   ['Frontend frameworks', ['react','next','vue','nuxt','svelte','angular']],
-  ['Server & CMS', ['node','python','flask','django','wordpress']]
+  ['Server & CMS', ['node','python','flask','django','wordpress']],
+  ['Reference', ['api','citations','forms-media','troubleshooting','development']]
 ]
 
 export function docsNav(base = './', current = '') {
-  return `<aside class="docs-nav panel" aria-label="Documentation sections"><a href="${base}"${current ? '' : ' aria-current="page"'}>Overview &amp; API</a>${groups.map(([label, routes]) => `<strong>${label}</strong>${routes.map(slug => `<a href="${base}${slug}/"${current === slug ? ' aria-current="page"' : ''}>${esc(guides[slug][0])}</a>`).join('')}`).join('')}</aside>`
+  return `<aside class="docs-nav panel" aria-label="Documentation sections"><a href="${base}"${current ? '' : ' aria-current="page"'}>Overview</a>${groups.map(([label, routes]) => `<strong>${label}</strong>${routes.map(slug => `<a href="${base}${slug}/"${current === slug ? ' aria-current="page"' : ''}>${esc(guides[slug][0])}</a>`).join('')}`).join('')}</aside>`
 }
 
 export function docsCards() {
-  return `<div class="doc-cards">${groups.flatMap(([, slugs]) => slugs).map(slug => `<a class="doc-card" href="./${slug}/"><strong>${esc(guides[slug][0])}</strong><p>${esc(guides[slug][1])}</p></a>`).join('')}</div>`
+  return groups.map(([label, slugs]) => `<div class="doc-card-group"><h3>${esc(label)}</h3><div class="doc-cards">${slugs.map(slug => `<a class="doc-card" href="./${slug}/"><strong>${esc(guides[slug][0])}<span aria-hidden="true">↗</span></strong><p>${esc(guides[slug][1])}</p></a>`).join('')}</div></div>`).join('')
 }
 
 export const themeSelect = '<label class="doc-theme">Docs theme<select id="doc-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>'
 
 export function docsTopbar(base, home, current = false) {
-  return `<a class="docs-skip" href="#docs-content">Skip to content</a><nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${base}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links"><a href="${base}"${current ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}">Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div>${themeSelect}</div></nav>`
+  return `<button type="button" class="docs-skip" hidden>Skip to content</button><nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${base}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links"><a href="${base}"${current ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}">Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div>${themeSelect}</div></nav>`
 }
 
 export function guidePage(slug) {
   const [title, intro, body] = guides[slug]
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script></head><body class="docs-site">
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script>${highlightAssets}</head><body class="docs-site">
 ${docsTopbar('../', '../../')}
 <main class="docs-layout">${docsNav('../', slug)}<article class="docs-content" id="docs-content" tabindex="-1"><header><p class="eyebrow">VISUAL WEAVER / DOCUMENTATION</p><h1>${esc(title)}</h1><p>${esc(intro)}</p></header>${body}<footer><a href="../">All guides</a> · <a href="../settings/">Editor settings</a> · <a href="../../">Try the playground</a></footer></article></main></body></html>`
 }

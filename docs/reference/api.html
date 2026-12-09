@@ -1,0 +1,9 @@
+<section><h2>Core methods and events</h2>
+<ul><li><code>getValue()</code> returns HTML; <code>getText()</code> returns plain text; <code>setValue(html)</code> replaces content.</li><li><code>focus()</code>, <code>blur()</code>, and <code>getSelection()</code> expose focus and browser selection.</li><li><code>exec('bold')</code> applies a browser formatting command. <code>insertHTML()</code>, <code>insertLink()</code>, <code>insertImage()</code>, <code>insertVideo()</code>, and <code>insertTable()</code> insert content. Video embeds use public YouTube, Vimeo, or Facebook URLs.</li><li><code>wordCount()</code> returns word and character counts. <code>toggleCodeView()</code> switches between visual and HTML editing.</li><li><code>destroy()</code> removes the editor. Call it before removing your host or remounting. Read the draft before destroying if you need to preserve it.</li><li><code>VisualWeaver.initAll('.rich-text', options)</code> initializes multiple hosts and returns their instances.</li></ul><pre><code class="language-javascript">const onChange = (html, text) =&gt; {
+  document.querySelector('#preview-source').textContent = html
+}
+editor.on('change', onChange)
+// During cleanup:
+editor.off('change', onChange)
+editor.destroy()</code></pre><p>Use the constructor’s <code>onReady(editor)</code> callback for setup. Other callback options include <code>onInput(html, text, editor)</code>, <code>onChange(html, text, editor)</code>, <code>onFocus</code>, <code>onBlur</code>, <code>onSelectionChange</code>, and <code>onFullscreen</code>. Use <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>B</kbd>, <kbd>I</kbd>, <kbd>U</kbd>, or <kbd>K</kbd> for bold, italic, underline, and links.</p>
+</section>

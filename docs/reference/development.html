@@ -1,0 +1,6 @@
+<section><h2>Build and deploy locally</h2>
+<pre><code class="language-bash">npm ci
+npm run typecheck
+npm run build:site
+python3 -m http.server 3000 --directory _site</code></pre><p>The generated <code>_site/</code> contains the playground at its root, this guide under <code>docs/</code>, examples, and built assets. In GitHub, set <strong>Settings → Pages → Source</strong> to <strong>GitHub Actions</strong>. The Pages workflow builds and deploys the site on pushes to <code>main</code>. Relative URLs support repository subpaths such as <code>/Visual-Weaver/</code>.</p>
+</section>

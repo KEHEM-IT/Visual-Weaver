@@ -1,0 +1,15 @@
+<section><h2>Install using jsDelivr</h2>
+<p>Load Visual Weaver from jsDelivr: <a href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.css">CSS</a> and <a href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.umd.js">JavaScript</a>. These links are pinned to <code>v1.1.0</code> and served from the GitHub repository; no npm install or bundler is required. Load the script after the target element. Use a textarea for a form or a div for an editor managed through JavaScript.</p>
+<pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.css"&gt;
+&lt;textarea id="article" name="article"&gt;&lt;/textarea&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.umd.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const editor = new VisualWeaver('#article', { mode: 'both' });
+&lt;/script&gt;</code></pre>
+<p>Prefer to self-host? Use the <a href="../../dist/visual-weaver.css">local CSS</a> and <a href="../../dist/visual-weaver.umd.js">local JavaScript</a> together.</p>
+<p>Using a framework or bundler? Install the published package:</p><pre><code class="language-bash">npm install visual-weaver</code></pre><pre><code class="language-typescript">import VisualWeaver from 'visual-weaver'
+import type { VisualWeaverOptions } from 'visual-weaver' // TypeScript only
+import 'visual-weaver/style.css'
+
+const editor = new VisualWeaver('#article', { mode: 'top' })</code></pre><p>CommonJS: <code>const { VisualWeaver } = require('visual-weaver')</code>. The module is importable in Node.js, but the editor must be constructed in a browser DOM.</p>
+</section>

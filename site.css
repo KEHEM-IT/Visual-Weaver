@@ -93,3 +93,18 @@
 @media(max-width:710px){.docs-hero{grid-template-columns:minmax(0,1fr);padding:22px}.hero-message>p:not(.eyebrow):not(.hero-meta){margin:16px 0}.docs-site .docs-nav{max-height:none}.docs-site .docs-topbar-inner{grid-template-columns:1fr auto;gap:3px 10px;min-height:0;padding:7px 12px}.docs-topbar .doc-theme{grid-column:2;grid-row:1}.docs-site .docs-topbar-links{grid-column:1/-1;grid-row:2;gap:3px}.docs-topbar-links a{padding:4px 8px;font-size:13px}.docs-site .docs-overview{margin-top:16px}}
 @media(max-width:350px){.docs-site .doc-theme { font-size:0; }.docs-site .doc-theme select{font-size:12px}.docs-hero{padding:15px}.docs-hero h1{font-size:37px}}
 .docs-content :not(pre)>code { overflow-wrap:anywhere; }
+
+/* Docs-only code surfaces; still readable if the CDN is blocked. */
+.docs-content .snippet { overflow:hidden; border:1px solid #414760; border-radius:10px; background:#171b27; color:#eaf0ff; }
+.docs-content .snippet-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:37px; padding:5px 11px; border-bottom:1px solid #414760; background:#24293a; color:#d8dcf0; font-size:12px; font-weight:650; }
+.docs-content .snippet pre { margin:0; border-radius:0; padding:13px 14px; }
+.docs-site .docs-content pre, .docs-site .docs-content pre code { background:#171b27; color:#eaf0ff; }
+.docs-site .snippet-bar .copy-snippet { background:#24293a; border-color:#565f7c; color:#f2f4ff; padding:3px 9px; }
+.docs-site .snippet-bar .copy-snippet:hover { background:#383f57; }
+.docs-site pre code.hljs { padding:0; overflow:visible; }
+.docs-site .hero-code pre code.hljs { background:transparent; }
+.docs-skip { font:inherit; color:var(--doc-link); cursor:pointer; }
+.doc-card-group { margin:18px 0 25px; }
+.doc-card-group h3 { color:var(--doc-muted); font-size:13px; text-transform:uppercase; letter-spacing:.08em; margin:0 0 9px; }
+.doc-card-group .doc-card strong { display:flex; align-items:start; justify-content:space-between; gap:8px; }
+.doc-card-group .doc-card strong span { color:var(--doc-link); opacity:.65; }
