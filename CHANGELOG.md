@@ -4,6 +4,11 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+## [1.1.2] — 2026-12-09
+
+- Added slim, theme-aware scrollbars to the editor, tool menus, and documentation.
+- Added Mekholi as the first font in the Full editor’s default Font menu.
+
 ## [1.1.1] — 2026-12-09
 
 ### Fixed
@@ -47,7 +52,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Linked superscript citations, an automatically generated References section, and backlinks to the article.
 - GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
 
-[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.1...main
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.2...main
+[1.1.2]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/KEHEM-IT/Visual-Weaver/tree/v1.0.0

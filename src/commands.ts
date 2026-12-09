@@ -161,7 +161,7 @@ export const commands = {
 
 export const FONT_SIZES = ['10px', '12px', '14px', '16px', '18px', '20px', '24px', '28px', '32px', '36px']
 export const FONT_NAMES = [
-  'Arial', 'Arial Black', 'Comic Sans MS', 'Courier New', 'Georgia',
+  'Mekholi', 'Arial', 'Arial Black', 'Comic Sans MS', 'Courier New', 'Georgia',
   'Helvetica', 'Impact', 'Times New Roman', 'Trebuchet MS', 'Verdana'
 ]
 export const DEFAULT_COLORS = [

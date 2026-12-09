@@ -25,6 +25,7 @@
   --visual-weaver-error-text: #b91c1c;
   --visual-weaver-error-border: #fecaca;
   --visual-weaver-muted: #475569;
+  --visual-weaver-scroll-thumb: #8a96aa;
 }
 
 .visual-weaver {
@@ -63,6 +64,7 @@
   --visual-weaver-error-text: #fecdd3;
   --visual-weaver-error-border: #7f3c50;
   --visual-weaver-muted: #cbd5e1;
+  --visual-weaver-scroll-thumb: #718199;
   --visual-weaver-shadow: 0 8px 24px rgba(0,0,0,.5);
 }
 
@@ -481,6 +483,7 @@
     --visual-weaver-error-text: #fecdd3;
     --visual-weaver-error-border: #7f3c50;
     --visual-weaver-muted: #cbd5e1;
+    --visual-weaver-scroll-thumb: #718199;
   }
 }
 
@@ -536,3 +539,13 @@
 .visual-weaver-modal button:focus-visible { outline:2px solid var(--visual-weaver-btn-active-fg); outline-offset:2px; }
 .visual-weaver-input::placeholder { color:var(--visual-weaver-muted); opacity:.8; }
 .visual-weaver-input::file-selector-button { color:var(--visual-weaver-fg); background:var(--visual-weaver-toolbar-bg); border:1px solid var(--visual-weaver-border-strong); border-radius:4px; padding:4px 8px; margin-inline-end:8px; cursor:pointer; }
+
+/* Keep editor, menus and dialogs thin without replacing native scroll behavior. */
+:is(.visual-weaver-editable, .visual-weaver-dropdown-menu, .visual-weaver-codeview, .visual-weaver-modal, .visual-weaver-editable pre) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--visual-weaver-scroll-thumb, #8a96aa) transparent;
+}
+:is(.visual-weaver-editable, .visual-weaver-dropdown-menu, .visual-weaver-codeview, .visual-weaver-modal, .visual-weaver-editable pre)::-webkit-scrollbar { width:5px; height:5px; }
+:is(.visual-weaver-editable, .visual-weaver-dropdown-menu, .visual-weaver-codeview, .visual-weaver-modal, .visual-weaver-editable pre)::-webkit-scrollbar-thumb { background:var(--visual-weaver-scroll-thumb, #8a96aa); border-radius:999px; }
+.visual-weaver-dropdown-menu { overscroll-behavior:contain; }
+.visual-weaver-dropdown[data-dropdown="font"] .visual-weaver-dropdown-menu { max-height:min(236px, 45vh, var(--visual-weaver-height, 300px)); }

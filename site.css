@@ -143,3 +143,8 @@
 @media(max-width:810px){.landing-hero{padding:25px;gap:17px}.landing-hero h1{font-size:clamp(44px,7.4vw,66px)}}
 @media(max-width:710px){.docs-site .site-nav-cta{grid-column:2;grid-row:1}.landing-hero{grid-template-columns:minmax(0,1fr);padding:22px}.landing-visual{width:min(100%,480px);margin:0 auto}.landing-hero h1{font-size:clamp(45px,11vw,68px)}}
 @media(max-width:350px){.landing-image-icon{display:none}.landing-hero{padding:16px}.landing-window-tools{gap:6px}.landing-install button{padding-inline:5px}}
+
+/* Native slim scrollbars for the site, side navigation and code examples. */
+.vw-site-root, .docs-site :is(.docs-nav, .table-wrap, pre) { scrollbar-width:thin; scrollbar-color:#70658e transparent; }
+.vw-site-root::-webkit-scrollbar, .docs-site :is(.docs-nav, .table-wrap, pre)::-webkit-scrollbar { width:7px;height:7px; }
+.vw-site-root::-webkit-scrollbar-thumb, .docs-site :is(.docs-nav, .table-wrap, pre)::-webkit-scrollbar-thumb { background:#70658e;border-radius:999px; }
