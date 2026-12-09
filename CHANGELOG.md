@@ -4,6 +4,7 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Added Previous and Next guide links and Font Awesome SVG icons across the website and documentation.
 - Added Open Graph and X sharing metadata with the Visual Weaver technology showcase cover.
 - Added subtle homepage hero motion that respects reduced-motion preferences.
 - Added a slide and backdrop fade when opening and closing the mobile navigation drawer.
@@ -12,9 +13,7 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 - Automatically preview supported video links without a separate load button or playback checkbox.
 - Accept ImgBB-style image upload responses alongside existing custom endpoint responses.
-
 - Added a mobile navigation drawer with the main site links and the documentation sidebar on docs pages.
-- Added Previous and Next guide links and Font Awesome SVG icons across the website and documentation.
 
 ## [1.1.4] — 2026-12-09
 
