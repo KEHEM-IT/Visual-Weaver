@@ -3,6 +3,8 @@
  * Zero-dependency WYSIWYG editor. HTML + CSS + TypeScript + SVG.
  */
 
+export type EditorVariant = 'full' | 'lite'
+
 export type ToolbarMode = 'top' | 'floating' | 'both'
 
 export type EditorEventName =
@@ -67,6 +69,8 @@ export interface WeaveEditorCallbacks {
 }
 
 export interface WeaveEditorOptions extends WeaveEditorCallbacks {
+  /** Full toolbar or essentials-only preset. Default: full. */
+  variant?: EditorVariant
   /** Editor height. Number = px. String = CSS value. Default: 300 */
   height?: number | string
   minHeight?: number | string

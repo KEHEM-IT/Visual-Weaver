@@ -15,6 +15,7 @@ const props = withDefaults(defineProps<{
   modelValue?: string
   height?: number | string
   placeholder?: string
+  variant?: 'full' | 'lite'
   mode?: 'top' | 'floating' | 'both'
   theme?: 'light' | 'dark' | 'auto'
   readonly?: boolean
@@ -23,7 +24,6 @@ const props = withDefaults(defineProps<{
 }>(), {
   height: 300,
   placeholder: 'Write something…',
-  mode: 'both',
   theme: 'light'
 })
 
@@ -42,7 +42,8 @@ onMounted(() => {
     ...props.options,
     height: props.height,
     placeholder: props.placeholder,
-    mode: props.mode,
+    ...(props.variant ? { variant: props.variant } : {}),
+    ...(props.mode ? { mode: props.mode } : {}),
     theme: props.theme,
     readonly: props.readonly,
     disabled: props.disabled,

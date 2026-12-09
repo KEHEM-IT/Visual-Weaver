@@ -70,3 +70,7 @@ Formatting uses the browser’s native editing engine (`contenteditable` and dep
 ## GitHub Pages
 
 Run `npm run build:site` to stage the playground and full documentation in `_site/`. Preview with `python3 -m http.server 3000 --directory _site`. In GitHub, select **Settings → Pages → Source → GitHub Actions** to deploy from `main`.
+
+### Lite editor
+
+Use `new WeaveEditor('#article', { variant: 'lite' })` for essential formatting only. It defaults to a top toolbar; `mode: 'floating'` or `'both'` also works. Lite is a preset in the same bundle and preserves existing rich HTML.

@@ -22,13 +22,14 @@ export type {
   WeaveEditorOptions,
   WeaveEditorCallbacks,
   ToolbarMode,
+  EditorVariant,
   EditorEventName,
   ToolbarButtonName,
   EditorSelection,
   EditorCommand
 } from './types'
 export { icons, getIcon } from './icons'
-export { DEFAULT_TOOLBAR, FLOATING_TOOLBAR } from './toolbar'
+export { DEFAULT_TOOLBAR, FLOATING_TOOLBAR, LITE_TOOLBAR, LITE_FLOATING_TOOLBAR } from './toolbar'
 export { FONT_NAMES, FONT_SIZES, DEFAULT_COLORS } from './commands'
 
 // Default export for `import WeaveEditor from 'weave-editor'`

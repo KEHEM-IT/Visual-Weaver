@@ -16,7 +16,7 @@
 import type { WeaveEditorOptions, EditorSelection } from './types'
 import { el, sanitizeHtml, prettyHtml, countWords, normalizeHeight, videoEmbedUrl, imageSource, fileToDataUrl, debounce, escapeAttr } from './utils'
 import { commands, enableStyleWithCSS } from './commands'
-import { buildToolbar, buildFloatingToolbar, updateActiveStates, closeAllDropdowns, DEFAULT_TOOLBAR, FLOATING_TOOLBAR } from './toolbar'
+import { buildToolbar, buildFloatingToolbar, updateActiveStates, closeAllDropdowns, DEFAULT_TOOLBAR, FLOATING_TOOLBAR, LITE_TOOLBAR, LITE_FLOATING_TOOLBAR } from './toolbar'
 import { FloatingToolbarController } from './floating'
 import { ModalManager } from './modals'
 import { ObjectControls, resizeHandle } from './resize'
@@ -58,17 +58,19 @@ export class WeaveEditor {
     if (!merged.onImageUpload && (options.callbacks as any)?.onImageUpload) {
       merged.onImageUpload = (options.callbacks as any).onImageUpload
     }
+    const lite = merged.variant === 'lite'
     this.options = {
+      variant: 'full',
       height: 300,
       placeholder: 'Write something…',
-      mode: 'both',
-      toolbar: DEFAULT_TOOLBAR,
-      floatingToolbar: FLOATING_TOOLBAR,
+      mode: lite ? 'top' : 'both',
+      toolbar: lite ? LITE_TOOLBAR : DEFAULT_TOOLBAR,
+      floatingToolbar: lite ? LITE_FLOATING_TOOLBAR : FLOATING_TOOLBAR,
       theme: 'light',
       spellcheck: true,
       wordCount: true,
-      codeView: true,
-      fullscreen: true,
+      codeView: !lite,
+      fullscreen: !lite,
       sanitize: true,
       pasteHTML: true,
       ...merged
@@ -636,7 +638,7 @@ export class WeaveEditor {
       setTimeout(() => this.floatingCtrl?.hide(), 150)
     })
 
-    this.addListener(this.editable, 'pointermove', e => this.objects.setActiveCell(e.target))
+    if (this.options.variant !== 'lite') this.addListener(this.editable, 'pointermove', e => this.objects.setActiveCell(e.target))
     this.addListener(this.editable, 'keyup', () => debouncedSelection())
     this.addListener(this.editable, 'mouseup', () => debouncedSelection())
     this.addListener(this.editable, 'keydown', (e) => this.handleKeydown(e as KeyboardEvent))
@@ -661,7 +663,7 @@ export class WeaveEditor {
     this.addListener(this.editable, 'drop', async (e) => {
       e.preventDefault()
       const files = (e as DragEvent).dataTransfer?.files
-      if (!files || files.length === 0) return
+      if (this.options.variant === 'lite' || !files || files.length === 0) return
       for (const file of Array.from(files)) {
         if (file.type.startsWith('image/')) {
           try { await this.uploadImage(file) } catch { /* noop */ }
@@ -690,7 +692,7 @@ export class WeaveEditor {
           }
         }
       }
-      this.objects.select(target, false, { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY })
+      if (this.options.variant !== 'lite') this.objects.select(target, false, { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY })
     })
 
     // Code view sync
@@ -703,7 +705,7 @@ export class WeaveEditor {
     // Global selection change (for floating toolbar)
     this.addListener(document, 'selectionchange', () => {
       const sel = window.getSelection()
-      if (sel?.isCollapsed && document.activeElement === this.editable) {
+      if (this.options.variant !== 'lite' && sel?.isCollapsed && document.activeElement === this.editable) {
         const node = sel.anchorNode
         this.objects.setActiveCell(node instanceof Element ? node : node?.parentElement ?? null)
       }
@@ -732,13 +734,13 @@ export class WeaveEditor {
 
   private handleKeydown(e: KeyboardEvent): void {
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey
-    if (e.altKey && e.key === 'Enter') {
+    if (this.options.variant !== 'lite' && e.altKey && e.key === 'Enter') {
       const anchor = window.getSelection()?.anchorNode
       if (this.objects.select(anchor instanceof Element ? anchor : anchor?.parentElement ?? null, true)) e.preventDefault()
       return
     }
     if (e.key === 'Escape') this.objects.clear()
-    if (mod && e.shiftKey) {
+    if (this.options.variant !== 'lite' && mod && e.shiftKey) {
       const command = e.code === 'KeyX' || e.key.toLowerCase() === 'x' ? 'strikeThrough' : e.code === 'Period' || e.key === '>' ? 'superscript' : e.code === 'Comma' || e.key === '<' ? 'subscript' : null
       if (command) { e.preventDefault(); this.execCommand(command); return }
     }
