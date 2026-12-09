@@ -4,6 +4,7 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 - Added subtle homepage hero motion that respects reduced-motion preferences.
+- Added a slide and backdrop fade when opening and closing the mobile navigation drawer.
 
 ## [1.1.5] — 2026-12-09
 

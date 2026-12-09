@@ -154,7 +154,8 @@
 .mobile-nav-trigger, .mobile-nav-drawer:not([open]) { display:none; }
 .mobile-nav-trigger, .mobile-nav-header button { place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--doc-border);border-radius:8px;background:var(--doc-panel);color:var(--doc-text);cursor:pointer; }
 .mobile-nav-trigger:hover,.mobile-nav-header button:hover { background:var(--doc-hover); }
-.mobile-nav-drawer[open] { position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;width:min(calc(100% - 38px),340px);max-width:none;height:100vh;height:100dvh;max-height:none;box-sizing:border-box;margin:0;padding:0;overflow:hidden;border:0;border-right:1px solid var(--doc-border);background:var(--doc-panel);color:var(--doc-text);box-shadow:14px 0 40px #0006; }
+.mobile-nav-drawer { position:fixed;inset:0 auto 0 0;flex-direction:column;width:min(calc(100% - 38px),340px);max-width:none;height:100vh;height:100dvh;max-height:none;box-sizing:border-box;margin:0;padding:0;overflow:hidden;border:0;border-right:1px solid var(--doc-border);background:var(--doc-panel);color:var(--doc-text);box-shadow:14px 0 40px #0006; }
+.mobile-nav-drawer[open] { display:flex; }
 .mobile-nav-drawer::backdrop { background:#04040be0; }
 .mobile-nav-header { display:flex;align-items:center;justify-content:space-between;flex:none;gap:10px;padding:11px 14px;border-bottom:1px solid var(--doc-border); }
 .mobile-nav-header h2 { margin:0;font-size:20px; }
@@ -205,4 +206,24 @@
 @keyframes landing-ribbon-drift {
   from { transform:translateY(13px);opacity:.55; }
   to { transform:translateY(0);opacity:1; }
+}
+
+/* Keep the dialog in the top layer until its exit transition completes. */
+@media (max-width:760px) and (prefers-reduced-motion:no-preference) {
+  @supports (transition-behavior:allow-discrete) {
+    .mobile-nav-drawer {
+      transform:translateX(-105%);
+      transition:transform 240ms cubic-bezier(.22,.8,.26,1),display 240ms allow-discrete,overlay 240ms allow-discrete;
+    }
+    .mobile-nav-drawer[open] { transform:translateX(0); }
+    .mobile-nav-drawer::backdrop {
+      opacity:0;
+      transition:opacity 240ms ease,display 240ms allow-discrete,overlay 240ms allow-discrete;
+    }
+    .mobile-nav-drawer[open]::backdrop { opacity:1; }
+    @starting-style {
+      .mobile-nav-drawer[open] { transform:translateX(-105%); }
+      .mobile-nav-drawer[open]::backdrop { opacity:0; }
+    }
+  }
 }
