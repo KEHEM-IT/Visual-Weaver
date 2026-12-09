@@ -1,5 +1,7 @@
 # Visual Weaver
 
+![Visual Weaver technology showcase](src/Visual-Weaver-Technology-Showcase.png)
+
 Visual Weaver is an MIT-licensed rich-text editor for the browser. Built with HTML, CSS, TypeScript and inline SVG, with zero runtime dependencies.
 
 See the [changelog](CHANGELOG.md) for release history.
