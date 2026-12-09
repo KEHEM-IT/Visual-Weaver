@@ -1,0 +1,78 @@
+(() => {
+  const root = document.documentElement
+  const themeKey = 'visual-weaver-doc-theme'
+  type Theme = 'light' | 'dark' | 'auto'
+  const isTheme = (value: string | null): value is Theme => value === 'light' || value === 'dark' || value === 'auto'
+  let preference: Theme = 'auto'
+  try {
+    const saved = localStorage.getItem(themeKey)
+    if (isTheme(saved)) preference = saved
+  } catch { /* Storage may be unavailable. */ }
+  root.dataset.docTheme = preference
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const select = document.querySelector<HTMLSelectElement>('#doc-theme')
+    if (select) {
+      select.value = preference
+      select.addEventListener('change', () => {
+        if (!isTheme(select.value)) return
+        root.dataset.docTheme = select.value
+        try { localStorage.setItem(themeKey, select.value) } catch { /* Apply for this page only. */ }
+      })
+    }
+
+    const topbar = document.querySelector<HTMLElement>('.docs-topbar')
+    if (topbar && typeof ResizeObserver !== 'undefined') {
+      const measure = () => root.style.setProperty('--docs-topbar-height', `${topbar.offsetHeight}px`)
+      new ResizeObserver(measure).observe(topbar)
+      measure()
+    }
+
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.hero-tabs [role="tab"]'))
+    function activate(tab: HTMLButtonElement, focus = false) {
+      for (const button of tabs) {
+        const active = button === tab
+        button.setAttribute('aria-selected', String(active))
+        button.tabIndex = active ? 0 : -1
+        const panel = document.getElementById(button.getAttribute('aria-controls') ?? '')
+        if (panel) panel.hidden = !active
+      }
+      if (focus) tab.focus()
+    }
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => activate(tab))
+      tab.addEventListener('keydown', event => {
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : -1
+        if (next === -1) return
+        event.preventDefault()
+        activate(tabs[next], true)
+      })
+    })
+
+    function wireCopy(button: HTMLButtonElement, read: () => string) {
+      button.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(read()); button.textContent = 'Copied' }
+        catch { button.textContent = 'Select code to copy' }
+        window.setTimeout(() => { button.textContent = 'Copy' }, 1600)
+      })
+    }
+    const heroCopy = document.querySelector<HTMLButtonElement>('[data-copy-hero]')
+    if (heroCopy && typeof navigator.clipboard?.writeText === 'function') {
+      heroCopy.hidden = false
+      wireCopy(heroCopy, () => document.querySelector('.hero-code [role="tabpanel"]:not([hidden]) pre')?.textContent?.trim() ?? '')
+    }
+    if (typeof navigator.clipboard?.writeText === 'function') {
+      for (const pre of document.querySelectorAll<HTMLPreElement>('.docs-content pre')) {
+        const wrapper = document.createElement('div')
+        wrapper.className = 'snippet'
+        pre.before(wrapper)
+        const copy = document.createElement('button')
+        copy.type = 'button'
+        copy.className = 'copy-snippet'
+        copy.textContent = 'Copy'
+        wireCopy(copy, () => pre.textContent ?? '')
+        wrapper.append(copy, pre)
+      }
+    }
+  })
+})()

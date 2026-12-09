@@ -65,7 +65,7 @@
   "scripts": {
     "build": "tsup && node scripts/build-assets.mjs",
     "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p docs/tsconfig.json",
     "demo": "npm run build:site && python3 -m http.server 3000 --bind 0.0.0.0 --directory _site",
     "build:site": "npm run build && node scripts/build-site.mjs",
     "prepack": "npm run build",

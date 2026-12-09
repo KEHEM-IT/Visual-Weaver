@@ -309,9 +309,13 @@ export function docsCards() {
 
 export const themeSelect = '<label class="doc-theme">Docs theme<select id="doc-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>'
 
+export function docsTopbar(base, home, current = false) {
+  return `<a class="docs-skip" href="#docs-content">Skip to content</a><nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${base}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links"><a href="${base}"${current ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}">Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div>${themeSelect}</div></nav>`
+}
+
 export function guidePage(slug) {
   const [title, intro, body] = guides[slug]
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><script src="../theme.js"></script></head><body class="docs-site">
-<nav aria-label="Primary"><div><strong>Visual Weaver</strong><a href="../../">Playground</a><a href="../" aria-current="true">Documentation</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a>${themeSelect}</div></nav>
-<main class="docs-layout">${docsNav('../', slug)}<article class="docs-content"><header><p class="eyebrow">VISUAL WEAVER / DOCUMENTATION</p><h1>${esc(title)}</h1><p>${esc(intro)}</p></header>${body}<footer><a href="../">All guides</a> · <a href="../settings/">Editor settings</a> · <a href="../../">Try the playground</a></footer></article></main></body></html>`
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script></head><body class="docs-site">
+${docsTopbar('../', '../../')}
+<main class="docs-layout">${docsNav('../', slug)}<article class="docs-content" id="docs-content" tabindex="-1"><header><p class="eyebrow">VISUAL WEAVER / DOCUMENTATION</p><h1>${esc(title)}</h1><p>${esc(intro)}</p></header>${body}<footer><a href="../">All guides</a> · <a href="../settings/">Editor settings</a> · <a href="../../">Try the playground</a></footer></article></main></body></html>`
 }

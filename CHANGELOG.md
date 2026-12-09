@@ -6,6 +6,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ### Documentation
 
+- Added a branded documentation hero, interactive Vanilla TypeScript and HTML CDN examples, and sticky navigation.
+
 - Added separate setup guides for HTML/jsDelivr, Vanilla JavaScript, TypeScript, React, Next.js, Vue, Nuxt, Svelte, Angular, Node.js, Python, Flask, Django, and WordPress.
 - Added editor settings and dark mode guides, copyable examples, and a documentation theme selector with System, Light, and Dark settings.
 - Updated setup instructions to use the published `visual-weaver` npm package and removed competitor comparisons.
