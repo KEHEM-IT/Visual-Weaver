@@ -501,3 +501,12 @@
 .weave-video-wrap[style*="width"] { aspect-ratio:16/9; height:auto; padding-bottom:0; }
 
 .weave-footer-hint a { color:inherit; text-decoration:underline; }
+
+.weave-table-size-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.weave-table-size-fields .weave-input { box-sizing:border-box; }
+.weave-table-picker { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:4px; width:min(100%,310px); margin:9px 0; }
+.weave-table-picker button { aspect-ratio:1; min-width:0; padding:0; border:1px solid #b5bfd0; border-radius:4px; background:#f3f5f9; cursor:pointer; }
+.weave-table-picker button.weave-table-picker-filled { background:#dbeafe; border-color:#4777c7; }
+.weave-table-picker button[aria-pressed="true"] { box-shadow:inset 0 0 0 2px #2563eb; }
+.weave-table-picker button:focus-visible { outline:2px solid #1d4ed8; outline-offset:1px; }
+.weave-table-picker-status { margin:0 0 12px; color:#475569; }

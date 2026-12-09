@@ -12,7 +12,7 @@ export interface ModalCallbacks {
   onInsertImage: (url: string, alt: string, caption: string) => void
   onInsertVideo: (url: string) => void
   onInsertReference: (number: string, text: string, url: string) => string | null
-  onInsertTable: (rows: number, cols: number) => void
+  onInsertTable: (rows: number, cols: number, header: boolean) => void
   onUploadImage?: (file: File) => Promise<string> | string
 }
 
@@ -280,14 +280,65 @@ export class ModalManager {
     checkWrap.appendChild(headCheck)
     checkWrap.appendChild(el('span', {}, ['First row is header']))
 
-    body.appendChild(this.field('Rows', rowsInput))
-    body.appendChild(this.field('Columns', colsInput))
-    body.appendChild(checkWrap)
-
+    const sizeFields = el('div', { class: 'weave-table-size-fields' }, [this.field('Rows', rowsInput), this.field('Columns', colsInput)])
+    const grid = el('div', { class: 'weave-table-picker', role: 'group', 'aria-label': 'Choose table size visually' })
+    const hint = el('p', { class: 'weave-hint' }, ['Choose a size below or enter the dimensions above.'])
+    const status = el('p', { class: 'weave-status weave-table-picker-status', role: 'status' })
+    const maxRows = 8, maxCols = 10
+    const cells: HTMLButtonElement[][] = []
+    let focusIndex = 0
+    const read = (input: HTMLInputElement) => Math.min(Number(input.max), Math.max(1, Math.trunc(input.valueAsNumber) || 1))
+    const setTab = (index: number) => {
+      const flat = cells.flat()
+      flat[focusIndex].tabIndex = -1
+      focusIndex = index
+      flat[index].tabIndex = 0
+    }
+    const paint = (previewRows?: number, previewCols?: number) => {
+      const rows = read(rowsInput), cols = read(colsInput)
+      const r = previewRows ?? rows, c = previewCols ?? cols
+      status.textContent = `${r} rows × ${c} columns${previewRows ? ' (preview)' : ''}`
+      cells.forEach((line, y) => line.forEach((button, x) => {
+        button.classList.toggle('weave-table-picker-filled', y < r && x < c)
+        button.setAttribute('aria-pressed', String(y + 1 === rows && x + 1 === cols))
+      }))
+    }
+    for (let y = 0; y < maxRows; y++) {
+      const line: HTMLButtonElement[] = []
+      cells.push(line)
+      for (let x = 0; x < maxCols; x++) {
+        const button = el('button', { type: 'button', 'aria-label': `${y + 1} ${y === 0 ? 'row' : 'rows'} by ${x + 1} ${x === 0 ? 'column' : 'columns'}` })
+        button.tabIndex = -1
+        button.addEventListener('pointerenter', () => paint(y + 1, x + 1))
+        button.addEventListener('focus', () => { setTab(y * maxCols + x); paint(y + 1, x + 1) })
+        button.addEventListener('click', () => {
+          rowsInput.value = String(y + 1)
+          colsInput.value = String(x + 1)
+          setTab(y * maxCols + x)
+          paint()
+        })
+        button.addEventListener('keydown', event => {
+          const moves: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
+          const move = moves[event.key]
+          if (!move) return
+          event.preventDefault()
+          cells[Math.min(maxRows - 1, Math.max(0, y + move[0]))][Math.min(maxCols - 1, Math.max(0, x + move[1]))].focus()
+        })
+        line.push(button)
+        grid.append(button)
+      }
+    }
+    const sync = () => {
+      setTab((Math.min(maxRows, read(rowsInput)) - 1) * maxCols + Math.min(maxCols, read(colsInput)) - 1)
+      paint()
+    }
+    for (const input of [rowsInput, colsInput]) input.addEventListener('input', sync)
+    grid.addEventListener('pointerleave', () => paint())
+    grid.addEventListener('focusout', event => { if (!grid.contains(event.relatedTarget as Node | null)) paint() })
+    body.append(sizeFields, hint, grid, status, checkWrap)
+    sync()
     const submit = () => {
-      const rows = Math.min(20, Math.max(1, parseInt(rowsInput.value, 10) || 3))
-      const cols = Math.min(10, Math.max(1, parseInt(colsInput.value, 10) || 3))
-      this.cb.onInsertTable(rows, cols)
+      this.cb.onInsertTable(read(rowsInput), read(colsInput), headCheck.checked)
       this.close()
     }
     this.footer(body, submit, 'Insert table')

@@ -179,7 +179,7 @@ export class WeaveEditor {
       onInsertImage: (url, alt, caption) => this.insertImage(url, alt, caption),
       onInsertVideo: (url) => this.insertVideo(url),
       onInsertReference: (number, text, url) => this.insertReference(number, text, url),
-      onInsertTable: (rows, cols) => this.insertTable(rows, cols),
+      onInsertTable: (rows, cols, header) => this.insertTable(rows, cols, header),
       onUploadImage: (file) => this.resolveImageUpload(file)
     })
 
@@ -402,13 +402,13 @@ export class WeaveEditor {
     return null
   }
 
-  insertTable(rows = 3, cols = 3): this {
+  insertTable(rows = 3, cols = 3, header = true): this {
     this.restoreSelection()
     let html = '<table class="weave-table"><tbody>'
     for (let r = 0; r < rows; r++) {
       html += '<tr>'
       for (let c = 0; c < cols; c++) {
-        const tag = r === 0 ? 'th' : 'td'
+        const tag = r === 0 && header ? 'th' : 'td'
         html += `<${tag}>&nbsp;</${tag}>`
       }
       html += '</tr>'
