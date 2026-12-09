@@ -3,6 +3,22 @@ import { readFileSync } from 'node:fs'
 const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.5/cdn'
 const repo = 'https://github.com/KEHEM-IT/Visual-Weaver/tree/main/frameworks'
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const siteUrl = 'https://kehem-it.github.io/Visual-Weaver/'
+export const socialCover = 'Visual-Weaver-Technology-Showcase.png'
+
+export function socialMetadata(path, title, description) {
+  const url = new URL(path, siteUrl).href
+  const image = new URL(socialCover, siteUrl).href
+  const alt = 'Visual Weaver technology showcase'
+  const meta = (attribute, values) => Object.entries(values).map(([key, value]) =>
+    `<meta ${attribute}="${key}" content="${esc(value).replaceAll('"', '&quot;')}">`).join('\n')
+  return `
+<link rel="canonical" href="${url}">
+${meta('name', { description, 'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': description, 'twitter:image': image, 'twitter:image:alt': alt })}
+${meta('property', { 'og:type': 'website', 'og:site_name': 'Visual Weaver', 'og:title': title, 'og:description': description, 'og:url': url, 'og:image': image, 'og:image:type': 'image/png', 'og:image:width': '1670', 'og:image:height': '941', 'og:image:alt': alt })}
+`
+}
+
 const language = text => {
   if (/^<|<(?:template>|script setup>)/.test(text)) return 'xml'
   if (/^(?:npm |cd |python -m |git |node )/.test(text)) return 'bash'
@@ -362,7 +378,7 @@ export function docsTopbar(base, home, current = 'docs', currentGuide = '') {
 
 export function guidePage(slug) {
   const [title, intro, body] = guides[slug]
-  return `<!doctype html><html lang="en" class="vw-site-root"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script>${highlightAssets}</head><body class="docs-site">
+  return `<!doctype html><html lang="en" class="vw-site-root"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title>${socialMetadata(`docs/${slug}/`, `${title} · Visual Weaver`, intro)}<link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script>${highlightAssets}</head><body class="docs-site">
 ${docsTopbar('../', '../../', 'docs', slug)}
 <main class="docs-layout">${docsNav('../', slug)}<article class="docs-content" id="docs-content" tabindex="-1"><header><p class="eyebrow">VISUAL WEAVER / DOCUMENTATION</p><h1>${esc(title)}</h1><p>${esc(intro)}</p></header>${body}${guidePager(slug)}<footer><a href="../">${icon('book-open')} All guides</a> · <a href="../settings/">${icon('gear')} Editor settings</a> · <a href="../../">${icon('play')} Try the playground</a></footer></article></main></body></html>`
 }

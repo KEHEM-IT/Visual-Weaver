@@ -3,6 +3,8 @@
 User-facing changes are listed by release, newest first. Changes under **Unreleased** are on the main branch but are not part of a tagged release yet.
 
 ## [Unreleased]
+
+- Added Open Graph and X sharing metadata with the Visual Weaver technology showcase cover.
 - Added subtle homepage hero motion that respects reduced-motion preferences.
 - Added a slide and backdrop fade when opening and closing the mobile navigation drawer.
 

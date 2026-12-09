@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
-import { guides, docsNav, docsCards, docsTopbar, guidePage } from '../docs/guides.mjs';
+import { guides, docsNav, docsCards, docsTopbar, guidePage, socialMetadata, socialCover } from '../docs/guides.mjs';
 import { mkdir, cp, copyFile, readFile, writeFile, rm } from 'node:fs/promises';
 await rm('_site', { recursive:true, force:true });
 await mkdir('_site/docs', { recursive:true });
@@ -9,6 +9,7 @@ await cp('dist', '_site/dist', { recursive:true });
 await cp('examples', '_site/examples', { recursive:true });
 await copyFile('site.css', '_site/site.css');
 await copyFile('src/visual-weaver-logo.png', '_site/visual-weaver-logo.png');
+await copyFile(`src/${socialCover}`, `_site/${socialCover}`);
 await build({ entryPoints: ['docs/site.ts'], outfile: '_site/docs/site.js', bundle: true, minify: true, format: 'iife', target: 'es2020' });
 // Pages can cache site assets independently. Change their URL when the bytes change.
 const assetVersions = new Map();
@@ -31,7 +32,7 @@ function versionAssets(html) {
   });
 }
 const overview = await readFile('docs/index.html', 'utf8');
-await writeFile('_site/docs/index.html', versionAssets(overview.replace('<!-- DOC_NAV -->', docsNav()).replace('<!-- DOC_CARDS -->', docsCards()).replace('<!-- DOC_TOPBAR -->', docsTopbar('./', '../'))));
+await writeFile('_site/docs/index.html', versionAssets(overview.replace('<!-- SOCIAL_METADATA -->', () => socialMetadata('docs/', 'Visual Weaver Documentation', 'Learn how to install, configure, and integrate the Visual Weaver rich text editor.')).replace('<!-- DOC_NAV -->', docsNav()).replace('<!-- DOC_CARDS -->', docsCards()).replace('<!-- DOC_TOPBAR -->', docsTopbar('./', '../'))));
 for (const slug of Object.keys(guides)) {
   await mkdir(`_site/docs/${slug}`, { recursive: true });
   await writeFile(`_site/docs/${slug}/index.html`, versionAssets(guidePage(slug)));
@@ -41,7 +42,7 @@ const hero = await readFile('demo/hero.html', 'utf8');
 function renderPlayground(isRoot) {
   const home = isRoot ? './' : '../';
   const docs = `${home}docs/`;
-  return playground.replace('<!-- SITE_TOPBAR -->', () => docsTopbar(docs, home, 'home'))
+  return playground.replace('<!-- SOCIAL_METADATA -->', () => socialMetadata('', 'Visual Weaver — Open-source rich text editor', 'Try Visual Weaver, a lightweight rich text editor with Full and Lite versions and zero runtime dependencies.')).replace('<!-- SITE_TOPBAR -->', () => docsTopbar(docs, home, 'home'))
     .replace('<!-- HOME_HERO -->', () => hero)
     .replaceAll('{{home}}', home).replaceAll('{{docs}}', docs);
 }
