@@ -1,38 +1,35 @@
-  <header class="docs-hero" aria-labelledby="home-title">
-    <div class="hero-message">
-      <p class="eyebrow"><span class="hero-indicator"></span> OPEN-SOURCE RICH TEXT EDITOR</p>
-      <h1 id="home-title">Rich text.<br><span>Ready to build.</span></h1>
-      <p>Give your users a place to write. Add an open-source editor with zero runtime dependencies, then tailor its toolbars, theme, and features to your app.</p>
-      <div class="hero-actions"><a class="hero-primary" href="{{docs}}quick-start/">Get started <span aria-hidden="true">→</span></a><a class="hero-secondary" href="{{docs}}">Read the docs <span aria-hidden="true">↗</span></a></div>
-      <p class="hero-meta">MIT licensed <span aria-hidden="true">·</span> Full and Lite builds</p>
+<header class="landing-hero" aria-labelledby="home-title">
+  <div class="landing-hero-copy">
+    <p class="landing-kicker"><span></span> OPEN-SOURCE RICH TEXT EDITOR</p>
+    <h1 id="home-title">A better place<br>to <em>write.</em></h1>
+    <p class="landing-description">Give your app a rich text editor that feels at home. Choose Full or Lite, customize the toolbar, and ship with zero runtime dependencies.</p>
+    <div class="landing-actions">
+      <button class="landing-cta" type="button" data-open-playground>Try the editor <span aria-hidden="true">↓</span></button>
+      <a class="landing-secondary" href="{{docs}}quick-start/">Read the docs <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="hero-code">
-      <div class="hero-code-top"><span class="hero-code-label"><span aria-hidden="true">&lt;/&gt;</span> QUICK START</span><button type="button" class="hero-copy" data-copy-hero hidden>Copy</button></div>
-      <div class="hero-tabs" role="tablist" aria-label="Quick start language">
-        <button id="hero-tab-ts" type="button" role="tab" aria-selected="true" aria-controls="hero-panel-ts">Vanilla TypeScript</button>
-        <button id="hero-tab-html" type="button" role="tab" aria-selected="false" aria-controls="hero-panel-html" tabindex="-1">HTML + CDN</button>
+    <div class="landing-install"><span aria-hidden="true">$</span> <code>npm install visual-weaver</code><button type="button" data-copy-install hidden>Copy</button></div>
+  </div>
+  <div class="landing-visual" aria-hidden="true">
+    <div class="landing-orbit landing-orbit-one"></div><div class="landing-orbit landing-orbit-two"></div>
+    <div class="landing-window">
+      <div class="landing-window-bar"><span class="landing-window-dots"><i></i><i></i><i></i></span><span>untitled-draft</span><span class="landing-window-state"><i></i> Editing</span></div>
+      <div class="landing-window-tools">
+        <span class="landing-icon"><svg viewBox="0 0 24 24"><path d="M9 9H4V4m0 5 4-4a7 7 0 1 1 0 10"/></svg></span>
+        <span class="landing-icon"><svg viewBox="0 0 24 24"><path d="M15 9h5V4m0 5-4-4a7 7 0 1 0 0 10"/></svg></span><i class="landing-divider"></i>
+        <span class="landing-tool-text">Paragraph <span>⌄</span></span><i class="landing-divider"></i>
+        <b>B</b><i class="landing-tool-italic">I</i><u>U</u><i class="landing-divider"></i>
+        <span class="landing-icon"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>
+        <span class="landing-icon landing-image-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1"/></svg></span>
       </div>
-      <div id="hero-panel-ts" class="hero-code-panel" role="tabpanel" aria-labelledby="hero-tab-ts">
-        <p class="hero-command"><span aria-hidden="true">$</span> npm install visual-weaver</p>
-        <pre tabindex="0" aria-label="TypeScript quick-start code"><code class="language-typescript"><span class="syntax-keyword">import</span> VisualWeaver <span class="syntax-keyword">from</span> <span class="syntax-string">'visual-weaver'</span>
-<span class="syntax-keyword">import</span> <span class="syntax-string">'visual-weaver/style.css'</span>
-
-<span class="syntax-keyword">const</span> editor = <span class="syntax-keyword">new</span> <span class="syntax-call">VisualWeaver</span>(<span class="syntax-string">'#article'</span>, {
-  mode: <span class="syntax-string">'both'</span>,
-  theme: <span class="syntax-string">'auto'</span>
-})</code></pre>
-        <a href="{{docs}}typescript/">View the TypeScript setup <span aria-hidden="true">→</span></a>
+      <div class="landing-page">
+        <span class="landing-page-label">✦ &nbsp; DRAFT 01</span>
+        <strong>Make space for ideas.</strong>
+        <p>Start with a sentence. Give it <mark>your own style.</mark></p>
+        <div class="landing-float"><b>B</b><i>I</i><u>U</u><span>↗</span></div>
+        <div class="landing-line"></div><div class="landing-line landing-line-short"></div>
       </div>
-      <div id="hero-panel-html" class="hero-code-panel" role="tabpanel" aria-labelledby="hero-tab-html" hidden>
-        <p class="hero-command">index.html <span class="hero-no-build">No build step</span></p>
-        <pre tabindex="0" aria-label="HTML quick-start code"><code class="language-html">&lt;link rel="stylesheet"
-  href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.css"&gt;
-&lt;textarea id="article"&gt;&lt;/textarea&gt;
-&lt;script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.umd.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  new VisualWeaver('#article')
-&lt;/script&gt;</code></pre>
-        <a href="{{docs}}html-cdn/">View the full HTML example <span aria-hidden="true">→</span></a>
-      </div>
+      <div class="landing-window-footer"><span>Words: 16</span><span>Visual Weaver</span></div>
     </div>
-  </header>
+    <span class="landing-visual-tag"><img src="{{home}}visual-weaver-logo.png" width="22" height="22" alt=""> Built for the browser</span>
+  </div>
+</header>

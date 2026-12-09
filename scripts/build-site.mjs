@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { guides, docsNav, docsCards, docsTopbar, highlightAssets, guidePage } from '../docs/guides.mjs';
+import { guides, docsNav, docsCards, docsTopbar, guidePage } from '../docs/guides.mjs';
 import { mkdir, cp, copyFile, readFile, writeFile, rm } from 'node:fs/promises';
 await rm('_site', { recursive:true, force:true });
 await mkdir('_site/docs', { recursive:true });
@@ -20,10 +20,9 @@ const hero = await readFile('demo/hero.html', 'utf8');
 function renderPlayground(isRoot) {
   const home = isRoot ? './' : '../';
   const docs = `${home}docs/`;
-  const template = isRoot ? playground.replaceAll('../', './') : playground;
-  return template.replace('<!-- SITE_TOPBAR -->', docsTopbar(docs, home, 'home'))
-    .replace('<!-- HOME_HERO -->', hero.replaceAll('{{docs}}', docs))
-    .replace('<!-- HIGHLIGHT_ASSETS -->', highlightAssets);
+  return playground.replace('<!-- SITE_TOPBAR -->', () => docsTopbar(docs, home, 'home'))
+    .replace('<!-- HOME_HERO -->', () => hero)
+    .replaceAll('{{home}}', home).replaceAll('{{docs}}', docs);
 }
 await writeFile('_site/index.html', renderPlayground(true));
 await writeFile('_site/demo/index.html', renderPlayground(false));

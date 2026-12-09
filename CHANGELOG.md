@@ -4,6 +4,10 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+### Website
+
+- Redesigned the homepage with an editor preview and a direct link to the live playground. The site and playground are dark by default, with no theme switch.
+
 ### Documentation
 
 - Unified homepage and documentation styling and theme controls. The hero is on the homepage; documentation opens directly to the guides.

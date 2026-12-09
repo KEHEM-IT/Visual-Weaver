@@ -23,7 +23,7 @@ const install = block('npm install visual-weaver')
 export const guides = {
   'html-cdn': ['HTML & CDN', 'Paste two jsDelivr links into any HTML page. No npm or build step.',
     step('1. Create index.html', block(`<!doctype html>
-<html lang="en">
+<html lang="en" class="vw-site-root">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -295,8 +295,8 @@ export class ArticleEditorComponent implements AfterViewInit, OnDestroy {
 })`) + '<p>Top toolbar items are grouped; floating items use one flat array. Set <code>variant: \'lite\'</code> for a preset in the full bundle, or load the <a href="../lite/">standalone Lite assets</a> to reduce download size.</p>') + step('Change settings after mounting', block(`editor.setOptions({ theme: 'dark', height: 400 })
 editor.setValue('<p>Updated text</p>')
 console.log(editor.getValue())`) + '<p><code>setOptions()</code> is part of the Full API. To change the toolbar mode or layout, save the HTML, destroy the instance, and create a new one. See the <a href="../api/">API overview</a> and the <a href="../dark-mode/">dark mode guide</a>.</p>')],
-  'dark-mode': ['Dark mode', 'Choose a documentation theme or match the editor to your website.',
-    step('Documentation theme', '<p>Use the <strong>Site theme</strong> selector in the navigation. <strong>System</strong> follows your operating system, while <strong>Light</strong> and <strong>Dark</strong> override it. The choice is remembered when browser storage is available. The playground editor follows it when Editor theme is set to Match site. Editors embedded in your app have their own theme setting.</p>') + step('Make the editor follow the system', block(`const editor = new VisualWeaver('#article', { theme: 'auto' })
+  'dark-mode': ['Dark mode', 'Choose how the editor appears when you embed it in your own site.',
+    step('Website appearance', '<p>The Visual Weaver website, documentation, and live playground use a fixed dark theme. This does not change the defaults for editors embedded in your app.</p>') + step('Make the editor follow the system', block(`const editor = new VisualWeaver('#article', { theme: 'auto' })
 // Or initialize Lite with its separate stylesheet:
 // const editor = new VisualWeaverLite('#article', { theme: 'auto' })`)) + step('Match an app-controlled theme', block(`// Full editor: update without rebuilding the editor.
 editor.setOptions({ theme: isDark ? 'dark' : 'light' })`) + '<p>For standalone Lite, pass the theme when you construct it. To change an existing Lite instance, save its HTML and recreate it using the new theme and saved value.</p>') + step('Customize the Full dark palette', block(`.visual-weaver[data-theme="dark"] {
@@ -335,15 +335,14 @@ export function docsCards() {
   return groups.map(([label, slugs]) => `<div class="doc-card-group"><h3>${esc(label)}</h3><div class="doc-cards">${slugs.map(slug => `<a class="doc-card" href="./${slug}/"><strong>${esc(guides[slug][0])}<span aria-hidden="true">↗</span></strong><p>${esc(guides[slug][1])}</p></a>`).join('')}</div></div>`).join('')
 }
 
-export const themeSelect = '<label class="doc-theme">Site theme<select id="doc-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>'
 
 export function docsTopbar(base, home, current = 'docs') {
-  return `<button type="button" class="docs-skip" hidden>Skip to content</button><nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${home}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links"><a href="${base}"${current === 'docs' ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}"${current === 'home' ? ' aria-current="page"' : ''}>Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div>${themeSelect}</div></nav>`
+  return `<button type="button" class="docs-skip" hidden>Skip to content</button><nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${home}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links"><a href="${base}"${current === 'docs' ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}"${current === 'home' ? ' aria-current="page"' : ''}>Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div><a class="site-nav-cta" href="${base}quick-start/">Get started <span aria-hidden="true">↗</span></a></div></nav>`
 }
 
 export function guidePage(slug) {
   const [title, intro, body] = guides[slug]
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script>${highlightAssets}</head><body class="docs-site">
+  return `<!doctype html><html lang="en" class="vw-site-root"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · Visual Weaver</title><link rel="stylesheet" href="../../site.css"><link rel="icon" type="image/png" href="../../visual-weaver-logo.png"><script src="../site.js"></script>${highlightAssets}</head><body class="docs-site">
 ${docsTopbar('../', '../../')}
 <main class="docs-layout">${docsNav('../', slug)}<article class="docs-content" id="docs-content" tabindex="-1"><header><p class="eyebrow">VISUAL WEAVER / DOCUMENTATION</p><h1>${esc(title)}</h1><p>${esc(intro)}</p></header>${body}<footer><a href="../">All guides</a> · <a href="../settings/">Editor settings</a> · <a href="../../">Try the playground</a></footer></article></main></body></html>`
 }
