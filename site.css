@@ -188,3 +188,21 @@
 .docs-pager-next { grid-column:2;justify-content:space-between;text-align:right; }
 .docs-pager-next .site-icon { order:1; }
 @media(max-width:480px){.docs-site .docs-pager{grid-template-columns:minmax(0,1fr);gap:8px}.docs-pager-next{grid-column:1}}
+
+/* A short ambient entrance; the headline and controls stay still. */
+.landing-glow { opacity:.35;transform:translateX(24px); }
+@media (prefers-reduced-motion:no-preference) {
+  .landing-glow { animation:landing-glow-drift 4.8s ease-in-out both; }
+  .landing-ribbons { animation:landing-ribbon-drift 4.8s ease-out both; }
+  .landing-actions :is(button,a) { transition:background-color .18s ease,border-color .18s ease,transform .18s ease; }
+  .landing-actions :is(button,a):active { transform:translateY(1px); }
+}
+@keyframes landing-glow-drift {
+  0% { transform:translate(-45px,12px);opacity:.08; }
+  55% { transform:translate(8px,-10px);opacity:.65; }
+  100% { transform:translateX(24px);opacity:.35; }
+}
+@keyframes landing-ribbon-drift {
+  from { transform:translateY(13px);opacity:.55; }
+  to { transform:translateY(0);opacity:1; }
+}

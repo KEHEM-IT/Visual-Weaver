@@ -4,9 +4,11 @@
       <pattern id="landing-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0v30" stroke="#c4b5fd" stroke-opacity=".13"/></pattern>
       <radialGradient id="landing-grid-fade"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
       <mask id="landing-grid-mask"><ellipse cx="600" cy="208" rx="620" ry="285" fill="url(#landing-grid-fade)"/></mask>
+      <radialGradient id="landing-glow"><stop stop-color="#a283ff" stop-opacity=".52"/><stop offset="1" stop-color="#8668ff" stop-opacity="0"/></radialGradient>
       <linearGradient id="landing-ribbon" x1="35" y1="355" x2="1115" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#8268ff" stop-opacity=".15"/><stop offset=".23" stop-color="#af87ff"/><stop offset=".6" stop-color="#8274ff" stop-opacity=".14"/><stop offset=".88" stop-color="#55e6ba"/><stop offset="1" stop-color="#55e6ba" stop-opacity=".13"/></linearGradient>
     </defs>
     <path d="M0 0h1200v440H0z" fill="url(#landing-grid)" mask="url(#landing-grid-mask)"/>
+    <ellipse class="landing-glow" cx="350" cy="190" rx="340" ry="205" fill="url(#landing-glow)"/>
     <g class="landing-ribbons" stroke="url(#landing-ribbon)">
       <path d="M-40 376C142 377 134 92 390 92s341 256 584 191c113-30 147-121 273-164" stroke-opacity=".58"/>
       <path d="M-48 393C140 390 155 117 390 113s350 254 593 184c122-35 153-133 264-164" stroke-opacity=".33"/>
