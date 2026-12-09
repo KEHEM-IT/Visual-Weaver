@@ -1,0 +1,342 @@
+/**
+ * Toolbar builder — classic top toolbar (Summernote style).
+ * Renders groups, dropdowns (style/font/size/color/align), and buttons with SVG icons.
+ */
+import { el } from './utils'
+import { getIcon } from './icons'
+import { FONT_NAMES, FONT_SIZES, DEFAULT_COLORS } from './commands'
+import type { WeaveEditorOptions } from './types'
+
+export interface ToolbarCallbacks {
+  onCommand: (name: string, value?: string) => void
+  onOpenModal: (type: 'link' | 'image' | 'video' | 'table') => void
+  onToggleCodeView: () => void
+  onToggleFullscreen: () => void
+  onHelp: () => void
+  getOptions: () => WeaveEditorOptions
+  isCodeView: () => boolean
+  isFullscreen: () => boolean
+  refreshActiveStates: () => void
+}
+
+export const DEFAULT_TOOLBAR: string[][] = [
+  ['style', 'font', 'fontsize', 'color'],
+  ['bold', 'italic', 'underline', 'strikethrough', 'subscript', 'superscript', 'clear'],
+  ['align', 'ul', 'ol', 'indent', 'outdent'],
+  ['link', 'image', 'video', 'table', 'hr'],
+  ['blockquote', 'code'],
+  ['undo', 'redo'],
+  ['codeview', 'fullscreen']
+]
+
+export const FLOATING_TOOLBAR: string[] = [
+  'bold', 'italic', 'underline', 'strikethrough', 'link', 'color', 'fontsize', 'style'
+]
+
+const BUTTON_DEFS: Record<string, { icon: string; label: string; title: string; shortcut?: string }> = {
+  bold: { icon: 'bold', label: 'Bold', title: 'Bold (Ctrl+B)', shortcut: 'Ctrl+B' },
+  italic: { icon: 'italic', label: 'Italic', title: 'Italic (Ctrl+I)', shortcut: 'Ctrl+I' },
+  underline: { icon: 'underline', label: 'Underline', title: 'Underline (Ctrl+U)', shortcut: 'Ctrl+U' },
+  strikethrough: { icon: 'strikethrough', label: 'Strikethrough', title: 'Strikethrough' },
+  subscript: { icon: 'subscript', label: 'Subscript', title: 'Subscript' },
+  superscript: { icon: 'superscript', label: 'Superscript', title: 'Superscript' },
+  clear: { icon: 'clear', label: 'Clear formatting', title: 'Clear formatting' },
+  ul: { icon: 'ul', label: 'Bulleted list', title: 'Bulleted list' },
+  ol: { icon: 'ol', label: 'Numbered list', title: 'Numbered list' },
+  indent: { icon: 'indent', label: 'Indent', title: 'Indent (Tab)' },
+  outdent: { icon: 'outdent', label: 'Outdent', title: 'Outdent (Shift+Tab)' },
+  link: { icon: 'link', label: 'Insert link', title: 'Insert link (Ctrl+K)' },
+  unlink: { icon: 'unlink', label: 'Remove link', title: 'Remove link' },
+  image: { icon: 'image', label: 'Insert image', title: 'Insert image' },
+  video: { icon: 'video', label: 'Insert video', title: 'Insert video (YouTube/Vimeo)' },
+  table: { icon: 'table', label: 'Insert table', title: 'Insert table' },
+  hr: { icon: 'hr', label: 'Horizontal line', title: 'Horizontal line' },
+  blockquote: { icon: 'blockquote', label: 'Blockquote', title: 'Blockquote' },
+  code: { icon: 'code', label: 'Code block', title: 'Code block' },
+  undo: { icon: 'undo', label: 'Undo', title: 'Undo (Ctrl+Z)' },
+  redo: { icon: 'redo', label: 'Redo', title: 'Redo (Ctrl+Y)' },
+  codeview: { icon: 'codeview', label: 'Code view', title: 'Code view (HTML)' },
+  fullscreen: { icon: 'fullscreen', label: 'Fullscreen', title: 'Fullscreen' },
+  help: { icon: 'help', label: 'Help', title: 'Help & shortcuts' }
+}
+
+function makeButton(name: string, cb: ToolbarCallbacks): HTMLButtonElement {
+  const def = BUTTON_DEFS[name] || { icon: name, label: name, title: name }
+  const btn = el('button', {
+    type: 'button',
+    class: 'weave-btn',
+    'data-command': name,
+    'aria-label': def.label,
+    title: def.title
+  }) as HTMLButtonElement
+  btn.innerHTML = getIcon(def.icon)
+  btn.addEventListener('mousedown', (e) => e.preventDefault())
+  btn.addEventListener('click', (e) => {
+    e.preventDefault()
+    handleButton(name, cb)
+  })
+  return btn
+}
+
+function handleButton(name: string, cb: ToolbarCallbacks) {
+  switch (name) {
+    case 'link':
+    case 'image':
+    case 'video':
+    case 'table':
+      cb.onOpenModal(name)
+      break
+    case 'codeview':
+      cb.onToggleCodeView()
+      break
+    case 'fullscreen':
+      cb.onToggleFullscreen()
+      break
+    case 'help':
+      cb.onHelp()
+      break
+    case 'hr':
+      cb.onCommand('insertHorizontalRule')
+      break
+    case 'blockquote':
+      cb.onCommand('formatBlock', 'blockquote')
+      break
+    case 'code':
+      cb.onCommand('formatBlock', 'pre')
+      break
+    case 'clear':
+      cb.onCommand('removeFormat')
+      break
+    case 'strikethrough':
+      cb.onCommand('strikeThrough')
+      break
+    default:
+      cb.onCommand(name)
+      break
+  }
+}
+
+function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
+  const opts = cb.getOptions()
+  const wrap = el('div', { class: 'weave-dropdown', 'data-dropdown': name })
+  const def = BUTTON_DEFS[name] || { icon: name, label: name, title: name }
+  const toggle = el('button', {
+    type: 'button',
+    class: 'weave-btn weave-dropdown-toggle',
+    'aria-haspopup': 'true',
+    'aria-expanded': 'false',
+    title: def.title || name
+  }) as HTMLButtonElement
+  toggle.innerHTML = `${getIcon(def.icon)}<span class="weave-caret">${getIcon('chevronDown')}</span>`
+  toggle.addEventListener('mousedown', (e) => e.preventDefault())
+  toggle.addEventListener('click', (e) => {
+    e.stopPropagation()
+    const isOpen = wrap.classList.contains('weave-open')
+    closeAllDropdowns()
+    if (!isOpen) {
+      wrap.classList.add('weave-open')
+      toggle.setAttribute('aria-expanded', 'true')
+    }
+  })
+
+  const menu = el('div', { class: 'weave-dropdown-menu', role: 'menu' })
+
+  if (name === 'style') {
+    const styles: [string, string, string][] = [
+      ['p', 'Paragraph', 'p'],
+      ['h1', 'Heading 1', 'h1'],
+      ['h2', 'Heading 2', 'h2'],
+      ['h3', 'Heading 3', 'h3'],
+      ['h4', 'Heading 4', 'h4'],
+      ['h5', 'Heading 5', 'h5'],
+      ['h6', 'Heading 6', 'h6'],
+      ['blockquote', 'Blockquote', 'blockquote'],
+      ['pre', 'Code', 'pre']
+    ]
+    for (const [value, label, tag] of styles) {
+      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': value }) as HTMLButtonElement
+      item.innerHTML = `<${tag} style="margin:0;font-size:${tag === 'p' ? '14px' : tag === 'h1' ? '22px' : tag === 'h2' ? '19px' : '16px'};font-weight:600">${label}</${tag}>`
+      item.addEventListener('mousedown', (e) => e.preventDefault())
+      item.addEventListener('click', () => {
+        cb.onCommand('formatBlock', value)
+        closeAllDropdowns()
+      })
+      menu.appendChild(item)
+    }
+  } else if (name === 'font') {
+    const fonts = opts.fontNames || FONT_NAMES
+    for (const font of fonts) {
+      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': font }) as HTMLButtonElement
+      item.style.fontFamily = font
+      item.textContent = font
+      item.addEventListener('mousedown', (e) => e.preventDefault())
+      item.addEventListener('click', () => {
+        cb.onCommand('fontName', font)
+        closeAllDropdowns()
+      })
+      menu.appendChild(item)
+    }
+  } else if (name === 'fontsize') {
+    const sizes = opts.fontSizes || FONT_SIZES
+    for (const size of sizes) {
+      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': size }) as HTMLButtonElement
+      item.innerHTML = `<span style="font-size:${size}">${size}</span>`
+      item.addEventListener('mousedown', (e) => e.preventDefault())
+      item.addEventListener('click', () => {
+        cb.onCommand('fontSize', size)
+        closeAllDropdowns()
+      })
+      menu.appendChild(item)
+    }
+  } else if (name === 'color') {
+    const colors = opts.colors || DEFAULT_COLORS
+    const bgColors = opts.backgroundColors || DEFAULT_COLORS
+    const label = el('div', { class: 'weave-color-label' }, ['Text color'])
+    menu.appendChild(label)
+    const grid = el('div', { class: 'weave-color-grid' })
+    for (const color of colors) {
+      const swatch = el('button', { type: 'button', class: 'weave-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
+      swatch.style.background = color
+      swatch.addEventListener('mousedown', (e) => e.preventDefault())
+      swatch.addEventListener('click', () => {
+        cb.onCommand('foreColor', color)
+        closeAllDropdowns()
+      })
+      grid.appendChild(swatch)
+    }
+    menu.appendChild(grid)
+    const label2 = el('div', { class: 'weave-color-label' }, ['Highlight'])
+    menu.appendChild(label2)
+    const grid2 = el('div', { class: 'weave-color-grid' })
+    for (const color of bgColors) {
+      const swatch = el('button', { type: 'button', class: 'weave-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
+      swatch.style.background = color
+      swatch.addEventListener('mousedown', (e) => e.preventDefault())
+      swatch.addEventListener('click', () => {
+        cb.onCommand('backColor', color)
+        closeAllDropdowns()
+      })
+      grid2.appendChild(swatch)
+    }
+    menu.appendChild(grid2)
+    // Custom color input
+    const customRow = el('div', { class: 'weave-custom-color' })
+    const input = el('input', { type: 'color', class: 'weave-color-input' }) as HTMLInputElement
+    input.value = '#000000'
+    input.addEventListener('mousedown', (e) => e.preventDefault())
+    input.addEventListener('change', () => {
+      cb.onCommand('foreColor', input.value)
+      closeAllDropdowns()
+    })
+    customRow.appendChild(input)
+    customRow.appendChild(el('span', {}, ['Custom color']))
+    menu.appendChild(customRow)
+  } else if (name === 'align') {
+    const aligns: [string, string, string][] = [
+      ['justifyLeft', 'alignLeft', 'Align left'],
+      ['justifyCenter', 'alignCenter', 'Align center'],
+      ['justifyRight', 'alignRight', 'Align right'],
+      ['justifyFull', 'alignJustify', 'Justify']
+    ]
+    for (const [cmd, icon, label] of aligns) {
+      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': cmd }) as HTMLButtonElement
+      item.innerHTML = `${getIcon(icon)}<span>${label}</span>`
+      item.addEventListener('mousedown', (e) => e.preventDefault())
+      item.addEventListener('click', () => {
+        cb.onCommand(cmd)
+        closeAllDropdowns()
+      })
+      menu.appendChild(item)
+    }
+  }
+
+  wrap.appendChild(toggle)
+  wrap.appendChild(menu)
+  return wrap
+}
+
+export function closeAllDropdowns(root: Document | HTMLElement = document): void {
+  root.querySelectorAll('.weave-dropdown.weave-open').forEach((d) => {
+    d.classList.remove('weave-open')
+    const t = d.querySelector('.weave-dropdown-toggle')
+    if (t) t.setAttribute('aria-expanded', 'false')
+  })
+}
+
+export function buildToolbar(cb: ToolbarCallbacks, groups: string[][]): HTMLElement {
+  const toolbar = el('div', { class: 'weave-toolbar', role: 'toolbar', 'aria-label': 'Formatting toolbar' })
+  const dropdownNames = new Set(['style', 'font', 'fontsize', 'color', 'align'])
+
+  groups.forEach((group, gi) => {
+    const groupEl = el('div', { class: 'weave-toolbar-group' })
+    for (const name of group) {
+      if (dropdownNames.has(name)) {
+        groupEl.appendChild(makeDropdown(name, cb))
+      } else {
+        groupEl.appendChild(makeButton(name, cb))
+      }
+    }
+    toolbar.appendChild(groupEl)
+    if (gi < groups.length - 1) {
+      toolbar.appendChild(el('div', { class: 'weave-toolbar-divider', 'aria-hidden': 'true' }))
+    }
+  })
+
+  // Close dropdowns on outside click
+  document.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('.weave-dropdown')) closeAllDropdowns()
+  })
+
+  return toolbar
+}
+
+export function buildFloatingToolbar(cb: ToolbarCallbacks, buttons: string[]): HTMLElement {
+  const toolbar = el('div', { class: 'weave-floating-toolbar', role: 'toolbar', 'aria-label': 'Floating formatting toolbar' })
+  const dropdownNames = new Set(['style', 'font', 'fontsize', 'color', 'align'])
+  for (const name of buttons) {
+    if (dropdownNames.has(name)) toolbar.appendChild(makeDropdown(name, cb))
+    else toolbar.appendChild(makeButton(name, cb))
+  }
+  return toolbar
+}
+
+export function updateActiveStates(root: HTMLElement): void {
+  const map: Record<string, string> = {
+    bold: 'bold',
+    italic: 'italic',
+    underline: 'underline',
+    strikethrough: 'strikeThrough',
+    subscript: 'subscript',
+    superscript: 'superscript',
+    ul: 'insertUnorderedList',
+    ol: 'insertOrderedList'
+  }
+  for (const [btnName, cmd] of Object.entries(map)) {
+    const btn = root.querySelector(`[data-command="${btnName}"]`)
+    if (!btn) continue
+    let active = false
+    try {
+      active = document.queryCommandState(cmd)
+    } catch {
+      active = false
+    }
+    btn.classList.toggle('weave-active', active)
+    btn.setAttribute('aria-pressed', String(active))
+  }
+  // Align active
+  const alignMap: Record<string, string> = {
+    justifyLeft: 'justifyLeft',
+    justifyCenter: 'justifyCenter',
+    justifyRight: 'justifyRight',
+    justifyFull: 'justifyFull'
+  }
+  for (const [cmd] of Object.entries(alignMap)) {
+    try {
+      if (document.queryCommandState(cmd)) {
+        root.querySelectorAll('.weave-dropdown[data-dropdown="align"] .weave-dropdown-item').forEach((item) => {
+          item.classList.toggle('weave-active', (item as HTMLElement).dataset.value === cmd)
+        })
+      }
+    } catch { /* noop */ }
+  }
+}

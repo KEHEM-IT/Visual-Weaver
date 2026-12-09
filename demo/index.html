@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weave Editor Playground</title>
+<link rel="stylesheet" href="../dist/weave-editor.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5fa;color:#202237;font:15px/1.55 system-ui,sans-serif}main{width:min(960px,92%);margin:55px auto}header span{color:#5446b0;font-weight:750;letter-spacing:.12em;font-size:12px}h1{font-size:clamp(36px,7vw,64px);letter-spacing:-.05em;line-height:1.05;margin:12px 0}header p{color:#55586e;margin-bottom:26px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}select,.controls button{font:inherit;background:white;color:inherit;border:1px solid #d3d5e2;border-radius:8px;padding:7px 12px}.controls button{cursor:pointer}.controls button:hover{background:#efedff}details{margin-top:22px;background:#fff;border:1px solid #dedfeb;border-radius:10px;padding:14px 18px}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#48466a;font-size:13px}footer{margin-top:22px;color:#585b70}
+</style>
+<main><header><span>WEAVE EDITOR / PLAYGROUND</span><h1>Write it your way.</h1><p>A lightweight rich-text editor. Select text to try the floating toolbar, or use the formatting controls above the page.</p></header>
+<div class="controls"><label for="mode">Toolbar</label><select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select><button id="theme" type="button" aria-pressed="false">Dark editor</button><button id="reset" type="button">Reset sample</button></div>
+<div id="editor"></div><details><summary>View HTML output</summary><pre id="output"></pre></details><footer>HTML · CSS · TypeScript · SVG &nbsp; / &nbsp; MIT licensed</footer></main>
+<script src="../dist/weave-editor.umd.js"></script><script>
+const sample = '<h2>A blank page is a good start.</h2><p>Try selecting <strong>these words</strong> to bring up the floating formatting toolbar. Switch between toolbar modes without losing your draft.</p><p>Make a list, add a link, or turn this sample into something of your own.</p>';
+const mode = document.querySelector('#mode'), theme = document.querySelector('#theme'), output = document.querySelector('#output');
+let editor, dark = false;
+function mount(value) { editor?.destroy(); editor = new WeaveEditor('#editor', {mode:mode.value,theme:dark?'dark':'light',value,onChange:html=>output.textContent=html}); output.textContent=editor.getValue(); }
+mode.onchange=()=>mount(editor.getValue()); theme.onclick=()=>{dark=!dark; theme.setAttribute('aria-pressed',String(dark));editor.setOptions({theme:dark?'dark':'light'});};document.querySelector('#reset').onclick=()=>editor.setValue(sample); mount(sample);
+</script></html>

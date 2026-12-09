@@ -1,0 +1,731 @@
+/**
+ * WeaveEditor — main class.
+ *
+ * Usage (Vanilla / CDN):
+ *   const editor = new WeaveEditor('#editor', { height: 300, placeholder: 'Write something…' })
+ *   editor.getValue() / editor.setValue(html) / editor.destroy()
+ *
+ * Usage (Textarea):
+ *   const editor = new WeaveEditor(textareaElement, { mode: 'top' })
+ *
+ * Modes:
+ *   'top'     — classic toolbar pinned on top (Summernote style)
+ *   'floating'— toolbar floats above text selection (Froala/Medium style)
+ *   'both'    — both toolbars (default)
+ */
+import type { WeaveEditorOptions, EditorSelection } from './types'
+import { el, sanitizeHtml, prettyHtml, countWords, normalizeHeight, youtubeId, vimeoId, debounce, escapeAttr } from './utils'
+import { commands, enableStyleWithCSS } from './commands'
+import { buildToolbar, buildFloatingToolbar, updateActiveStates, closeAllDropdowns, DEFAULT_TOOLBAR, FLOATING_TOOLBAR } from './toolbar'
+import { FloatingToolbarController } from './floating'
+import { ModalManager } from './modals'
+import { getIcon } from './icons'
+
+let instanceId = 0
+
+export class WeaveEditor {
+  private target: HTMLElement
+  private originalTextarea: HTMLTextAreaElement | null = null
+  private options: WeaveEditorOptions
+  private root: HTMLElement
+  private toolbarEl: HTMLElement | null = null
+  private floatingEl: HTMLElement | null = null
+  private floatingCtrl: FloatingToolbarController | null = null
+  private editable: HTMLElement
+  private codeViewEl: HTMLTextAreaElement | null = null
+  private footerEl: HTMLElement | null = null
+  private wordCountEl: HTMLElement | null = null
+  private modals: ModalManager
+  private savedRange: Range | null = null
+  private isCodeView = false
+  private isFullscreen = false
+  private isDestroyed = false
+  private listeners: { target: EventTarget; type: string; handler: EventListener; options?: any }[] = []
+  private eventHandlers: Map<string, Set<Function>> = new Map()
+  private id: number
+
+  constructor(target: string | HTMLElement, options: WeaveEditorOptions = {}) {
+    const elTarget = typeof target === 'string' ? document.querySelector(target) : target
+    if (!elTarget) throw new Error(`WeaveEditor: target not found — ${String(target)}`)
+    this.target = elTarget as HTMLElement
+    this.id = ++instanceId
+
+    // Merge Summernote-style callbacks object
+    const merged: WeaveEditorOptions = { ...options, ...(options.callbacks || {}) }
+    // Summernote alias: callbacks.onImageUpload -> onImageUpload
+    if (!merged.onImageUpload && (options.callbacks as any)?.onImageUpload) {
+      merged.onImageUpload = (options.callbacks as any).onImageUpload
+    }
+    this.options = {
+      height: 300,
+      placeholder: 'Write something…',
+      mode: 'both',
+      toolbar: DEFAULT_TOOLBAR,
+      floatingToolbar: FLOATING_TOOLBAR,
+      theme: 'light',
+      spellcheck: true,
+      wordCount: true,
+      codeView: true,
+      fullscreen: true,
+      sanitize: true,
+      pasteHTML: true,
+      ...merged
+    }
+
+    enableStyleWithCSS()
+
+    // If target is a textarea, replace it with editor but keep it synced (form-friendly)
+    if (this.target.tagName === 'TEXTAREA') {
+      this.originalTextarea = this.target as HTMLTextAreaElement
+      if (!this.options.value && this.originalTextarea.value) {
+        this.options.value = this.originalTextarea.value
+      }
+    }
+
+    // Build DOM
+    this.root = el('div', {
+      class: `weave-editor weave-editor-${this.id} ${this.options.className || ''}`,
+      'data-theme': this.options.theme || 'light'
+    })
+    this.root.style.setProperty('--weave-height', normalizeHeight(this.options.height as any, 300))
+
+    const toolbarCb = {
+      onCommand: (name: string, value?: string) => this.execCommand(name, value),
+      onOpenModal: (type: 'link' | 'image' | 'video' | 'table') => this.openModal(type),
+      onToggleCodeView: () => this.toggleCodeView(),
+      onToggleFullscreen: () => this.toggleFullscreen(),
+      onHelp: () => this.modals.open('help'),
+      getOptions: () => this.options,
+      isCodeView: () => this.isCodeView,
+      isFullscreen: () => this.isFullscreen,
+      refreshActiveStates: () => this.refreshStates()
+    }
+
+    const mode = this.options.mode || 'both'
+
+    if (mode === 'top' || mode === 'both') {
+      this.toolbarEl = buildToolbar(toolbarCb, this.options.toolbar || DEFAULT_TOOLBAR)
+      this.root.appendChild(this.toolbarEl)
+    }
+
+    // Editable area wrapper
+    const editorWrap = el('div', { class: 'weave-editor-wrap' })
+    this.editable = el('div', {
+      class: 'weave-editable',
+      contenteditable: this.options.readonly || this.options.disabled ? 'false' : 'true',
+      role: 'textbox',
+      'aria-multiline': 'true',
+      'aria-label': 'Rich text editor',
+      'data-placeholder': this.options.placeholder || '',
+      spellcheck: this.options.spellcheck ? 'true' : 'false'
+    }) as HTMLElement
+    if (this.options.autofocus) this.editable.setAttribute('data-autofocus', 'true')
+
+    // Initial value
+    const initial = this.options.value ?? (this.originalTextarea?.value || '')
+    this.editable.innerHTML = initial ? (this.options.sanitize ? sanitizeHtml(initial) : initial) : ''
+
+    editorWrap.appendChild(this.editable)
+
+    // Code view textarea (hidden by default)
+    if (this.options.codeView) {
+      this.codeViewEl = el('textarea', {
+        class: 'weave-codeview',
+        'aria-label': 'HTML code view',
+        spellcheck: 'false'
+      }) as HTMLTextAreaElement
+      this.codeViewEl.style.display = 'none'
+      editorWrap.appendChild(this.codeViewEl)
+    }
+
+    this.root.appendChild(editorWrap)
+
+    // Footer with word count
+    if (this.options.wordCount) {
+      this.footerEl = el('div', { class: 'weave-footer' })
+      this.wordCountEl = el('span', { class: 'weave-wordcount' }, ['0 words'])
+      this.footerEl.appendChild(this.wordCountEl)
+      const hint = el('span', { class: 'weave-footer-hint' }, ['WeaveEditor · MIT'])
+      this.footerEl.appendChild(hint)
+      this.root.appendChild(this.footerEl)
+    }
+
+    // Floating toolbar
+    if (mode === 'floating' || mode === 'both') {
+      this.floatingEl = buildFloatingToolbar(toolbarCb, this.options.floatingToolbar || FLOATING_TOOLBAR)
+      this.root.appendChild(this.floatingEl)
+      this.floatingCtrl = new FloatingToolbarController(this.floatingEl, this.root, this.editable)
+    }
+
+    // Modals
+    this.modals = new ModalManager({
+      onInsertLink: (url, text, targetBlank) => this.insertLink(url, text, targetBlank),
+      onInsertImage: (url, alt) => this.insertImage(url, alt),
+      onInsertVideo: (url) => this.insertVideo(url),
+      onInsertTable: (rows, cols) => this.insertTable(rows, cols),
+      onUploadImage: this.options.onImageUpload ? (file) => this.options.onImageUpload!(file, this) : undefined
+    })
+
+    // Mount
+    if (this.originalTextarea) {
+      this.originalTextarea.style.display = 'none'
+      this.originalTextarea.parentNode?.insertBefore(this.root, this.originalTextarea.nextSibling)
+    } else {
+      // Replace target content: keep target as container, append editor inside it
+      // If target is a div with existing HTML, use it as initial value
+      if (this.options.value === undefined && this.target.innerHTML) {
+        this.editable.innerHTML = this.options.sanitize ? sanitizeHtml(this.target.innerHTML) : this.target.innerHTML
+      }
+      this.target.replaceChildren()
+      this.target.appendChild(this.root)
+    }
+
+    this.bindEvents()
+    this.updateWordCount()
+    this.refreshStates()
+
+    if (this.options.autofocus) {
+      setTimeout(() => this.focus(), 50)
+    }
+
+    this.emit('ready', this)
+    this.options.onReady?.(this)
+  }
+
+  // ---------- Public API ----------
+
+  /** Get current HTML */
+  getValue(): string {
+    if (this.isCodeView && this.codeViewEl) return this.codeViewEl.value
+    return this.editable.innerHTML
+  }
+
+  /** Get plain text */
+  getText(): string {
+    return this.editable.innerText || this.editable.textContent || ''
+  }
+
+  /** Set HTML content */
+  setValue(html: string): this {
+    const clean = this.options.sanitize ? sanitizeHtml(html) : html
+    this.editable.innerHTML = clean || '<p><br></p>'
+    if (this.codeViewEl) this.codeViewEl.value = prettyHtml(clean)
+    this.syncTextarea()
+    this.updateWordCount()
+    this.emitChange()
+    return this
+  }
+
+  /** Alias for getValue (Summernote compat: code()) */
+  code(html?: string): string | this {
+    if (html !== undefined) return this.setValue(html)
+    return this.getValue()
+  }
+
+  /** Alias (Summernote compat: isEmpty()) */
+  isEmpty(): boolean {
+    const text = this.getText().trim()
+    return text.length === 0
+  }
+
+  focus(): this {
+    this.editable.focus()
+    // Place caret at end if empty selection
+    const sel = window.getSelection()
+    if (sel && sel.rangeCount === 0) {
+      const range = document.createRange()
+      range.selectNodeContents(this.editable)
+      range.collapse(false)
+      sel.removeAllRanges()
+      sel.addRange(range)
+    }
+    return this
+  }
+
+  blur(): this {
+    this.editable.blur()
+    return this
+  }
+
+  /** Execute a formatting command */
+  execCommand(name: string, value?: string): boolean {
+    if (this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return false
+    this.restoreSelection()
+    let result = false
+    switch (name) {
+      case 'bold': result = commands.bold(); break
+      case 'italic': result = commands.italic(); break
+      case 'underline': result = commands.underline(); break
+      case 'strikeThrough': result = commands.strikethrough(); break
+      case 'subscript': result = commands.subscript(); break
+      case 'superscript': result = commands.superscript(); break
+      case 'removeFormat': result = commands.removeFormat(); break
+      case 'unlink': result = commands.unlink(); break
+      case 'justifyLeft': result = commands.justifyLeft(); break
+      case 'justifyCenter': result = commands.justifyCenter(); break
+      case 'justifyRight': result = commands.justifyRight(); break
+      case 'justifyFull': result = commands.justifyFull(); break
+      case 'insertUnorderedList': result = commands.insertUnorderedList(); break
+      case 'insertOrderedList': result = commands.insertOrderedList(); break
+      case 'indent': result = commands.indent(); break
+      case 'outdent': result = commands.outdent(); break
+      case 'insertHorizontalRule': result = commands.insertHorizontalRule(); break
+      case 'undo': result = commands.undo(); break
+      case 'redo': result = commands.redo(); break
+      case 'formatBlock': result = commands.formatBlock(value || 'p'); break
+      case 'fontName': result = commands.fontName(value || 'Arial'); break
+      case 'fontSize': result = commands.fontSize(value || '16px'); break
+      case 'foreColor': result = commands.foreColor(value || '#000000'); break
+      case 'backColor': result = commands.backColor(value || '#ffff00'); break
+      case 'createLink': result = commands.createLink(value || '#'); break
+      case 'insertHTML': result = commands.insertHTML(value || ''); break
+      case 'insertImage': result = commands.insertImage(value || ''); break
+      case 'insertText': result = commands.insertText(value || ''); break
+      default:
+        try { result = (document as any).execCommand(name, false, value ?? null) } catch { result = false }
+    }
+    this.saveSelection()
+    this.refreshStates()
+    this.emitChange()
+    return result
+  }
+
+  /** Alias */
+  exec(name: string, value?: string): boolean {
+    return this.execCommand(name, value)
+  }
+
+  insertHTML(html: string): this {
+    this.restoreSelection()
+    commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
+    this.emitChange()
+    return this
+  }
+
+  insertImage(url: string, alt = ''): this {
+    this.restoreSelection()
+    const html = `<img src="${escapeAttr(url)}" alt="${escapeAttr(alt)}" loading="lazy" />`
+    commands.insertHTML(html + '<p><br></p>')
+    this.emitChange()
+    return this
+  }
+
+  insertLink(url: string, text?: string, targetBlank = true): this {
+    this.restoreSelection()
+    const sel = window.getSelection()
+    const selected = sel ? sel.toString() : ''
+    const linkText = text || selected || url
+    if (selected && selected === linkText) {
+      commands.createLink(url)
+      if (targetBlank) this.setCurrentLinkTarget('_blank')
+    } else {
+      const html = `<a href="${escapeAttr(url)}"${targetBlank ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeAttr(linkText)}</a>&nbsp;`
+      commands.insertHTML(html)
+    }
+    this.emitChange()
+    this.options.onLinkInsert?.(url, linkText, this)
+    return this
+  }
+
+  insertVideo(url: string): this {
+    this.restoreSelection()
+    let embedUrl: string | null = null
+    const yt = youtubeId(url)
+    const vm = vimeoId(url)
+    if (yt) embedUrl = `https://www.youtube-nocookie.com/embed/${yt}`
+    else if (vm) embedUrl = `https://player.vimeo.com/video/${vm}`
+    if (!embedUrl) return this
+    const html = `<div class="weave-video-wrap"><iframe src="${embedUrl}" width="100%" height="315" frameborder="0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Embedded video"></iframe></div><p><br></p>`
+    commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
+    this.emitChange()
+    this.options.onVideoInsert?.(url, this)
+    return this
+  }
+
+  insertTable(rows = 3, cols = 3): this {
+    this.restoreSelection()
+    let html = '<table class="weave-table"><tbody>'
+    for (let r = 0; r < rows; r++) {
+      html += '<tr>'
+      for (let c = 0; c < cols; c++) {
+        const tag = r === 0 ? 'th' : 'td'
+        html += `<${tag}>&nbsp;</${tag}>`
+      }
+      html += '</tr>'
+    }
+    html += '</tbody></table><p><br></p>'
+    commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
+    this.emitChange()
+    return this
+  }
+
+  /** Upload image file via callback or imageUploadUrl, then insert */
+  async uploadImage(file: File): Promise<string> {
+    if (this.options.onImageUpload) {
+      const url = await this.options.onImageUpload(file, this)
+      this.insertImage(url)
+      return url
+    }
+    if (this.options.imageUploadUrl) {
+      const form = new FormData()
+      form.append(this.options.imageUploadField || 'file', file)
+      const res = await fetch(this.options.imageUploadUrl, { method: 'POST', body: form })
+      if (!res.ok) throw new Error(`Upload failed: ${res.status}`)
+      const data = await res.json().catch(() => ({}))
+      const url = data.url || data.src || data.path || ''
+      if (url) this.insertImage(url)
+      return url
+    }
+    // Fallback: data URL (demo only)
+    const { fileToDataUrl } = await import('./utils')
+    const url = await fileToDataUrl(file)
+    this.insertImage(url)
+    return url
+  }
+
+  toggleCodeView(): this {
+    if (!this.codeViewEl) return this
+    this.isCodeView = !this.isCodeView
+    if (this.isCodeView) {
+      this.codeViewEl.value = prettyHtml(this.editable.innerHTML)
+      this.codeViewEl.style.display = 'block'
+      this.editable.style.display = 'none'
+      this.codeViewEl.focus()
+      this.floatingCtrl?.hide()
+    } else {
+      const html = this.codeViewEl.value
+      this.editable.innerHTML = this.options.sanitize ? sanitizeHtml(html) : html
+      this.codeViewEl.style.display = 'none'
+      this.editable.style.display = 'block'
+      this.focus()
+      this.emitChange()
+    }
+    this.refreshStates()
+    return this
+  }
+
+  toggleFullscreen(): this {
+    this.isFullscreen = !this.isFullscreen
+    this.root.classList.toggle('weave-fullscreen', this.isFullscreen)
+    if (this.isFullscreen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    const btn = this.root.querySelector('[data-command="fullscreen"]')
+    if (btn) btn.innerHTML = getIcon(this.isFullscreen ? 'exitFullscreen' : 'fullscreen')
+    this.options.onFullscreen?.(this.isFullscreen, this)
+    this.emit('fullscreen', this.isFullscreen)
+    return this
+  }
+
+  setOptions(opts: Partial<WeaveEditorOptions>): this {
+    this.options = { ...this.options, ...opts }
+    if (opts.height !== undefined) {
+      this.root.style.setProperty('--weave-height', normalizeHeight(opts.height as any, 300))
+    }
+    if (opts.placeholder !== undefined) {
+      this.editable.setAttribute('data-placeholder', opts.placeholder)
+    }
+    if (opts.readonly !== undefined || opts.disabled !== undefined) {
+      const ro = opts.readonly || opts.disabled
+      this.editable.contentEditable = ro ? 'false' : 'true'
+      this.root.classList.toggle('weave-readonly', !!ro)
+    }
+    if (opts.theme !== undefined) {
+      this.root.setAttribute('data-theme', opts.theme)
+    }
+    return this
+  }
+
+  enable(): this {
+    this.editable.contentEditable = 'true'
+    this.root.classList.remove('weave-readonly', 'weave-disabled')
+    return this
+  }
+
+  disable(): this {
+    this.editable.contentEditable = 'false'
+    this.root.classList.add('weave-disabled')
+    return this
+  }
+
+  setReadonly(readonly: boolean): this {
+    this.editable.contentEditable = readonly ? 'false' : 'true'
+    this.root.classList.toggle('weave-readonly', readonly)
+    return this
+  }
+
+  getSelection(): EditorSelection {
+    const sel = window.getSelection()
+    if (!sel || sel.rangeCount === 0) return { range: null, node: null, offset: 0, text: '', isCollapsed: true }
+    const range = sel.getRangeAt(0)
+    return {
+      range: range.cloneRange(),
+      node: range.commonAncestorContainer,
+      offset: range.startOffset,
+      text: sel.toString(),
+      isCollapsed: sel.isCollapsed
+    }
+  }
+
+  saveSelection(): void {
+    const sel = window.getSelection()
+    if (sel && sel.rangeCount > 0) {
+      const range = sel.getRangeAt(0)
+      if (this.editable.contains(range.commonAncestorContainer)) {
+        this.savedRange = range.cloneRange()
+      }
+    }
+  }
+
+  restoreSelection(): void {
+    const current = window.getSelection()
+    if (document.activeElement === this.editable && current?.rangeCount && this.editable.contains(current.getRangeAt(0).commonAncestorContainer)) return
+    this.editable.focus()
+    if (!this.savedRange || !this.editable.contains(this.savedRange.commonAncestorContainer)) return
+    const sel = window.getSelection()
+    if (!sel) return
+    sel.removeAllRanges()
+    try {
+      sel.addRange(this.savedRange)
+    } catch {
+      /* range may be stale */
+    }
+  }
+
+  wordCount(): { words: number; chars: number; charsNoSpace: number } {
+    return countWords(this.getText())
+  }
+
+  on(event: string, handler: Function): this {
+    if (!this.eventHandlers.has(event)) this.eventHandlers.set(event, new Set())
+    this.eventHandlers.get(event)!.add(handler)
+    return this
+  }
+
+  off(event: string, handler?: Function): this {
+    if (!handler) {
+      this.eventHandlers.delete(event)
+    } else {
+      this.eventHandlers.get(event)?.delete(handler)
+    }
+    return this
+  }
+
+  emit(event: string, ...args: any[]): void {
+    this.eventHandlers.get(event)?.forEach((fn) => {
+      try { fn(...args) } catch { /* noop */ }
+    })
+  }
+
+  destroy(): void {
+    if (this.isDestroyed) return
+    this.isDestroyed = true
+    for (const { target, type, handler, options } of this.listeners) {
+      target.removeEventListener(type, handler as EventListener, options)
+    }
+    this.listeners = []
+    this.modals.close()
+    this.floatingCtrl?.destroy()
+    closeAllDropdowns(this.root)
+    this.root.remove()
+    if (this.originalTextarea) {
+      this.originalTextarea.style.display = ''
+    }
+    document.body.style.overflow = ''
+    this.eventHandlers.clear()
+  }
+
+  // ---------- Internals ----------
+
+  private addListener(target: EventTarget, type: string, handler: EventListener, options?: any): void {
+    target.addEventListener(type, handler, options)
+    this.listeners.push({ target, type, handler, options })
+  }
+
+  private bindEvents(): void {
+    const debouncedChange = debounce(() => this.emitChange(), 120)
+    const debouncedSelection = debounce(() => {
+      this.saveSelection()
+      this.refreshStates()
+      this.options.onSelectionChange?.(this)
+      this.emit('selectionChange', this)
+      if (this.floatingCtrl && !this.isCodeView) this.floatingCtrl.scheduleShow()
+    }, 80)
+
+    this.addListener(this.editable, 'input', () => {
+      this.syncTextarea()
+      this.updateWordCount()
+      debouncedChange()
+      this.options.onInput?.(this.getValue(), this.getText(), this)
+      this.emit('input', this.getValue(), this.getText())
+      this.refreshStates()
+    })
+
+    this.addListener(this.editable, 'focus', () => {
+      this.options.onFocus?.(this)
+      this.emit('focus', this)
+    })
+
+    this.addListener(this.editable, 'blur', () => {
+      this.options.onBlur?.(this)
+      this.emit('blur', this)
+      setTimeout(() => this.floatingCtrl?.hide(), 150)
+    })
+
+    this.addListener(this.editable, 'keyup', () => debouncedSelection())
+    this.addListener(this.editable, 'mouseup', () => debouncedSelection())
+    this.addListener(this.editable, 'keydown', (e) => this.handleKeydown(e as KeyboardEvent))
+
+    // Paste: optionally strip to HTML, sanitize
+    this.addListener(this.editable, 'paste', (e) => {
+      if (!this.options.pasteHTML) return
+      const clipboard = (e as ClipboardEvent).clipboardData
+      if (!clipboard) return
+      const html = clipboard.getData('text/html')
+      if (html) {
+        e.preventDefault()
+        const clean = this.options.sanitize ? sanitizeHtml(html) : html
+        this.restoreSelection()
+        commands.insertHTML(clean)
+        this.emitChange()
+      }
+    })
+
+    // Drop images
+    this.addListener(this.editable, 'dragover', (e) => e.preventDefault())
+    this.addListener(this.editable, 'drop', async (e) => {
+      e.preventDefault()
+      const files = (e as DragEvent).dataTransfer?.files
+      if (!files || files.length === 0) return
+      for (const file of Array.from(files)) {
+        if (file.type.startsWith('image/')) {
+          try { await this.uploadImage(file) } catch { /* noop */ }
+        }
+      }
+    })
+
+    // Click on links inside editor should not navigate
+    this.addListener(this.editable, 'click', (e) => {
+      const target = e.target as HTMLElement
+      if (target.tagName === 'A') e.preventDefault()
+    })
+
+    // Code view sync
+    if (this.codeViewEl) {
+      this.addListener(this.codeViewEl, 'input', () => {
+        // Live preview not applied until toggle off — keep textarea as source of truth
+      })
+    }
+
+    // Global selection change (for floating toolbar)
+    this.addListener(document, 'selectionchange', () => {
+      const sel = window.getSelection()
+      if (!sel || sel.isCollapsed) {
+        // Only hide if selection left the editor
+        if (sel && !this.editable.contains(sel.anchorNode)) {
+          this.floatingCtrl?.hide()
+        }
+        return
+      }
+      if (sel.anchorNode && this.editable.contains(sel.anchorNode)) {
+        debouncedSelection()
+      }
+    })
+
+    // Hide floating on scroll/resize of root
+    this.addListener(window, 'resize', () => this.floatingCtrl?.hide())
+    this.addListener(this.editable, 'scroll', () => this.floatingCtrl?.hide(), { passive: true })
+
+    // ESC exits fullscreen
+    this.addListener(document, 'keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Escape' && this.isFullscreen) {
+        this.toggleFullscreen()
+      }
+    })
+  }
+
+  private handleKeydown(e: KeyboardEvent): void {
+    const mod = e.ctrlKey || e.metaKey
+    if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); this.execCommand('bold') }
+    else if (mod && e.key.toLowerCase() === 'i') { e.preventDefault(); this.execCommand('italic') }
+    else if (mod && e.key.toLowerCase() === 'u') { e.preventDefault(); this.execCommand('underline') }
+    else if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openModal('link') }
+    else if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); this.emitChange() }
+
+  }
+
+  private openModal(type: 'link' | 'image' | 'video' | 'table'): void {
+    this.saveSelection()
+    const sel = window.getSelection()
+    const selectedText = sel ? sel.toString() : ''
+    this.modals.open(type, selectedText)
+  }
+
+  private setCurrentLinkTarget(target: string): void {
+    const sel = window.getSelection()
+    if (!sel || sel.rangeCount === 0) return
+    const node = sel.anchorNode
+    const elNode = node?.nodeType === 1 ? (node as HTMLElement) : node?.parentElement
+    const link = elNode?.closest?.('a')
+    if (link) {
+      link.setAttribute('target', target)
+      link.setAttribute('rel', 'noopener noreferrer')
+    }
+  }
+
+  private refreshStates(): void {
+    if (this.isDestroyed) return
+    updateActiveStates(this.root)
+    if (this.floatingEl) updateActiveStates(this.floatingEl)
+    // Code view button active state
+    const codeBtn = this.root.querySelector('[data-command="codeview"]')
+    if (codeBtn) {
+      codeBtn.classList.toggle('weave-active', this.isCodeView)
+      codeBtn.setAttribute('aria-pressed', String(this.isCodeView))
+    }
+  }
+
+  private updateWordCount(): void {
+    if (!this.wordCountEl) return
+    const { words, chars } = this.wordCount()
+    this.wordCountEl.textContent = `${words} word${words === 1 ? '' : 's'} · ${chars} char${chars === 1 ? '' : 's'}`
+  }
+
+  private syncTextarea(): void {
+    if (this.originalTextarea) {
+      this.originalTextarea.value = this.getValue()
+      this.originalTextarea.dispatchEvent(new Event('input', { bubbles: true }))
+      this.originalTextarea.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+  }
+
+  private emitChange(): void {
+    if (this.isDestroyed) return
+    const html = this.getValue()
+    const text = this.getText()
+    this.syncTextarea()
+    this.updateWordCount()
+    this.options.onChange?.(html, text, this)
+    this.emit('change', html, text)
+  }
+
+  // ---------- Static helpers ----------
+
+  /** Create editor (alias for constructor) */
+  static create(target: string | HTMLElement, options?: WeaveEditorOptions): WeaveEditor {
+    return new WeaveEditor(target, options)
+  }
+
+  /** Initialize all elements matching selector */
+  static initAll(selector = '.weave-editor-init', options: WeaveEditorOptions = {}): WeaveEditor[] {
+    const nodes = document.querySelectorAll(selector)
+    return Array.from(nodes).map((n) => new WeaveEditor(n as HTMLElement, options))
+  }
+
+  /** Summernote-compatible init: $(selector).weaveEditor(options) style helper */
+  static init(selector: string, options: WeaveEditorOptions = {}): WeaveEditor[] {
+    return WeaveEditor.initAll(selector, options)
+  }
+}
