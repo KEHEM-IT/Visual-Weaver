@@ -489,3 +489,13 @@
 .weave-reference-marker { font-size:.75em; line-height:0; }
 .weave-reference-marker a, .weave-reference-backlink { padding-inline:.12em; }
 .weave-references li:target, .weave-reference-marker:target { background:#fff1ab; color:#252123; }
+
+/* Context controls float over the editor, never inside exported content. */
+.weave-object-tools { position:absolute; z-index:6; max-width:calc(100% - 8px); padding:3px 5px; gap:5px; border:1px solid var(--weave-border); border-radius:7px; box-shadow:0 2px 8px #0002; }
+.weave-object-tools > span { font-size:12px; padding-inline:3px; }
+.weave-table-tools[hidden] { display:none; }
+.weave-table-plus { position:absolute; z-index:5; display:grid; place-items:center; width:23px; height:23px; padding:0; border:1px solid var(--weave-border); border-radius:50%; background:var(--weave-bg); color:var(--weave-fg); box-shadow:0 1px 4px #0003; font:bold 16px/1 system-ui,sans-serif; cursor:pointer; }
+.weave-table-plus:hover, .weave-table-plus:focus-visible { background:var(--weave-primary); color:white; }
+.weave-editable[contenteditable="true"] :is(iframe,video) { pointer-events:none; }
+.weave-editable :is(iframe, video), .weave-editable .weave-video-wrap { max-width:100%; }
+.weave-video-wrap[style*="width"] { aspect-ratio:16/9; height:auto; padding-bottom:0; }

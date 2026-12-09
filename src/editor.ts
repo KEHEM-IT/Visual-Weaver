@@ -636,6 +636,7 @@ export class WeaveEditor {
       setTimeout(() => this.floatingCtrl?.hide(), 150)
     })
 
+    this.addListener(this.editable, 'pointermove', e => this.objects.setActiveCell(e.target))
     this.addListener(this.editable, 'keyup', () => debouncedSelection())
     this.addListener(this.editable, 'mouseup', () => debouncedSelection())
     this.addListener(this.editable, 'keydown', (e) => this.handleKeydown(e as KeyboardEvent))
@@ -689,7 +690,7 @@ export class WeaveEditor {
           }
         }
       }
-      this.objects.select(target, target.tagName === 'IMG')
+      this.objects.select(target, false, { x: (e as MouseEvent).clientX, y: (e as MouseEvent).clientY })
     })
 
     // Code view sync
@@ -702,6 +703,10 @@ export class WeaveEditor {
     // Global selection change (for floating toolbar)
     this.addListener(document, 'selectionchange', () => {
       const sel = window.getSelection()
+      if (sel?.isCollapsed && document.activeElement === this.editable) {
+        const node = sel.anchorNode
+        this.objects.setActiveCell(node instanceof Element ? node : node?.parentElement ?? null)
+      }
       if (!sel || sel.isCollapsed || !this.editable.contains(sel.anchorNode) || !this.editable.contains(sel.focusNode)) {
         this.floatingCtrl?.hide()
         if (sel && this.editable.contains(sel.anchorNode)) this.saveSelection()
