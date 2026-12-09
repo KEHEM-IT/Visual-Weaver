@@ -4,6 +4,9 @@
  */
 import { el, isUrl, imageSource, videoEmbedUrl, fileToDataUrl } from './utils'
 import { getIcon } from './icons'
+import type { VisualWeaverOptions } from './types'
+
+type ModalTheme = NonNullable<VisualWeaverOptions['theme']>
 
 export type ModalType = 'link' | 'image' | 'video' | 'table' | 'reference' | 'help'
 
@@ -21,15 +24,20 @@ export class ModalManager {
   private lastFocus: HTMLElement | null = null
   private cb: ModalCallbacks
 
-  constructor(cb: ModalCallbacks) {
+  constructor(cb: ModalCallbacks, private theme: ModalTheme = 'light') {
     this.cb = cb
+  }
+
+  setTheme(theme: ModalTheme): void {
+    this.theme = theme
+    this.overlay?.setAttribute('data-theme', theme)
   }
 
   open(type: ModalType, selectedText = ''): void {
     this.close()
     this.lastFocus = document.activeElement as HTMLElement
 
-    const overlay = el('div', { class: 'visual-weaver-modal-overlay', role: 'dialog', 'aria-modal': 'true' })
+    const overlay = el('div', { class: 'visual-weaver-modal-overlay', 'data-theme': this.theme, role: 'dialog', 'aria-modal': 'true' })
     const dialog = el('div', { class: 'visual-weaver-modal' })
     const header = el('div', { class: 'visual-weaver-modal-header' })
     const titles: Record<ModalType, string> = {

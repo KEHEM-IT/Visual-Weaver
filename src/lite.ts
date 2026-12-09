@@ -195,7 +195,8 @@ export class VisualWeaverLite {
       } else this.exec('insertHTML', el('a', { href:destination }, [text.value.trim() || destination]).outerHTML)
     }
     this.dialog = dialog
-    document.body.append(dialog)
+    // Native modal dialogs use the top layer without leaving the editor theme scope.
+    this.root.append(dialog)
     dialog.showModal()
   }
 

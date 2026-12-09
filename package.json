@@ -1,6 +1,6 @@
 {
   "name": "visual-weaver",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Visual Weaver is a zero-dependency rich-text editor with Full and Lite builds for the browser and modern frameworks.",
   "license": "MIT",
   "author": "Visual Weaver Contributors",
@@ -60,7 +60,8 @@
     "README.md",
     "CHANGELOG.md",
     "LICENSE",
-    "src"
+    "src/*.ts",
+    "src/*.css"
   ],
   "scripts": {
     "build": "tsup && node scripts/build-assets.mjs",

@@ -4,6 +4,12 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+## [1.1.1] — 2026-12-09
+
+### Fixed
+
+- Full and Lite popup dialogs now follow the editor’s light, dark, or system theme, including fields, buttons, and the table size picker.
+
 ### Website
 
 - Redesigned the homepage with an editor preview and a direct link to the live playground. The site and playground are dark by default, with no theme switch.
@@ -41,6 +47,7 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Linked superscript citations, an automatically generated References section, and backlinks to the article.
 - GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
 
-[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.0...main
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.1...main
+[1.1.1]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/KEHEM-IT/Visual-Weaver/tree/v1.0.0

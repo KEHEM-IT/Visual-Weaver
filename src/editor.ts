@@ -184,7 +184,7 @@ export class VisualWeaver {
       onInsertReference: (number, text, url) => this.insertReference(number, text, url),
       onInsertTable: (rows, cols, header) => this.insertTable(rows, cols, header),
       onUploadImage: (file) => this.resolveImageUpload(file)
-    })
+    }, this.options.theme)
 
     // Mount
     if (this.originalTextarea) {
@@ -462,6 +462,7 @@ export class VisualWeaver {
     }
     if (opts.theme !== undefined) {
       this.root.setAttribute('data-theme', opts.theme)
+      this.modals.setTheme(opts.theme)
     }
     return this
   }
