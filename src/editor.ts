@@ -271,6 +271,11 @@ export class VisualWeaver {
   /** Execute a formatting command */
   execCommand(name: string, value?: string): boolean {
     if (this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return false
+    const alignment = name === 'justifyCenter' ? 'center' : name === 'justifyLeft' ? 'left' : name === 'justifyRight' ? 'right' : undefined
+    if (alignment && this.objects.alignMedia(alignment)) {
+      this.emitChange()
+      return true
+    }
     this.restoreSelection()
     let result = false
     switch (name) {

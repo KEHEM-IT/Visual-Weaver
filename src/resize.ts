@@ -101,6 +101,19 @@ export class ObjectControls {
     return true
   }
 
+  /** Align the selected embed block, not the text at the last caret position. */
+  alignMedia(alignment: 'left' | 'center' | 'right'): boolean {
+    const target = this.object
+    if (!target || !this.editable.contains(target) || !this.editable.isContentEditable ||
+        !target.matches('iframe, video, .visual-weaver-video-wrap')) return false
+    target.style.display = 'block'
+    target.style.maxWidth = '100%'
+    target.style.marginLeft = alignment === 'left' ? '0' : 'auto'
+    target.style.marginRight = alignment === 'right' ? '0' : 'auto'
+    this.refresh()
+    return true
+  }
+
   clear(): void { this.object = null; this.cell = null; this.ui.hidden = true; this.outline.hidden = true; this.plus.hidden = true }
 
   private placePlus(): void {

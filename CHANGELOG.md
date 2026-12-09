@@ -4,6 +4,9 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+## [1.1.3] — 2026-12-09
+
+- Fixed alignment of selected video embeds and pasted iframes. Alignment is preserved when resizing and round-tripping HTML.
 - Rebuilt the homepage hero to be shorter on mobile, bring the live editor into view sooner, and avoid stale site assets after deployment.
 
 ## [1.1.2] — 2026-12-09
@@ -54,7 +57,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Linked superscript citations, an automatically generated References section, and backlinks to the article.
 - GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
 
-[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.2...main
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.3...main
+[1.1.3]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.0.0...v1.1.0

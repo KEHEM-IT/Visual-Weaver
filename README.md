@@ -18,9 +18,9 @@ Open `http://localhost:3000/`. The documentation is available at `http://localho
 Load Visual Weaver from jsDelivr using the version-pinned GitHub build below. No npm install or bundler is required. To self-host, copy the same CSS and JavaScript files from `dist/`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.2/cdn/visual-weaver.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.3/cdn/visual-weaver.css">
 <textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.2/cdn/visual-weaver.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.3/cdn/visual-weaver.umd.js"></script>
 <script>
   const editor = new VisualWeaver('#article', {
     mode: 'both', // 'top' or 'floating' to show just one toolbar
@@ -74,9 +74,9 @@ Run `npm run build:site` to stage the playground and full documentation in `_sit
 Lite includes subscript, superscript, and linked citations alongside basic formatting. The separate minified assets can be loaded without the full editor:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.2/cdn/visual-weaver-lite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.3/cdn/visual-weaver-lite.css">
 <textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.2/cdn/visual-weaver-lite.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.3/cdn/visual-weaver-lite.umd.js"></script>
 <script>new VisualWeaverLite('#article')</script>
 ```
 
