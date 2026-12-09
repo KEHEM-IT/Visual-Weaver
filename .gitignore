@@ -3,3 +3,6 @@ dist/
 *.tgz
 __pycache__/
 _site/
+
+# Git Auto Commit Generator learned data
+.git-auto-commit/
