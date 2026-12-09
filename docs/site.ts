@@ -40,6 +40,7 @@
       select.addEventListener('change', () => {
         if (!isTheme(select.value)) return
         root.dataset.docTheme = select.value
+        document.dispatchEvent(new Event('visual-weaver-site-theme'))
         try { localStorage.setItem(themeKey, select.value) } catch { /* Apply for this page only. */ }
       })
     }

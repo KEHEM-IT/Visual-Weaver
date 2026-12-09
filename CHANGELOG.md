@@ -6,6 +6,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ### Documentation
 
+- Unified homepage and documentation styling and theme controls. The hero is on the homepage; documentation opens directly to the guides.
+
 - Added jsDelivr syntax highlighting for code examples and replaced fragment navigation with standalone documentation URLs. Moved Editor settings to the top of Setup.
 
 - Added a branded documentation hero, interactive Vanilla TypeScript and HTML CDN examples, and sticky navigation.

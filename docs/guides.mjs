@@ -296,7 +296,7 @@ export class ArticleEditorComponent implements AfterViewInit, OnDestroy {
 editor.setValue('<p>Updated text</p>')
 console.log(editor.getValue())`) + '<p><code>setOptions()</code> is part of the Full API. To change the toolbar mode or layout, save the HTML, destroy the instance, and create a new one. See the <a href="../api/">API overview</a> and the <a href="../dark-mode/">dark mode guide</a>.</p>')],
   'dark-mode': ['Dark mode', 'Choose a documentation theme or match the editor to your website.',
-    step('Documentation theme', '<p>Use the <strong>Docs theme</strong> selector in the navigation. <strong>System</strong> follows your operating system, while <strong>Light</strong> and <strong>Dark</strong> override it. The choice is remembered when browser storage is available. It does not change your editor configuration.</p>') + step('Make the editor follow the system', block(`const editor = new VisualWeaver('#article', { theme: 'auto' })
+    step('Documentation theme', '<p>Use the <strong>Site theme</strong> selector in the navigation. <strong>System</strong> follows your operating system, while <strong>Light</strong> and <strong>Dark</strong> override it. The choice is remembered when browser storage is available. The playground editor follows it when Editor theme is set to Match site. Editors embedded in your app have their own theme setting.</p>') + step('Make the editor follow the system', block(`const editor = new VisualWeaver('#article', { theme: 'auto' })
 // Or initialize Lite with its separate stylesheet:
 // const editor = new VisualWeaverLite('#article', { theme: 'auto' })`)) + step('Match an app-controlled theme', block(`// Full editor: update without rebuilding the editor.
 editor.setOptions({ theme: isDark ? 'dark' : 'light' })`) + '<p>For standalone Lite, pass the theme when you construct it. To change an existing Lite instance, save its HTML and recreate it using the new theme and saved value.</p>') + step('Customize the Full dark palette', block(`.visual-weaver[data-theme="dark"] {
@@ -335,10 +335,10 @@ export function docsCards() {
   return groups.map(([label, slugs]) => `<div class="doc-card-group"><h3>${esc(label)}</h3><div class="doc-cards">${slugs.map(slug => `<a class="doc-card" href="./${slug}/"><strong>${esc(guides[slug][0])}<span aria-hidden="true">↗</span></strong><p>${esc(guides[slug][1])}</p></a>`).join('')}</div></div>`).join('')
 }
 
-export const themeSelect = '<label class="doc-theme">Docs theme<select id="doc-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>'
+export const themeSelect = '<label class="doc-theme">Site theme<select id="doc-theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>'
 
-export function docsTopbar(base, home, current = false) {
-  return `<button type="button" class="docs-skip" hidden>Skip to content</button><nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${base}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links"><a href="${base}"${current ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}">Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div>${themeSelect}</div></nav>`
+export function docsTopbar(base, home, current = 'docs') {
+  return `<button type="button" class="docs-skip" hidden>Skip to content</button><nav class="docs-topbar" aria-label="Primary"><div class="docs-topbar-inner"><a class="docs-brand" href="${home}"><img src="${home}visual-weaver-logo.png" width="34" height="34" alt=""><span>Visual Weaver</span></a><div class="docs-topbar-links"><a href="${base}"${current === 'docs' ? ' aria-current="page"' : ''}>Documentation</a><a href="${home}"${current === 'home' ? ' aria-current="page"' : ''}>Playground</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div>${themeSelect}</div></nav>`
 }
 
 export function guidePage(slug) {
