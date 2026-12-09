@@ -1,33 +1,33 @@
 /**
- * WeaveEditor for React (18/19) — copy this file into your project.
- * Requires: npm install weave-editor
- * CSS: import 'weave-editor/dist/weave-editor.css'
+ * VisualWeaver for React (18/19) — copy this file into your project.
+ * Requires: npm install visual-weaver
+ * CSS: import 'visual-weaver/dist/visual-weaver.css'
  *
  * Usage:
- *   <WeaveEditor value={html} onChange={setHtml} height={320} placeholder="Write…" />
+ *   <VisualWeaver value={html} onChange={setHtml} height={320} placeholder="Write…" />
  */
 import { useEffect, useRef } from 'react'
-import WeaveEditor from 'weave-editor'
-import type { WeaveEditorOptions } from 'weave-editor'
+import VisualWeaver from 'visual-weaver'
+import type { VisualWeaverOptions } from 'visual-weaver'
 
-export interface WeaveEditorProps extends Omit<WeaveEditorOptions, 'value' | 'onChange'> {
+export interface VisualWeaverProps extends Omit<VisualWeaverOptions, 'value' | 'onChange'> {
   value?: string
   onChange?: (html: string, text: string) => void
-  onReady?: (editor: WeaveEditor) => void
+  onReady?: (editor: VisualWeaver) => void
   className?: string
   id?: string
 }
 
-export default function WeaveEditorReact({
+export default function VisualWeaverReact({
   value,
   onChange,
   onReady,
   className,
   id,
   ...options
-}: WeaveEditorProps) {
+}: VisualWeaverProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const editorRef = useRef<WeaveEditor | null>(null)
+  const editorRef = useRef<VisualWeaver | null>(null)
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
   const valueRef = useRef(value)
@@ -35,11 +35,11 @@ export default function WeaveEditorReact({
 
   useEffect(() => {
     if (!ref.current) return
-    const editor = new WeaveEditor(ref.current, {
+    const editor = new VisualWeaver(ref.current, {
       ...options,
       value: valueRef.current,
       onChange: (html, text) => onChangeRef.current?.(html, text),
-      onReady: (ed) => onReady?.(ed as unknown as WeaveEditor)
+      onReady: (ed) => onReady?.(ed as unknown as VisualWeaver)
     })
     editorRef.current = editor
     return () => {
@@ -62,13 +62,13 @@ export default function WeaveEditorReact({
 }
 
 // Also export imperative handle helper
-export function useWeaveEditor(options: WeaveEditorOptions = {}) {
+export function useVisualWeaver(options: VisualWeaverOptions = {}) {
   const ref = useRef<HTMLDivElement>(null)
-  const editorRef = useRef<WeaveEditor | null>(null)
+  const editorRef = useRef<VisualWeaver | null>(null)
 
   useEffect(() => {
     if (!ref.current) return
-    const editor = new WeaveEditor(ref.current, options)
+    const editor = new VisualWeaver(ref.current, options)
     editorRef.current = editor
     return () => editor.destroy()
     // eslint-disable-next-line react-hooks/exhaustive-deps

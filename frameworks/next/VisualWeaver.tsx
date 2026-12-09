@@ -1,6 +1,6 @@
 /**
- * WeaveEditor for Next.js (App Router) — copy into your project.
- * Requires: npm install weave-editor
+ * VisualWeaver for Next.js (App Router) — copy into your project.
+ * Requires: npm install visual-weaver
  *
  * Next.js App Router is server-first, so the editor must be a Client Component
  * and loaded with ssr: false via next/dynamic.
@@ -8,37 +8,37 @@
  * Usage (app/editor/page.tsx):
  *   'use client'
  *   import dynamic from 'next/dynamic'
- *   import 'weave-editor/dist/weave-editor.css'
- *   const WeaveEditor = dynamic(() => import('./WeaveEditor'), { ssr: false })
+ *   import 'visual-weaver/dist/visual-weaver.css'
+ *   const VisualWeaver = dynamic(() => import('./VisualWeaver'), { ssr: false })
  *   export default function Page() {
- *     return <WeaveEditor value="<p>Hello</p>" onChange={(html) => console.log(html)} />
+ *     return <VisualWeaver value="<p>Hello</p>" onChange={(html) => console.log(html)} />
  *   }
  */
 'use client'
 
 import { useEffect, useRef } from 'react'
-import WeaveEditor from 'weave-editor'
-import type { WeaveEditorOptions } from 'weave-editor'
+import VisualWeaver from 'visual-weaver'
+import type { VisualWeaverOptions } from 'visual-weaver'
 
-export interface WeaveEditorNextProps extends Omit<WeaveEditorOptions, 'value' | 'onChange'> {
+export interface VisualWeaverNextProps extends Omit<VisualWeaverOptions, 'value' | 'onChange'> {
   value?: string
   onChange?: (html: string, text: string) => void
-  onReady?: (editor: WeaveEditor) => void
+  onReady?: (editor: VisualWeaver) => void
 }
 
-export default function WeaveEditorNext({ value, onChange, onReady, ...options }: WeaveEditorNextProps) {
+export default function VisualWeaverNext({ value, onChange, onReady, ...options }: VisualWeaverNextProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const editorRef = useRef<WeaveEditor | null>(null)
+  const editorRef = useRef<VisualWeaver | null>(null)
   const onChangeRef = useRef(onChange)
   onChangeRef.current = onChange
 
   useEffect(() => {
     if (!ref.current) return
-    const editor = new WeaveEditor(ref.current, {
+    const editor = new VisualWeaver(ref.current, {
       ...options,
       value,
       onChange: (html, text) => onChangeRef.current?.(html, text),
-      onReady: (ed) => onReady?.(ed as unknown as WeaveEditor)
+      onReady: (ed) => onReady?.(ed as unknown as VisualWeaver)
     })
     editorRef.current = editor
     return () => editor.destroy()

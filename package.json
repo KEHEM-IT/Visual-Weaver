@@ -1,9 +1,9 @@
 {
-  "name": "weave-editor",
+  "name": "visual-weaver",
   "version": "1.0.0",
   "description": "Free open-source WYSIWYG rich text editor like Summernote & Froala. Zero dependencies. HTML + CSS + TypeScript + SVG icons. Works with CDN, Vanilla JS, TypeScript, React, Vue, Nuxt, Next.js, WordPress, Python and any framework.",
   "license": "MIT",
-  "author": "Weave Editor Contributors",
+  "author": "Visual Weaver Contributors",
   "keywords": [
     "wysiwyg",
     "rich-text-editor",
@@ -19,16 +19,16 @@
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
-  "unpkg": "./dist/weave-editor.umd.js",
-  "jsdelivr": "./dist/weave-editor.umd.js",
+  "unpkg": "./dist/visual-weaver.umd.js",
+  "jsdelivr": "./dist/visual-weaver.umd.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
       "require": "./dist/index.js"
     },
-    "./dist/weave-editor.css": "./dist/weave-editor.css",
-    "./dist/weave-editor.umd.js": "./dist/weave-editor.umd.js",
+    "./dist/visual-weaver.css": "./dist/visual-weaver.css",
+    "./dist/visual-weaver.umd.js": "./dist/visual-weaver.umd.js",
     "./package.json": "./package.json"
   },
   "files": [
@@ -42,7 +42,7 @@
   ],
   "scripts": {
     "build": "tsup && npm run build:css",
-    "build:css": "cp src/styles.css dist/weave-editor.css && cp src/styles.css dist/index.css && cp dist/index.global.js dist/weave-editor.umd.js && cp dist/index.global.js dist/weave-editor.js",
+    "build:css": "cp src/styles.css dist/visual-weaver.css && cp src/styles.css dist/index.css && cp dist/index.global.js dist/visual-weaver.umd.js && cp dist/index.global.js dist/visual-weaver.js",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "demo": "python3 -m http.server 3000 --bind 0.0.0.0",

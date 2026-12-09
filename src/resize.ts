@@ -39,13 +39,13 @@ export function resizeHandle(label: string, read: () => number, apply: (value: n
 }
 
 export class ObjectControls {
-  readonly ui = el('div', { class: 'weave-object-tools', role: 'group', 'aria-label': 'Selected object' })
-  private outline = el('div', { class: 'weave-object-outline', 'aria-hidden': 'true' })
+  readonly ui = el('div', { class: 'visual-weaver-object-tools', role: 'group', 'aria-label': 'Selected object' })
+  private outline = el('div', { class: 'visual-weaver-object-outline', 'aria-hidden': 'true' })
   private label = el('span')
   private object: HTMLElement | null = null
   private resize: HTMLButtonElement
   private cell: HTMLTableCellElement | null = null
-  private plus = el('div', { class: 'weave-table-tools', role: 'group', 'aria-label': 'Table insertion' })
+  private plus = el('div', { class: 'visual-weaver-table-tools', role: 'group', 'aria-label': 'Table insertion' })
   private rowButton = this.plusButton('Add row below', 'row')
   private columnButton = this.plusButton('Add column after', 'column')
 
@@ -58,7 +58,7 @@ export class ObjectControls {
       this.object.style.width = `${Math.round(Math.max(32, Math.min(width, available)))}px`
       if (this.object instanceof HTMLImageElement) this.object.style.height = 'auto'
       else if (this.object instanceof HTMLTableElement) this.object.style.tableLayout = 'fixed'
-      else if (!this.object.matches('.weave-video-wrap')) {
+      else if (!this.object.matches('.visual-weaver-video-wrap')) {
         const rect = previousRect
         if (!this.object.style.aspectRatio && rect.width && rect.height) this.object.style.aspectRatio = `${rect.width} / ${rect.height}`
         this.object.style.height = 'auto'
@@ -81,7 +81,7 @@ export class ObjectControls {
   }
 
   private plusButton(label: string, direction: 'row' | 'column'): HTMLButtonElement {
-    const button = el('button', { type: 'button', class: `weave-table-plus weave-table-plus-${direction}`, 'aria-label': label, title: label }, ['+'])
+    const button = el('button', { type: 'button', class: `visual-weaver-table-plus visual-weaver-table-plus-${direction}`, 'aria-label': label, title: label }, ['+'])
     button.addEventListener('pointerdown', event => event.preventDefault())
     button.addEventListener('click', () => this.add(direction))
     return button
@@ -113,7 +113,7 @@ export class ObjectControls {
   }
 
   select(target: EventTarget | null, focus = false, point?: { x: number; y: number }): boolean {
-    let object = target instanceof Element ? target.closest<HTMLElement>('img, iframe, video, .weave-video-wrap, table') : null
+    let object = target instanceof Element ? target.closest<HTMLElement>('img, iframe, video, .visual-weaver-video-wrap, table') : null
     // An iframe consumes pointer events in its own document. In visual editing
     // the frame is click-through; resolve the actual media by its client bounds.
     if (point && (!object || object.tagName === 'TABLE')) {
@@ -124,7 +124,7 @@ export class ObjectControls {
       if (media) object = media
     }
     if (!object || !this.editable.contains(object) || !this.editable.isContentEditable) { this.clear(); return false }
-    const wrapper = object.closest<HTMLElement>('.weave-video-wrap')
+    const wrapper = object.closest<HTMLElement>('.visual-weaver-video-wrap')
     this.object = wrapper && this.editable.contains(wrapper) ? wrapper : object
     const isTable = this.object.tagName === 'TABLE'
     this.label.textContent = isTable ? 'Table selected' : this.object.tagName === 'IMG' ? 'Image selected' : 'Video selected'

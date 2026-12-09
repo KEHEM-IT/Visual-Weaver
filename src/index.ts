@@ -1,26 +1,26 @@
 /**
- * WeaveEditor — free open-source WYSIWYG editor (Summernote/Froala style).
+ * VisualWeaver — free open-source WYSIWYG editor (Summernote/Froala style).
  * Zero dependencies. HTML + CSS + TypeScript + SVG icons.
  *
  * CDN:
- *   <link rel="stylesheet" href="https://unpkg.com/weave-editor/dist/weave-editor.css">
- *   <script src="https://unpkg.com/weave-editor/dist/weave-editor.umd.js"></script>
- *   <script>new WeaveEditor('#editor', { height: 300 })</script>
+ *   <link rel="stylesheet" href="https://unpkg.com/visual-weaver/dist/visual-weaver.css">
+ *   <script src="https://unpkg.com/visual-weaver/dist/visual-weaver.umd.js"></script>
+ *   <script>new VisualWeaver('#editor', { height: 300 })</script>
  *
  * NPM / ESM:
- *   import WeaveEditor from 'weave-editor'
- *   import 'weave-editor/dist/weave-editor.css'
- *   const editor = new WeaveEditor('#editor')
+ *   import VisualWeaver from 'visual-weaver'
+ *   import 'visual-weaver/dist/visual-weaver.css'
+ *   const editor = new VisualWeaver('#editor')
  *
  * NPM / CJS:
- *   const WeaveEditor = require('weave-editor')
+ *   const VisualWeaver = require('visual-weaver')
  */
-import { WeaveEditor } from './editor'
+import { VisualWeaver } from './editor'
 
-export { WeaveEditor } from './editor'
+export { VisualWeaver } from './editor'
 export type {
-  WeaveEditorOptions,
-  WeaveEditorCallbacks,
+  VisualWeaverOptions,
+  VisualWeaverCallbacks,
   ToolbarMode,
   EditorVariant,
   EditorEventName,
@@ -32,15 +32,15 @@ export { icons, getIcon } from './icons'
 export { DEFAULT_TOOLBAR, FLOATING_TOOLBAR, LITE_TOOLBAR, LITE_FLOATING_TOOLBAR } from './toolbar'
 export { FONT_NAMES, FONT_SIZES, DEFAULT_COLORS } from './commands'
 
-// Default export for `import WeaveEditor from 'weave-editor'`
-export default WeaveEditor
+// Default export for `import VisualWeaver from 'visual-weaver'`
+export default VisualWeaver
 
 // UMD / IIFE global
 declare global {
   interface Window {
-    WeaveEditor: typeof WeaveEditor
+    VisualWeaver: typeof VisualWeaver
   }
 }
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
-  window.WeaveEditor = WeaveEditor
+  window.VisualWeaver = VisualWeaver
 }

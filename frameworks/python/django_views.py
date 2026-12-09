@@ -1,6 +1,6 @@
 """
-WeaveEditor with Django — copy into your Django project.
-Static: copy dist/weave-editor.css + dist/weave-editor.umd.js into static/
+VisualWeaver with Django — copy into your Django project.
+Static: copy dist/visual-weaver.css + dist/visual-weaver.umd.js into static/
 Template: use the snippet in templates/post_form.html below.
 
 Settings: add 'django.contrib.staticfiles' (already default).
@@ -8,7 +8,7 @@ Settings: add 'django.contrib.staticfiles' (already default).
 from django.shortcuts import render
 
 def post_form(request):
-    """Render form with WeaveEditor. POST saves to model."""
+    """Render form with VisualWeaver. POST saves to model."""
     if request.method == 'POST':
         content = request.POST.get('content', '')
         # TODO: Post.objects.create(content=content)
@@ -20,16 +20,16 @@ TEMPLATE_SNIPPET = """
 {% load static %}
 <!doctype html>
 <html><head>
-  <link rel="stylesheet" href="{% static 'weave-editor.css' %}">
+  <link rel="stylesheet" href="{% static 'visual-weaver.css' %}">
 </head><body>
   <form method="post">{% csrf_token %}
     <div id="editor"></div>
     <input type="hidden" name="content" id="content">
     <button type="submit">Save</button>
   </form>
-  <script src="{% static 'weave-editor.umd.js' %}"></script>
+  <script src="{% static 'visual-weaver.umd.js' %}"></script>
   <script>
-    const editor = new WeaveEditor('#editor', {
+    const editor = new VisualWeaver('#editor', {
       height: 320,
       placeholder: 'Write something…',
       mode: 'both',

@@ -1,15 +1,15 @@
 <!--
-  WeaveEditor for Vue 3 — copy this file into your project.
-  Requires: npm install weave-editor
-  CSS: import 'weave-editor/dist/weave-editor.css'
+  VisualWeaver for Vue 3 — copy this file into your project.
+  Requires: npm install visual-weaver
+  CSS: import 'visual-weaver/dist/visual-weaver.css'
 
   Usage:
-    <WeaveEditor v-model="html" :height="320" placeholder="Write…" />
+    <VisualWeaver v-model="html" :height="320" placeholder="Write…" />
 -->
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
-import WeaveEditor from 'weave-editor'
-import type { WeaveEditorOptions } from 'weave-editor'
+import VisualWeaver from 'visual-weaver'
+import type { VisualWeaverOptions } from 'visual-weaver'
 
 const props = withDefaults(defineProps<{
   modelValue?: string
@@ -20,7 +20,7 @@ const props = withDefaults(defineProps<{
   theme?: 'light' | 'dark' | 'auto'
   readonly?: boolean
   disabled?: boolean
-  options?: WeaveEditorOptions
+  options?: VisualWeaverOptions
 }>(), {
   height: 300,
   placeholder: 'Write something…',
@@ -30,15 +30,15 @@ const props = withDefaults(defineProps<{
 const emit = defineEmits<{
   'update:modelValue': [html: string]
   change: [html: string, text: string]
-  ready: [editor: WeaveEditor]
+  ready: [editor: VisualWeaver]
 }>()
 
 const container = ref<HTMLElement | null>(null)
-let editor: WeaveEditor | null = null
+let editor: VisualWeaver | null = null
 
 onMounted(() => {
   if (!container.value) return
-  editor = new WeaveEditor(container.value, {
+  editor = new VisualWeaver(container.value, {
     ...props.options,
     height: props.height,
     placeholder: props.placeholder,
@@ -52,7 +52,7 @@ onMounted(() => {
       emit('update:modelValue', html)
       emit('change', html, text)
     },
-    onReady: (ed) => emit('ready', ed as unknown as WeaveEditor)
+    onReady: (ed) => emit('ready', ed as unknown as VisualWeaver)
   })
 })
 

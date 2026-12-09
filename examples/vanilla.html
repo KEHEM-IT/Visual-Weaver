@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WeaveEditor — Vanilla JS (ESM)</title>
-  <link rel="stylesheet" href="../dist/weave-editor.css">
+  <title>Visual Weaver — Vanilla JS (ESM)</title>
+  <link rel="stylesheet" href="../dist/visual-weaver.css">
   <style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px} pre{background:#f6f8fa;padding:12px;border-radius:8px;overflow:auto;font-size:13px}</style>
 </head>
 <body>
-  <h1>WeaveEditor — Vanilla JS</h1>
+  <h1>Visual Weaver — Vanilla JS</h1>
   <p>ESM import from local build. For CDN see <code>cdn.html</code>.</p>
   <div id="editor"></div>
   <h3>Output HTML</h3>
   <pre id="output"></pre>
   <script type="module">
-    import WeaveEditor from '../dist/index.mjs'
+    import VisualWeaver from '../dist/index.mjs'
 
-    const editor = new WeaveEditor('#editor', {
+    const editor = new VisualWeaver('#editor', {
       height: 320,
       placeholder: 'Write something amazing…',
       mode: 'both', // 'top' | 'floating' | 'both'
       theme: 'light',
-      value: '<h2>Hello from WeaveEditor</h2><p>Select some text to see the <b>floating toolbar</b>.</p>',
+      value: '<h2>Hello from Visual Weaver</h2><p>Select some text to see the <b>floating toolbar</b>.</p>',
       onChange: (html) => { document.getElementById('output').textContent = html }
     })
 

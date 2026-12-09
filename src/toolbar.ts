@@ -5,7 +5,7 @@
 import { el } from './utils'
 import { getIcon } from './icons'
 import { FONT_NAMES, FONT_SIZES, DEFAULT_COLORS } from './commands'
-import type { WeaveEditorOptions } from './types'
+import type { VisualWeaverOptions } from './types'
 
 export interface ToolbarCallbacks {
   onCommand: (name: string, value?: string) => void
@@ -13,7 +13,7 @@ export interface ToolbarCallbacks {
   onToggleCodeView: () => void
   onToggleFullscreen: () => void
   onHelp: () => void
-  getOptions: () => WeaveEditorOptions
+  getOptions: () => VisualWeaverOptions
   isCodeView: () => boolean
   isFullscreen: () => boolean
   refreshActiveStates: () => void
@@ -74,7 +74,7 @@ function makeButton(name: string, cb: ToolbarCallbacks): HTMLButtonElement {
   const def = BUTTON_DEFS[name] || { icon: name, label: name, title: name }
   const btn = el('button', {
     type: 'button',
-    class: 'weave-btn',
+    class: 'visual-weaver-btn',
     'data-command': name,
     'aria-label': def.label,
     title: def.title
@@ -129,28 +129,28 @@ function handleButton(name: string, cb: ToolbarCallbacks) {
 
 function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
   const opts = cb.getOptions()
-  const wrap = el('div', { class: 'weave-dropdown', 'data-dropdown': name })
+  const wrap = el('div', { class: 'visual-weaver-dropdown', 'data-dropdown': name })
   const def = BUTTON_DEFS[name] || { icon: name, label: name, title: name }
   const toggle = el('button', {
     type: 'button',
-    class: 'weave-btn weave-dropdown-toggle',
+    class: 'visual-weaver-btn visual-weaver-dropdown-toggle',
     'aria-haspopup': 'true',
     'aria-expanded': 'false',
     title: def.title || name
   }) as HTMLButtonElement
-  toggle.innerHTML = `${getIcon(def.icon)}<span class="weave-caret">${getIcon('chevronDown')}</span>`
+  toggle.innerHTML = `${getIcon(def.icon)}<span class="visual-weaver-caret">${getIcon('chevronDown')}</span>`
   toggle.addEventListener('mousedown', (e) => e.preventDefault())
   toggle.addEventListener('click', (e) => {
     e.stopPropagation()
-    const isOpen = wrap.classList.contains('weave-open')
+    const isOpen = wrap.classList.contains('visual-weaver-open')
     closeAllDropdowns()
     if (!isOpen) {
-      wrap.classList.add('weave-open')
+      wrap.classList.add('visual-weaver-open')
       toggle.setAttribute('aria-expanded', 'true')
     }
   })
 
-  const menu = el('div', { class: 'weave-dropdown-menu', role: 'menu' })
+  const menu = el('div', { class: 'visual-weaver-dropdown-menu', role: 'menu' })
 
   if (name === 'style') {
     const styles: [string, string, string][] = [
@@ -165,7 +165,7 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
       ['pre', 'Code', 'pre']
     ]
     for (const [value, label, tag] of styles) {
-      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': value }) as HTMLButtonElement
+      const item = el('button', { type: 'button', class: 'visual-weaver-dropdown-item', role: 'menuitem', 'data-value': value }) as HTMLButtonElement
       item.innerHTML = `<${tag} style="margin:0;font-size:${tag === 'p' ? '14px' : tag === 'h1' ? '22px' : tag === 'h2' ? '19px' : '16px'};font-weight:600">${label}</${tag}>`
       item.addEventListener('mousedown', (e) => e.preventDefault())
       item.addEventListener('click', () => {
@@ -177,7 +177,7 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
   } else if (name === 'font') {
     const fonts = opts.fontNames || FONT_NAMES
     for (const font of fonts) {
-      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': font }) as HTMLButtonElement
+      const item = el('button', { type: 'button', class: 'visual-weaver-dropdown-item', role: 'menuitem', 'data-value': font }) as HTMLButtonElement
       item.style.fontFamily = font
       item.textContent = font
       item.addEventListener('mousedown', (e) => e.preventDefault())
@@ -190,7 +190,7 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
   } else if (name === 'fontsize') {
     const sizes = opts.fontSizes || FONT_SIZES
     for (const size of sizes) {
-      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': size }) as HTMLButtonElement
+      const item = el('button', { type: 'button', class: 'visual-weaver-dropdown-item', role: 'menuitem', 'data-value': size }) as HTMLButtonElement
       item.innerHTML = `<span style="font-size:${size}">${size}</span>`
       item.addEventListener('mousedown', (e) => e.preventDefault())
       item.addEventListener('click', () => {
@@ -202,11 +202,11 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
   } else if (name === 'color') {
     const colors = opts.colors || DEFAULT_COLORS
     const bgColors = opts.backgroundColors || DEFAULT_COLORS
-    const label = el('div', { class: 'weave-color-label' }, ['Text color'])
+    const label = el('div', { class: 'visual-weaver-color-label' }, ['Text color'])
     menu.appendChild(label)
-    const grid = el('div', { class: 'weave-color-grid' })
+    const grid = el('div', { class: 'visual-weaver-color-grid' })
     for (const color of colors) {
-      const swatch = el('button', { type: 'button', class: 'weave-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
+      const swatch = el('button', { type: 'button', class: 'visual-weaver-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
       swatch.style.background = color
       swatch.addEventListener('mousedown', (e) => e.preventDefault())
       swatch.addEventListener('click', () => {
@@ -216,11 +216,11 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
       grid.appendChild(swatch)
     }
     menu.appendChild(grid)
-    const label2 = el('div', { class: 'weave-color-label' }, ['Highlight'])
+    const label2 = el('div', { class: 'visual-weaver-color-label' }, ['Highlight'])
     menu.appendChild(label2)
-    const grid2 = el('div', { class: 'weave-color-grid' })
+    const grid2 = el('div', { class: 'visual-weaver-color-grid' })
     for (const color of bgColors) {
-      const swatch = el('button', { type: 'button', class: 'weave-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
+      const swatch = el('button', { type: 'button', class: 'visual-weaver-color-swatch', title: color, 'data-value': color }) as HTMLButtonElement
       swatch.style.background = color
       swatch.addEventListener('mousedown', (e) => e.preventDefault())
       swatch.addEventListener('click', () => {
@@ -231,8 +231,8 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
     }
     menu.appendChild(grid2)
     // Custom color input
-    const customRow = el('div', { class: 'weave-custom-color' })
-    const input = el('input', { type: 'color', class: 'weave-color-input' }) as HTMLInputElement
+    const customRow = el('div', { class: 'visual-weaver-custom-color' })
+    const input = el('input', { type: 'color', class: 'visual-weaver-color-input' }) as HTMLInputElement
     input.value = '#000000'
     input.addEventListener('mousedown', (e) => e.preventDefault())
     input.addEventListener('change', () => {
@@ -250,7 +250,7 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
       ['justifyFull', 'alignJustify', 'Justify']
     ]
     for (const [cmd, icon, label] of aligns) {
-      const item = el('button', { type: 'button', class: 'weave-dropdown-item', role: 'menuitem', 'data-value': cmd }) as HTMLButtonElement
+      const item = el('button', { type: 'button', class: 'visual-weaver-dropdown-item', role: 'menuitem', 'data-value': cmd }) as HTMLButtonElement
       item.innerHTML = `${getIcon(icon)}<span>${label}</span>`
       item.addEventListener('mousedown', (e) => e.preventDefault())
       item.addEventListener('click', () => {
@@ -267,19 +267,19 @@ function makeDropdown(name: string, cb: ToolbarCallbacks): HTMLElement {
 }
 
 export function closeAllDropdowns(root: Document | HTMLElement = document): void {
-  root.querySelectorAll('.weave-dropdown.weave-open').forEach((d) => {
-    d.classList.remove('weave-open')
-    const t = d.querySelector('.weave-dropdown-toggle')
+  root.querySelectorAll('.visual-weaver-dropdown.visual-weaver-open').forEach((d) => {
+    d.classList.remove('visual-weaver-open')
+    const t = d.querySelector('.visual-weaver-dropdown-toggle')
     if (t) t.setAttribute('aria-expanded', 'false')
   })
 }
 
 export function buildToolbar(cb: ToolbarCallbacks, groups: string[][]): HTMLElement {
-  const toolbar = el('div', { class: 'weave-toolbar', role: 'toolbar', 'aria-label': 'Formatting toolbar' })
+  const toolbar = el('div', { class: 'visual-weaver-toolbar', role: 'toolbar', 'aria-label': 'Formatting toolbar' })
   const dropdownNames = new Set(['style', 'font', 'fontsize', 'color', 'align'])
 
   groups.forEach((group, gi) => {
-    const groupEl = el('div', { class: 'weave-toolbar-group' })
+    const groupEl = el('div', { class: 'visual-weaver-toolbar-group' })
     for (const name of group) {
       if (dropdownNames.has(name)) {
         groupEl.appendChild(makeDropdown(name, cb))
@@ -289,20 +289,20 @@ export function buildToolbar(cb: ToolbarCallbacks, groups: string[][]): HTMLElem
     }
     toolbar.appendChild(groupEl)
     if (gi < groups.length - 1) {
-      toolbar.appendChild(el('div', { class: 'weave-toolbar-divider', 'aria-hidden': 'true' }))
+      toolbar.appendChild(el('div', { class: 'visual-weaver-toolbar-divider', 'aria-hidden': 'true' }))
     }
   })
 
   // Close dropdowns on outside click
   document.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('.weave-dropdown')) closeAllDropdowns()
+    if (!(e.target as HTMLElement).closest('.visual-weaver-dropdown')) closeAllDropdowns()
   })
 
   return toolbar
 }
 
 export function buildFloatingToolbar(cb: ToolbarCallbacks, buttons: string[]): HTMLElement {
-  const toolbar = el('div', { class: 'weave-floating-toolbar', role: 'toolbar', 'aria-label': 'Floating formatting toolbar' })
+  const toolbar = el('div', { class: 'visual-weaver-floating-toolbar', role: 'toolbar', 'aria-label': 'Floating formatting toolbar' })
   const dropdownNames = new Set(['style', 'font', 'fontsize', 'color', 'align'])
   for (const name of buttons) {
     if (dropdownNames.has(name)) toolbar.appendChild(makeDropdown(name, cb))
@@ -331,7 +331,7 @@ export function updateActiveStates(root: HTMLElement): void {
     } catch {
       active = false
     }
-    btn.classList.toggle('weave-active', active)
+    btn.classList.toggle('visual-weaver-active', active)
     btn.setAttribute('aria-pressed', String(active))
   }
   const selection = window.getSelection()
@@ -340,7 +340,7 @@ export function updateActiveStates(root: HTMLElement): void {
   for (const [name, tag] of [['blockquote','blockquote'], ['code','pre']]) {
     const active = !!element?.closest(tag)
     root.querySelectorAll(`[data-command="${name}"]`).forEach(btn => {
-      btn.classList.toggle('weave-active', active)
+      btn.classList.toggle('visual-weaver-active', active)
       btn.setAttribute('aria-pressed', String(active))
     })
   }
@@ -354,8 +354,8 @@ export function updateActiveStates(root: HTMLElement): void {
   for (const [cmd] of Object.entries(alignMap)) {
     try {
       if (document.queryCommandState(cmd)) {
-        root.querySelectorAll('.weave-dropdown[data-dropdown="align"] .weave-dropdown-item').forEach((item) => {
-          item.classList.toggle('weave-active', (item as HTMLElement).dataset.value === cmd)
+        root.querySelectorAll('.visual-weaver-dropdown[data-dropdown="align"] .visual-weaver-dropdown-item').forEach((item) => {
+          item.classList.toggle('visual-weaver-active', (item as HTMLElement).dataset.value === cmd)
         })
       }
     } catch { /* noop */ }

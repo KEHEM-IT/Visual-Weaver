@@ -8,7 +8,7 @@ export default defineConfig({
   clean: true,
   minify: false,
   outDir: 'dist',
-  // IIFE build for CDN: dist/weave-editor.umd.js (actually IIFE, works as UMD global)
+  // IIFE build for CDN: dist/visual-weaver.umd.js (actually IIFE, works as UMD global)
   // tsup names iife output as index.iife.js — we rename via banner trick in post-build
   esbuildOptions(options) {
     options.target = 'es2020'

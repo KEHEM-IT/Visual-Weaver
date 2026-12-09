@@ -51,7 +51,7 @@ export class FloatingToolbarController {
     const placeAbove = above >= height && (below < height || above >= below)
     const top = placeAbove ? rect.top - height - 8 : rect.bottom + 8
     const left = clamp(rect.left + rect.width / 2 - width / 2, Math.max(0, rootRect.left) + 4, Math.min(window.innerWidth, rootRect.right) - width - 4)
-    this.toolbar.classList.toggle('weave-floating-above', placeAbove)
+    this.toolbar.classList.toggle('visual-weaver-floating-above', placeAbove)
     this.toolbar.style.left = `${left - rootRect.left + this.root.scrollLeft}px`
     this.toolbar.style.top = `${top - rootRect.top + this.root.scrollTop}px`
     this.toolbar.setAttribute('aria-hidden', 'false')

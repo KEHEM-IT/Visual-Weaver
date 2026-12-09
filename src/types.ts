@@ -1,5 +1,5 @@
 /**
- * WeaveEditor — public types
+ * VisualWeaver — public types
  * Zero-dependency WYSIWYG editor. HTML + CSS + TypeScript + SVG.
  */
 
@@ -53,7 +53,7 @@ export type ToolbarButtonName =
   | 'help'
   | string
 
-export interface WeaveEditorCallbacks {
+export interface VisualWeaverCallbacks {
   onChange?: (html: string, text: string, editor: any) => void
   onInput?: (html: string, text: string, editor: any) => void
   onFocus?: (editor: any) => void
@@ -68,7 +68,7 @@ export interface WeaveEditorCallbacks {
   onImageUploadHandler?: (file: File, editor: any) => Promise<string> | string
 }
 
-export interface WeaveEditorOptions extends WeaveEditorCallbacks {
+export interface VisualWeaverOptions extends VisualWeaverCallbacks {
   /** Full toolbar or essentials-only preset. Default: full. */
   variant?: EditorVariant
   /** Editor height. Number = px. String = CSS value. Default: 300 */
@@ -107,7 +107,7 @@ export interface WeaveEditorOptions extends WeaveEditorCallbacks {
   /** Extra CSS class on root */
   className?: string
   /** Summernote-style callbacks object */
-  callbacks?: WeaveEditorCallbacks
+  callbacks?: VisualWeaverCallbacks
   /** Allow pasting HTML. Default: true */
   pasteHTML?: boolean
   /** Strip disallowed tags on paste/input (basic XSS guard). Default: true */

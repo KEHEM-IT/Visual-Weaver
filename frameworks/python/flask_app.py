@@ -1,8 +1,8 @@
 """
-WeaveEditor with Flask — copy into your Flask project.
+VisualWeaver with Flask — copy into your Flask project.
 Requires: pip install flask
-Static files: copy dist/weave-editor.css + dist/weave-editor.umd.js into static/
-Templates: copy templates/weave_editor.html or use the render helper below.
+Static files: copy dist/visual-weaver.css + dist/visual-weaver.umd.js into static/
+Templates: copy templates/visual_weaver.html or use the render helper below.
 
 Run: python flask_app.py  →  http://localhost:5000
 """
@@ -17,21 +17,21 @@ EDITOR_TEMPLATE = """
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WeaveEditor — Flask</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='weave-editor.css') }}">
+  <title>Visual Weaver — Flask</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='visual-weaver.css') }}">
   <style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 20px}</style>
 </head>
 <body>
-  <h1>WeaveEditor (Flask)</h1>
+  <h1>Visual Weaver (Flask)</h1>
   <form method="post" action="/save">
     <div id="editor"></div>
     <input type="hidden" name="content" id="content">
     <p><button type="submit">Save</button></p>
   </form>
   <pre id="output" style="background:#f6f8fa;padding:12px;border-radius:8px;overflow:auto"></pre>
-  <script src="{{ url_for('static', filename='weave-editor.umd.js') }}"></script>
+  <script src="{{ url_for('static', filename='visual-weaver.umd.js') }}"></script>
   <script>
-    const editor = new WeaveEditor('#editor', {
+    const editor = new VisualWeaver('#editor', {
       height: 320,
       placeholder: 'Write something…',
       mode: 'both',

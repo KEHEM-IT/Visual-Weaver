@@ -1,19 +1,19 @@
 /**
- * WeaveEditor — main class.
+ * VisualWeaver — main class.
  *
  * Usage (Vanilla / CDN):
- *   const editor = new WeaveEditor('#editor', { height: 300, placeholder: 'Write something…' })
+ *   const editor = new VisualWeaver('#editor', { height: 300, placeholder: 'Write something…' })
  *   editor.getValue() / editor.setValue(html) / editor.destroy()
  *
  * Usage (Textarea):
- *   const editor = new WeaveEditor(textareaElement, { mode: 'top' })
+ *   const editor = new VisualWeaver(textareaElement, { mode: 'top' })
  *
  * Modes:
  *   'top'     — classic toolbar pinned on top (Summernote style)
  *   'floating'— toolbar floats above text selection (Froala/Medium style)
  *   'both'    — both toolbars (default)
  */
-import type { WeaveEditorOptions, EditorSelection } from './types'
+import type { VisualWeaverOptions, EditorSelection } from './types'
 import { el, sanitizeHtml, prettyHtml, countWords, normalizeHeight, videoEmbedUrl, imageSource, fileToDataUrl, debounce, escapeAttr } from './utils'
 import { commands, enableStyleWithCSS } from './commands'
 import { buildToolbar, buildFloatingToolbar, updateActiveStates, closeAllDropdowns, DEFAULT_TOOLBAR, FLOATING_TOOLBAR, LITE_TOOLBAR, LITE_FLOATING_TOOLBAR } from './toolbar'
@@ -24,11 +24,11 @@ import { getIcon } from './icons'
 
 let instanceId = 0
 
-export class WeaveEditor {
+export class VisualWeaver {
   private objects: ObjectControls
   private target: HTMLElement
   private originalTextarea: HTMLTextAreaElement | null = null
-  private options: WeaveEditorOptions
+  private options: VisualWeaverOptions
   private root: HTMLElement
   private toolbarEl: HTMLElement | null = null
   private floatingEl: HTMLElement | null = null
@@ -46,14 +46,14 @@ export class WeaveEditor {
   private eventHandlers: Map<string, Set<Function>> = new Map()
   private id: number
 
-  constructor(target: string | HTMLElement, options: WeaveEditorOptions = {}) {
+  constructor(target: string | HTMLElement, options: VisualWeaverOptions = {}) {
     const elTarget = typeof target === 'string' ? document.querySelector(target) : target
-    if (!elTarget) throw new Error(`WeaveEditor: target not found — ${String(target)}`)
+    if (!elTarget) throw new Error(`VisualWeaver: target not found — ${String(target)}`)
     this.target = elTarget as HTMLElement
     this.id = ++instanceId
 
     // Merge Summernote-style callbacks object
-    const merged: WeaveEditorOptions = { ...options, ...(options.callbacks || {}) }
+    const merged: VisualWeaverOptions = { ...options, ...(options.callbacks || {}) }
     // Summernote alias: callbacks.onImageUpload -> onImageUpload
     if (!merged.onImageUpload && (options.callbacks as any)?.onImageUpload) {
       merged.onImageUpload = (options.callbacks as any).onImageUpload
@@ -88,10 +88,10 @@ export class WeaveEditor {
 
     // Build DOM
     this.root = el('div', {
-      class: `weave-editor weave-editor-${this.id} ${this.options.className || ''}`,
+      class: `visual-weaver visual-weaver-${this.id} ${this.options.className || ''}`,
       'data-theme': this.options.theme || 'light'
     })
-    this.root.style.setProperty('--weave-height', normalizeHeight(this.options.height as any, 300))
+    this.root.style.setProperty('--visual-weaver-height', normalizeHeight(this.options.height as any, 300))
 
     const toolbarCb = {
       onCommand: (name: string, value?: string) => this.execCommand(name, value),
@@ -113,9 +113,9 @@ export class WeaveEditor {
     }
 
     // Editable area wrapper
-    const editorWrap = el('div', { class: 'weave-editor-wrap' })
+    const editorWrap = el('div', { class: 'visual-weaver-wrap' })
     this.editable = el('div', {
-      class: 'weave-editable',
+      class: 'visual-weaver-editable',
       contenteditable: this.options.readonly || this.options.disabled ? 'false' : 'true',
       role: 'textbox',
       'aria-multiline': 'true',
@@ -134,7 +134,7 @@ export class WeaveEditor {
     // Code view textarea (hidden by default)
     if (this.options.codeView) {
       this.codeViewEl = el('textarea', {
-        class: 'weave-codeview',
+        class: 'visual-weaver-codeview',
         'aria-label': 'HTML code view',
         spellcheck: 'false'
       }) as HTMLTextAreaElement
@@ -149,23 +149,23 @@ export class WeaveEditor {
 
     // Footer with word count
     if (this.options.wordCount) {
-      this.footerEl = el('div', { class: 'weave-footer' })
-      this.wordCountEl = el('span', { class: 'weave-wordcount' }, ['0 words'])
+      this.footerEl = el('div', { class: 'visual-weaver-footer' })
+      this.wordCountEl = el('span', { class: 'visual-weaver-wordcount' }, ['0 words'])
       this.footerEl.appendChild(this.wordCountEl)
-      const hint = el('span', { class: 'weave-footer-hint' }, ['VisualWeaver · ', el('a', { href: 'https://kehem.com', target: '_blank', rel: 'noopener noreferrer' }, ['KEHEM IT'])])
+      const hint = el('span', { class: 'visual-weaver-footer-hint' }, ['Visual Weaver · ', el('a', { href: 'https://kehem.com', target: '_blank', rel: 'noopener noreferrer' }, ['KEHEM IT'])])
       this.footerEl.appendChild(hint)
       this.root.appendChild(this.footerEl)
     }
 
     const grip = resizeHandle('Resize editor height', () => (this.isCodeView ? this.codeViewEl : this.editable)?.offsetHeight || 300, height => {
       if (!this.isFullscreen) {
-        this.root.style.setProperty('--weave-height', `${Math.max(120, Math.min(1200, Math.round(height)))}px`)
-        this.root.classList.add('weave-user-resized')
+        this.root.style.setProperty('--visual-weaver-height', `${Math.max(120, Math.min(1200, Math.round(height)))}px`)
+        this.root.classList.add('visual-weaver-user-resized')
         this.floatingCtrl?.hide()
         this.objects.refresh()
       }
     }, () => {}, true)
-    grip.className = 'weave-editor-grip'
+    grip.className = 'visual-weaver-grip'
     this.root.append(grip)
 
     // Floating toolbar
@@ -328,7 +328,7 @@ export class WeaveEditor {
     const source = imageSource(url)
     if (!source || this.isCodeView || !this.editable.isContentEditable) return this
     const img = `<img src="${escapeAttr(source)}" alt="${escapeAttr(alt)}">`
-    return this.insertHTML(caption ? `<figure class="weave-image-figure">${img}<figcaption class="weave-image-caption">${escapeAttr(caption)}</figcaption></figure><p><br></p>` : img)
+    return this.insertHTML(caption ? `<figure class="visual-weaver-image-figure">${img}<figcaption class="visual-weaver-image-caption">${escapeAttr(caption)}</figcaption></figure><p><br></p>` : img)
   }
 
   insertLink(url: string, text?: string, targetBlank = true): this {
@@ -352,7 +352,7 @@ export class WeaveEditor {
     this.restoreSelection()
     const embedUrl = videoEmbedUrl(url)
     if (!embedUrl) return this
-    const html = `<div class="weave-video-wrap"><iframe src="${escapeAttr(embedUrl)}" width="100%" height="315" frameborder="0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Embedded video"></iframe></div><p><br></p>`
+    const html = `<div class="visual-weaver-video-wrap"><iframe src="${escapeAttr(embedUrl)}" width="100%" height="315" frameborder="0" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="Embedded video"></iframe></div><p><br></p>`
     commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
     this.emitChange()
     this.options.onVideoInsert?.(url, this)
@@ -372,7 +372,7 @@ export class WeaveEditor {
         source = parsed.href
       } catch { return 'Enter a valid http or https source URL.' }
     }
-    const references = this.editable.querySelector<HTMLDivElement>(':scope > .weave-references')
+    const references = this.editable.querySelector<HTMLDivElement>(':scope > .visual-weaver-references')
     const list = references?.querySelector<HTMLOListElement>(':scope > ol')
     if (list?.querySelector(`li[value="${number}"]`)) return `Reference ${number} already exists. Choose a different number.`
     this.restoreSelection()
@@ -381,19 +381,19 @@ export class WeaveEditor {
     if (!range || !this.editable.contains(range.commonAncestorContainer)) return 'Place the cursor inside the article.'
     for (const node of [range.startContainer, range.endContainer]) {
       const element = node instanceof Element ? node : node.parentElement
-      if (element?.closest('a, .weave-references')) return 'Place the citation in the article, outside existing links and references.'
+      if (element?.closest('a, .visual-weaver-references')) return 'Place the citation in the article, outside existing links and references.'
     }
     if (!range.collapsed && range.toString().trim() !== number) {
       // Keep selected article text intact; put the citation after it.
       selection!.collapse(range.endContainer, range.endOffset)
     }
-    const key = `weave-ref-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`
-    const marker = el('sup', { class: 'weave-reference-marker', id: `${key}-cite` }, [el('a', { href: `#${key}`, 'aria-label': `Go to reference ${number}` }, [number])])
+    const key = `visual-weaver-ref-${globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`
+    const marker = el('sup', { class: 'visual-weaver-reference-marker', id: `${key}-cite` }, [el('a', { href: `#${key}`, 'aria-label': `Go to reference ${number}` }, [number])])
     commands.insertHTML(marker.outerHTML)
     if (!this.editable.querySelector(`#${key}-cite`)) return 'The browser could not insert the citation at this position.'
-    const backlink = el('a', { class: 'weave-reference-backlink', href: `#${key}-cite`, 'aria-label': `Back to citation ${number}`, title: `Back to citation ${number}` }, ['⚓︎'])
+    const backlink = el('a', { class: 'visual-weaver-reference-backlink', href: `#${key}-cite`, 'aria-label': `Back to citation ${number}`, title: `Back to citation ${number}` }, ['⚓︎'])
     const entry = el('li', { id: key, value: number }, [source ? el('a', { href: source }, [text.trim()]) : text.trim(), ' ', backlink])
-    const section = references ?? el('div', { class: 'weave-references' }, [el('h2', {}, ['References:']), el('hr')])
+    const section = references ?? el('div', { class: 'visual-weaver-references' }, [el('h2', {}, ['References:']), el('hr')])
     const entries = list ?? el('ol')
     if (!list) section.append(entries)
     const next = Array.from(entries.children).find(item => Number(item.getAttribute('value')) > Number(number))
@@ -406,7 +406,7 @@ export class WeaveEditor {
 
   insertTable(rows = 3, cols = 3, header = true): this {
     this.restoreSelection()
-    let html = '<table class="weave-table"><tbody>'
+    let html = '<table class="visual-weaver-table"><tbody>'
     for (let r = 0; r < rows; r++) {
       html += '<tr>'
       for (let c = 0; c < cols; c++) {
@@ -465,7 +465,7 @@ export class WeaveEditor {
 
   toggleFullscreen(): this {
     this.isFullscreen = !this.isFullscreen
-    this.root.classList.toggle('weave-fullscreen', this.isFullscreen)
+    this.root.classList.toggle('visual-weaver-fullscreen', this.isFullscreen)
     this.objects.refresh()
     if (this.isFullscreen) {
       document.body.style.overflow = 'hidden'
@@ -479,10 +479,10 @@ export class WeaveEditor {
     return this
   }
 
-  setOptions(opts: Partial<WeaveEditorOptions>): this {
+  setOptions(opts: Partial<VisualWeaverOptions>): this {
     this.options = { ...this.options, ...opts }
     if (opts.height !== undefined) {
-      this.root.style.setProperty('--weave-height', normalizeHeight(opts.height as any, 300))
+      this.root.style.setProperty('--visual-weaver-height', normalizeHeight(opts.height as any, 300))
     }
     if (opts.placeholder !== undefined) {
       this.editable.setAttribute('data-placeholder', opts.placeholder)
@@ -491,7 +491,7 @@ export class WeaveEditor {
       const ro = opts.readonly || opts.disabled
       this.editable.contentEditable = ro ? 'false' : 'true'
       if (ro) this.objects.clear()
-      this.root.classList.toggle('weave-readonly', !!ro)
+      this.root.classList.toggle('visual-weaver-readonly', !!ro)
     }
     if (opts.theme !== undefined) {
       this.root.setAttribute('data-theme', opts.theme)
@@ -501,21 +501,21 @@ export class WeaveEditor {
 
   enable(): this {
     this.editable.contentEditable = 'true'
-    this.root.classList.remove('weave-readonly', 'weave-disabled')
+    this.root.classList.remove('visual-weaver-readonly', 'visual-weaver-disabled')
     return this
   }
 
   disable(): this {
     this.editable.contentEditable = 'false'
     this.objects.clear()
-    this.root.classList.add('weave-disabled')
+    this.root.classList.add('visual-weaver-disabled')
     return this
   }
 
   setReadonly(readonly: boolean): this {
     this.editable.contentEditable = readonly ? 'false' : 'true'
     if (readonly) this.objects.clear()
-    this.root.classList.toggle('weave-readonly', readonly)
+    this.root.classList.toggle('visual-weaver-readonly', readonly)
     return this
   }
 
@@ -678,7 +678,7 @@ export class WeaveEditor {
       if (anchor) {
         e.preventDefault()
         const hash = anchor.getAttribute('href') || ''
-        if (anchor.closest('.weave-reference-marker, .weave-reference-backlink') && /^#weave-ref-[a-z0-9-]+$/i.test(hash)) {
+        if (anchor.closest('.visual-weaver-reference-marker, .visual-weaver-reference-backlink') && /^#visual-weaver-ref-[a-z0-9-]+$/i.test(hash)) {
           const destination = this.editable.querySelector<HTMLElement>(hash)
           if (destination) {
             destination.scrollIntoView({ block: 'nearest' })
@@ -797,7 +797,7 @@ export class WeaveEditor {
     const selectedText = this.savedRange?.toString() || ''
     if (type === 'reference') {
       if (this.isCodeView || !this.editable.isContentEditable) return
-      const used = new Set(Array.from(this.editable.querySelectorAll('.weave-references li[value]'), item => item.getAttribute('value')))
+      const used = new Set(Array.from(this.editable.querySelectorAll('.visual-weaver-references li[value]'), item => item.getAttribute('value')))
       let next = 1
       while (used.has(String(next))) next++
       this.modals.open(type, /^[1-9]\d{0,5}$/.test(selectedText.trim()) ? selectedText.trim() : String(next))
@@ -825,7 +825,7 @@ export class WeaveEditor {
     // Code view button active state
     const codeBtn = this.root.querySelector('[data-command="codeview"]')
     if (codeBtn) {
-      codeBtn.classList.toggle('weave-active', this.isCodeView)
+      codeBtn.classList.toggle('visual-weaver-active', this.isCodeView)
       codeBtn.setAttribute('aria-pressed', String(this.isCodeView))
     }
   }
@@ -857,18 +857,18 @@ export class WeaveEditor {
   // ---------- Static helpers ----------
 
   /** Create editor (alias for constructor) */
-  static create(target: string | HTMLElement, options?: WeaveEditorOptions): WeaveEditor {
-    return new WeaveEditor(target, options)
+  static create(target: string | HTMLElement, options?: VisualWeaverOptions): VisualWeaver {
+    return new VisualWeaver(target, options)
   }
 
   /** Initialize all elements matching selector */
-  static initAll(selector = '.weave-editor-init', options: WeaveEditorOptions = {}): WeaveEditor[] {
+  static initAll(selector = '.visual-weaver-init', options: VisualWeaverOptions = {}): VisualWeaver[] {
     const nodes = document.querySelectorAll(selector)
-    return Array.from(nodes).map((n) => new WeaveEditor(n as HTMLElement, options))
+    return Array.from(nodes).map((n) => new VisualWeaver(n as HTMLElement, options))
   }
 
-  /** Summernote-compatible init: $(selector).weaveEditor(options) style helper */
-  static init(selector: string, options: WeaveEditorOptions = {}): WeaveEditor[] {
-    return WeaveEditor.initAll(selector, options)
+  /** Summernote-compatible init: $(selector).visualWeaver(options) style helper */
+  static init(selector: string, options: VisualWeaverOptions = {}): VisualWeaver[] {
+    return VisualWeaver.initAll(selector, options)
   }
 }

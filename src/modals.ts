@@ -29,9 +29,9 @@ export class ModalManager {
     this.close()
     this.lastFocus = document.activeElement as HTMLElement
 
-    const overlay = el('div', { class: 'weave-modal-overlay', role: 'dialog', 'aria-modal': 'true' })
-    const dialog = el('div', { class: 'weave-modal' })
-    const header = el('div', { class: 'weave-modal-header' })
+    const overlay = el('div', { class: 'visual-weaver-modal-overlay', role: 'dialog', 'aria-modal': 'true' })
+    const dialog = el('div', { class: 'visual-weaver-modal' })
+    const header = el('div', { class: 'visual-weaver-modal-header' })
     const titles: Record<ModalType, string> = {
       link: 'Insert link',
       image: 'Insert image',
@@ -40,14 +40,14 @@ export class ModalManager {
       reference: 'Insert reference',
       help: 'Help & keyboard shortcuts'
     }
-    header.appendChild(el('h3', { class: 'weave-modal-title' }, [titles[type]]))
-    const closeBtn = el('button', { type: 'button', class: 'weave-modal-close', 'aria-label': 'Close' }) as HTMLButtonElement
+    header.appendChild(el('h3', { class: 'visual-weaver-modal-title' }, [titles[type]]))
+    const closeBtn = el('button', { type: 'button', class: 'visual-weaver-modal-close', 'aria-label': 'Close' }) as HTMLButtonElement
     closeBtn.innerHTML = getIcon('close')
     closeBtn.addEventListener('click', () => this.close())
     header.appendChild(closeBtn)
     dialog.appendChild(header)
 
-    const body = el('div', { class: 'weave-modal-body' })
+    const body = el('div', { class: 'visual-weaver-modal-body' })
     dialog.appendChild(body)
 
     if (type === 'link') this.buildLinkForm(body, selectedText)
@@ -68,7 +68,7 @@ export class ModalManager {
     this.overlay = overlay
 
     // Focus first input
-    const firstInput = overlay.querySelector('input, select, button:not(.weave-modal-close)') as HTMLElement | null
+    const firstInput = overlay.querySelector('input, select, button:not(.visual-weaver-modal-close)') as HTMLElement | null
     firstInput?.focus()
   }
 
@@ -89,10 +89,10 @@ export class ModalManager {
   }
 
   private footer(body: HTMLElement, onSubmit: () => void, submitLabel = 'Insert'): HTMLButtonElement {
-    const footer = el('div', { class: 'weave-modal-footer' })
-    const cancel = el('button', { type: 'button', class: 'weave-btn-secondary' }, ['Cancel']) as HTMLButtonElement
+    const footer = el('div', { class: 'visual-weaver-modal-footer' })
+    const cancel = el('button', { type: 'button', class: 'visual-weaver-btn-secondary' }, ['Cancel']) as HTMLButtonElement
     cancel.addEventListener('click', () => this.close())
-    const submit = el('button', { type: 'button', class: 'weave-btn-primary' }, [submitLabel]) as HTMLButtonElement
+    const submit = el('button', { type: 'button', class: 'visual-weaver-btn-primary' }, [submitLabel]) as HTMLButtonElement
     submit.addEventListener('click', onSubmit)
     footer.appendChild(cancel)
     footer.appendChild(submit)
@@ -101,17 +101,17 @@ export class ModalManager {
   }
 
   private field(label: string, input: HTMLElement): HTMLElement {
-    const wrap = el('div', { class: 'weave-field' })
-    wrap.appendChild(el('label', { class: 'weave-field-label' }, [label, input]))
+    const wrap = el('div', { class: 'visual-weaver-field' })
+    wrap.appendChild(el('label', { class: 'visual-weaver-field-label' }, [label, input]))
     return wrap
   }
 
   private buildReferenceForm(body: HTMLElement, number: string): void {
-    const num = el('input', { type: 'text', inputmode: 'numeric', class: 'weave-input' })
+    const num = el('input', { type: 'text', inputmode: 'numeric', class: 'visual-weaver-input' })
     num.value = number
-    const citation = el('input', { type: 'text', class: 'weave-input', placeholder: 'A Brief History of Time — Stephen Hawking' })
-    const url = el('input', { type: 'url', class: 'weave-input', placeholder: 'https://example.com/source' })
-    const error = el('p', { class: 'weave-error', role: 'alert' })
+    const citation = el('input', { type: 'text', class: 'visual-weaver-input', placeholder: 'A Brief History of Time — Stephen Hawking' })
+    const url = el('input', { type: 'url', class: 'visual-weaver-input', placeholder: 'https://example.com/source' })
+    const error = el('p', { class: 'visual-weaver-error', role: 'alert' })
     error.hidden = true
     body.append(this.field('Reference number', num), this.field('Reference text', citation), this.field('Source URL (optional)', url), error)
     const submit = () => {
@@ -125,10 +125,10 @@ export class ModalManager {
   }
 
   private buildLinkForm(body: HTMLElement, selectedText: string): void {
-    const urlInput = el('input', { type: 'url', class: 'weave-input', placeholder: 'https://example.com' }) as HTMLInputElement
-    const textInput = el('input', { type: 'text', class: 'weave-input', placeholder: 'Link text' }) as HTMLInputElement
+    const urlInput = el('input', { type: 'url', class: 'visual-weaver-input', placeholder: 'https://example.com' }) as HTMLInputElement
+    const textInput = el('input', { type: 'text', class: 'visual-weaver-input', placeholder: 'Link text' }) as HTMLInputElement
     textInput.value = selectedText
-    const checkWrap = el('label', { class: 'weave-check' })
+    const checkWrap = el('label', { class: 'visual-weaver-check' })
     const check = el('input', { type: 'checkbox' }) as HTMLInputElement
     check.checked = true
     checkWrap.appendChild(check)
@@ -138,7 +138,7 @@ export class ModalManager {
     body.appendChild(this.field('Text', textInput))
     body.appendChild(checkWrap)
 
-    const error = el('div', { class: 'weave-error', style: 'display:none' })
+    const error = el('div', { class: 'visual-weaver-error', style: 'display:none' })
     body.appendChild(error)
 
     const submit = () => {
@@ -162,14 +162,14 @@ export class ModalManager {
   }
 
   private buildImageForm(body: HTMLElement): void {
-    const input = (type: string, placeholder: string) => el('input', { type, class: 'weave-input', placeholder })
+    const input = (type: string, placeholder: string) => el('input', { type, class: 'visual-weaver-input', placeholder })
     const url = input('text', 'https://example.com/image.jpg')
     const alt = input('text', 'Describe the image')
     const caption = input('text', 'Optional visible caption')
     const file = input('file', '')
     file.accept = 'image/*'
-    const preview = el('div', { class: 'weave-preview' })
-    const status = el('p', { class: 'weave-status', role: 'status' })
+    const preview = el('div', { class: 'visual-weaver-preview' })
+    const status = el('p', { class: 'visual-weaver-status', role: 'status' })
     body.append(this.field('Image URL', url), this.field('Alt text', alt), this.field('Caption', caption), this.field('Or upload a file', file), preview, status)
     let verified: string | null = null
     let request = 0
@@ -222,13 +222,13 @@ export class ModalManager {
   }
 
   private buildVideoForm(body: HTMLElement): void {
-    const url = el('input', { type: 'url', class: 'weave-input', placeholder: 'Public YouTube, Vimeo or Facebook URL' })
-    const load = el('button', { type: 'button', class: 'weave-btn-secondary' }, ['Load preview'])
-    const preview = el('div', { class: 'weave-preview' })
-    const status = el('p', { class: 'weave-status', role: 'status' }, ['Load the preview and verify that the video plays before inserting.'])
+    const url = el('input', { type: 'url', class: 'visual-weaver-input', placeholder: 'Public YouTube, Vimeo or Facebook URL' })
+    const load = el('button', { type: 'button', class: 'visual-weaver-btn-secondary' }, ['Load preview'])
+    const preview = el('div', { class: 'visual-weaver-preview' })
+    const status = el('p', { class: 'visual-weaver-status', role: 'status' }, ['Load the preview and verify that the video plays before inserting.'])
     const confirm = el('input', { type: 'checkbox' })
     confirm.disabled = true
-    const label = el('label', { class: 'weave-check' }, [confirm, 'I verified that this preview plays'])
+    const label = el('label', { class: 'visual-weaver-check' }, [confirm, 'I verified that this preview plays'])
     body.append(this.field('Video URL', url), load, preview, status, label)
     let candidate = ''
     const submit = this.footer(body, () => {
@@ -272,18 +272,18 @@ export class ModalManager {
   }
 
   private buildTableForm(body: HTMLElement): void {
-    const rowsInput = el('input', { type: 'number', class: 'weave-input', min: '1', max: '20', value: '3' }) as HTMLInputElement
-    const colsInput = el('input', { type: 'number', class: 'weave-input', min: '1', max: '10', value: '3' }) as HTMLInputElement
+    const rowsInput = el('input', { type: 'number', class: 'visual-weaver-input', min: '1', max: '20', value: '3' }) as HTMLInputElement
+    const colsInput = el('input', { type: 'number', class: 'visual-weaver-input', min: '1', max: '10', value: '3' }) as HTMLInputElement
     const headCheck = el('input', { type: 'checkbox' }) as HTMLInputElement
     headCheck.checked = true
-    const checkWrap = el('label', { class: 'weave-check' })
+    const checkWrap = el('label', { class: 'visual-weaver-check' })
     checkWrap.appendChild(headCheck)
     checkWrap.appendChild(el('span', {}, ['First row is header']))
 
-    const sizeFields = el('div', { class: 'weave-table-size-fields' }, [this.field('Rows', rowsInput), this.field('Columns', colsInput)])
-    const grid = el('div', { class: 'weave-table-picker', role: 'group', 'aria-label': 'Choose table size visually' })
-    const hint = el('p', { class: 'weave-hint' }, ['Choose a size below or enter the dimensions above.'])
-    const status = el('p', { class: 'weave-status weave-table-picker-status', role: 'status' })
+    const sizeFields = el('div', { class: 'visual-weaver-table-size-fields' }, [this.field('Rows', rowsInput), this.field('Columns', colsInput)])
+    const grid = el('div', { class: 'visual-weaver-table-picker', role: 'group', 'aria-label': 'Choose table size visually' })
+    const hint = el('p', { class: 'visual-weaver-hint' }, ['Choose a size below or enter the dimensions above.'])
+    const status = el('p', { class: 'visual-weaver-status visual-weaver-table-picker-status', role: 'status' })
     const maxRows = 8, maxCols = 10
     const cells: HTMLButtonElement[][] = []
     let focusIndex = 0
@@ -299,7 +299,7 @@ export class ModalManager {
       const r = previewRows ?? rows, c = previewCols ?? cols
       status.textContent = `${r} rows × ${c} columns${previewRows ? ' (preview)' : ''}`
       cells.forEach((line, y) => line.forEach((button, x) => {
-        button.classList.toggle('weave-table-picker-filled', y < r && x < c)
+        button.classList.toggle('visual-weaver-table-picker-filled', y < r && x < c)
         button.setAttribute('aria-pressed', String(y + 1 === rows && x + 1 === cols))
       }))
     }
@@ -357,7 +357,7 @@ export class ModalManager {
       ['Enter', 'New paragraph'],
       ['Select text', 'Floating toolbar appears (in floating/both mode)']
     ]
-    const table = el('table', { class: 'weave-help-table' })
+    const table = el('table', { class: 'visual-weaver-help-table' })
     for (const [key, desc] of rows) {
       const tr = el('tr')
       tr.appendChild(el('td', {}, [key]))
@@ -365,6 +365,6 @@ export class ModalManager {
       table.appendChild(tr)
     }
     body.appendChild(table)
-    body.appendChild(el('p', { class: 'weave-hint' }, ['WeaveEditor is free & open source (MIT). Zero dependencies. Works with CDN, React, Vue, Next, Nuxt, WordPress and Python.']))
+    body.appendChild(el('p', { class: 'visual-weaver-hint' }, ['Visual Weaver is free & open source (MIT). Zero dependencies. Works with CDN, React, Vue, Next, Nuxt, WordPress and Python.']))
   }
 }
