@@ -1,13 +1,14 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Weaver · Documentation</title><link rel="stylesheet" href="../site.css"></head><body>
 <nav aria-label="Primary"><div><strong>Visual Weaver</strong><a href="../demo/">Playground</a><a href="./" aria-current="page">Documentation</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div></nav>
 <main><header><span class="eyebrow">VISUAL WEAVER / DOCUMENTATION</span><h1>Developer guide</h1><p>Install the browser editor, choose a toolbar, and connect it to your application.</p></header><div class="doc"><aside class="toc panel" aria-label="On this page"><strong>On this page</strong><a href="#start">Quick start</a><a href="#options">Configuration</a><a href="#api">API &amp; events</a><a href="#references">Article references</a><a href="#forms">Forms &amp; media</a><a href="#frameworks">Integrations</a><a href="#production">Production notes</a><a href="#development">Development</a></aside><article>
-<section id="start"><h2>1. Quick start</h2><p>Download or build the browser assets. Host the <a href="../dist/visual-weaver.css">stylesheet</a> and <a href="../dist/visual-weaver.umd.js">classic script</a> on your site or CDN. Load the script after the target element. Use a textarea for a form or a div for an editor managed through JavaScript.</p>
-<pre><code>&lt;link rel="stylesheet" href="/assets/visual-weaver.css"&gt;
+<section id="start"><h2>1. Quick start</h2><p>Load Visual Weaver from jsDelivr: <a href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.css">CSS</a> and <a href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.umd.js">JavaScript</a>. These links are pinned to <code>v1.0.0</code> and served from the GitHub repository; no npm install or bundler is required. Load the script after the target element. Use a textarea for a form or a div for an editor managed through JavaScript.</p>
+<pre><code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.css"&gt;
 &lt;textarea id="article" name="article"&gt;&lt;/textarea&gt;
-&lt;script src="/assets/visual-weaver.umd.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.umd.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   const editor = new VisualWeaver('#article', { mode: 'both' });
 &lt;/script&gt;</code></pre>
+<p>Prefer to self-host? Use the <a href="../dist/visual-weaver.css">local CSS</a> and <a href="../dist/visual-weaver.umd.js">local JavaScript</a> together.</p>
 <p>For npm-based projects, run <code>npm run build</code> and <code>npm pack</code> in the source repository, then install the resulting tarball in your application. A public npm release is not required.</p><pre><code>npm install ./visual-weaver-1.0.0.tgz</code></pre><pre><code>import VisualWeaver from 'visual-weaver'
 import type { VisualWeaverOptions } from 'visual-weaver' // TypeScript only
 import 'visual-weaver/dist/visual-weaver.css'

@@ -14,12 +14,12 @@ Open `http://localhost:3000/demo/`. Select text to test the floating toolbar, or
 
 ## Plain HTML or CDN
 
-Host `dist/visual-weaver.css` and `dist/visual-weaver.umd.js` on your site or CDN. The latter is a classic browser script; no bundler is required. This project has not been published to npm or a public CDN as part of this delivery.
+Load Visual Weaver from jsDelivr using the version-pinned GitHub build below. No npm install or bundler is required. To self-host, copy the same CSS and JavaScript files from `dist/`.
 
 ```html
-<link rel="stylesheet" href="/assets/visual-weaver.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.css">
 <textarea id="article" name="article"></textarea>
-<script src="/assets/visual-weaver.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.umd.js"></script>
 <script>
   const editor = new VisualWeaver('#article', {
     mode: 'both', // 'top' or 'floating' to show just one toolbar
