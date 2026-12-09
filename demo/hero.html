@@ -1,35 +1,29 @@
 <header class="landing-hero" aria-labelledby="home-title">
+  <svg class="landing-art" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="landing-grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0v30" stroke="#c4b5fd" stroke-opacity=".13"/></pattern>
+      <radialGradient id="landing-grid-fade"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      <mask id="landing-grid-mask"><ellipse cx="600" cy="208" rx="620" ry="285" fill="url(#landing-grid-fade)"/></mask>
+      <linearGradient id="landing-ribbon" x1="35" y1="355" x2="1115" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#8268ff" stop-opacity=".15"/><stop offset=".23" stop-color="#af87ff"/><stop offset=".6" stop-color="#8274ff" stop-opacity=".14"/><stop offset=".88" stop-color="#55e6ba"/><stop offset="1" stop-color="#55e6ba" stop-opacity=".13"/></linearGradient>
+    </defs>
+    <path d="M0 0h1200v440H0z" fill="url(#landing-grid)" mask="url(#landing-grid-mask)"/>
+    <g class="landing-ribbons" stroke="url(#landing-ribbon)">
+      <path d="M-40 376C142 377 134 92 390 92s341 256 584 191c113-30 147-121 273-164" stroke-opacity=".58"/>
+      <path d="M-48 393C140 390 155 117 390 113s350 254 593 184c122-35 153-133 264-164" stroke-opacity=".33"/>
+      <path d="M-55 409C136 405 179 143 390 134s357 249 602 178c125-36 156-137 257-161" stroke-opacity=".17"/>
+    </g>
+    <circle cx="174" cy="237" r="4" fill="#b794ff"/><circle cx="1014" cy="270" r="4" fill="#67e8b8"/>
+    <circle cx="174" cy="237" r="9" stroke="#b794ff" stroke-opacity=".35"/><circle cx="1014" cy="270" r="9" stroke="#67e8b8" stroke-opacity=".35"/>
+    <path d="M103 111v14m-7-7h14m952-5v14m-7-7h14" stroke="#d2c5ff" stroke-opacity=".47"/>
+  </svg>
   <div class="landing-hero-copy">
-    <p class="landing-kicker"><span></span> OPEN-SOURCE RICH TEXT EDITOR</p>
-    <h1 id="home-title">A better place<br>to <em>write.</em></h1>
-    <p class="landing-description">Give your app a rich text editor that feels at home. Choose Full or Lite, customize the toolbar, and ship with zero runtime dependencies.</p>
+    <p class="landing-kicker"><span></span> OPEN SOURCE <span class="landing-kicker-divider"></span> MIT LICENSED</p>
+    <h1 id="home-title">Rich text.<br><em>Made simple.</em></h1>
+    <p class="landing-description">A customizable rich text editor for the web. Start with Full or Lite and ship with zero runtime dependencies.</p>
     <div class="landing-actions">
       <button class="landing-cta" type="button" data-open-playground>Try the editor <span aria-hidden="true">↓</span></button>
-      <a class="landing-secondary" href="{{docs}}quick-start/">Read the docs <span aria-hidden="true">↗</span></a>
+      <a class="landing-secondary" href="{{docs}}quick-start/">Quick start <span aria-hidden="true">↗</span></a>
     </div>
-    <div class="landing-install"><span aria-hidden="true">$</span> <code>npm install visual-weaver</code><button type="button" data-copy-install hidden>Copy</button></div>
-  </div>
-  <div class="landing-visual" aria-hidden="true">
-    <div class="landing-orbit landing-orbit-one"></div><div class="landing-orbit landing-orbit-two"></div>
-    <div class="landing-window">
-      <div class="landing-window-bar"><span class="landing-window-dots"><i></i><i></i><i></i></span><span>untitled-draft</span><span class="landing-window-state"><i></i> Editing</span></div>
-      <div class="landing-window-tools">
-        <span class="landing-icon"><svg viewBox="0 0 24 24"><path d="M9 9H4V4m0 5 4-4a7 7 0 1 1 0 10"/></svg></span>
-        <span class="landing-icon"><svg viewBox="0 0 24 24"><path d="M15 9h5V4m0 5-4-4a7 7 0 1 0 0 10"/></svg></span><i class="landing-divider"></i>
-        <span class="landing-tool-text">Paragraph <span>⌄</span></span><i class="landing-divider"></i>
-        <b>B</b><i class="landing-tool-italic">I</i><u>U</u><i class="landing-divider"></i>
-        <span class="landing-icon"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1m2 4a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg></span>
-        <span class="landing-icon landing-image-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1"/></svg></span>
-      </div>
-      <div class="landing-page">
-        <span class="landing-page-label">✦ &nbsp; DRAFT 01</span>
-        <strong>Make space for ideas.</strong>
-        <p>Start with a sentence. Give it <mark>your own style.</mark></p>
-        <div class="landing-float"><b>B</b><i>I</i><u>U</u><span>↗</span></div>
-        <div class="landing-line"></div><div class="landing-line landing-line-short"></div>
-      </div>
-      <div class="landing-window-footer"><span>Words: 16</span><span>Visual Weaver</span></div>
-    </div>
-    <span class="landing-visual-tag"><img src="{{home}}visual-weaver-logo.png" width="22" height="22" alt=""> Built for the browser</span>
+    <div class="landing-install"><span aria-hidden="true">$</span><code>npm install visual-weaver</code><button type="button" data-copy-install hidden>Copy</button></div>
   </div>
 </header>

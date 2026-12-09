@@ -2,12 +2,22 @@
 <!-- SITE_TOPBAR -->
 <main class="docs-overview">
 <!-- HOME_HERO -->
-<section class="playground" id="docs-content" tabindex="-1" aria-labelledby="playground-title"><header class="playground-header"><div><p class="eyebrow">LIVE PLAYGROUND</p><h2 id="playground-title">Try the editor</h2><p>Switch between Full and Lite, select text for contextual tools, and inspect the HTML as you edit.</p></div><a class="playground-docs" href="{{home}}docs/settings/">Editor settings <span aria-hidden="true">↗</span></a></header>
-<div class="controls"><label for="variant">Editor</label><select id="variant"><option value="full">Full</option><option value="lite">Lite</option></select><label for="mode">Toolbar</label><select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select><button id="reset" type="button">Reset sample</button><button id="copy" type="button">Copy HTML</button><button id="download" type="button">Download HTML</button><output id="status" role="status"></output></div>
-<div id="editor"></div><section class="panel" aria-labelledby="html-title"><h2 id="html-title">HTML output</h2><pre><code id="output"></code></pre></section></section><footer>Zero runtime dependencies · MIT licensed · <a href="{{home}}docs/">Get started with Visual Weaver</a></footer></main>
+<section class="playground" id="docs-content" tabindex="-1" aria-labelledby="playground-title">
+  <header class="playground-header"><div><p class="eyebrow">LIVE PLAYGROUND</p><h2 id="playground-title">Try the editor</h2></div><a class="playground-docs" href="{{home}}docs/settings/">Editor settings <span aria-hidden="true">↗</span></a></header>
+  <div class="controls playground-controls">
+    <label for="variant">Editor <select id="variant"><option value="full">Full</option><option value="lite">Lite</option></select></label>
+    <label for="mode">Toolbar <select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select></label>
+    <button id="reset" type="button">Reset sample</button>
+  </div>
+  <div id="editor"><p role="status">Loading the playground…</p></div>
+  <section class="panel" aria-labelledby="html-title"><div class="html-output-header"><h2 id="html-title">HTML output</h2><div class="controls"><button id="copy" type="button">Copy HTML</button><button id="download" type="button">Download HTML</button></div></div><output id="status" role="status"></output><pre><code id="output"></code></pre></section>
+</section><footer>Zero runtime dependencies · MIT licensed · <a href="{{home}}docs/">Get started with Visual Weaver</a></footer></main>
 <script src="{{home}}dist/visual-weaver.umd.js"></script><script src="{{home}}dist/visual-weaver-lite.umd.js"></script><script>
 const sample = '<h2>A blank page is a good start.</h2><p>Select <strong>these words</strong> to try the floating toolbar. Switch between toolbar modes without losing your draft.</p><ul><li>Format a heading</li><li>Insert a link or a table</li><li>Copy the resulting HTML</li><li>Select <span>1</span> and click Insert reference to create a linked citation.</li></ul><table><tbody><tr><th>Try it</th><th>How</th></tr><tr><td>Resize a table</td><td>Click a cell to resize the table, or use + to insert a row or column.</td></tr></tbody></table>';
 const byId = id => document.getElementById(id);
+if (typeof VisualWeaver !== 'function' || typeof VisualWeaverLite !== 'function') {
+  byId('editor').textContent = 'The editor did not load. Refresh the page to try again.';
+} else {
 const variant = byId('variant'), mode = byId('mode'), output = byId('output'), status = byId('status');
 let editor;
 function refresh() { output.textContent = editor.getValue(); }
@@ -27,4 +37,5 @@ byId('reset').onclick = () => {mount(sample);status.textContent = 'Sample reset.
 byId('copy').onclick = async () => { try {await navigator.clipboard.writeText(editor.getValue());status.textContent = 'HTML copied.';} catch {status.textContent = 'Clipboard unavailable. Select and copy the output below.';} };
 byId('download').onclick = () => { const url = URL.createObjectURL(new Blob([editor.getValue()], {type:'text/html;charset=utf-8'})); const link = document.createElement('a');link.href=url;link.download='visual-weaver-draft.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='HTML downloaded.'; };
 mount(sample);
+}
 </script></body></html>

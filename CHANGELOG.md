@@ -4,6 +4,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Rebuilt the homepage hero to be shorter on mobile, bring the live editor into view sooner, and avoid stale site assets after deployment.
+
 ## [1.1.2] — 2026-12-09
 
 - Added slim, theme-aware scrollbars to the editor, tool menus, and documentation.

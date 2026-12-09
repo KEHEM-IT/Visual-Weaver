@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 import { guides, docsNav, docsCards, docsTopbar, guidePage } from '../docs/guides.mjs';
 import { mkdir, cp, copyFile, readFile, writeFile, rm } from 'node:fs/promises';
@@ -8,12 +9,24 @@ await cp('dist', '_site/dist', { recursive:true });
 await cp('examples', '_site/examples', { recursive:true });
 await copyFile('site.css', '_site/site.css');
 await copyFile('src/visual-weaver-logo.png', '_site/visual-weaver-logo.png');
-const overview = await readFile('docs/index.html', 'utf8');
-await writeFile('_site/docs/index.html', overview.replace('<!-- DOC_NAV -->', docsNav()).replace('<!-- DOC_CARDS -->', docsCards()).replace('<!-- DOC_TOPBAR -->', docsTopbar('./', '../')));
 await build({ entryPoints: ['docs/site.ts'], outfile: '_site/docs/site.js', bundle: true, minify: true, format: 'iife', target: 'es2020' });
+// Pages can cache site assets independently. Change their URL when the bytes change.
+const assetVersions = new Map();
+for (const asset of ['site.css', 'docs/site.js', 'dist/visual-weaver.css', 'dist/visual-weaver.umd.js', 'dist/visual-weaver-lite.css', 'dist/visual-weaver-lite.umd.js']) {
+  const bytes = await readFile(`_site/${asset}`);
+  assetVersions.set(asset.split('/').at(-1), createHash('sha256').update(bytes).digest('hex').slice(0, 12));
+}
+function versionAssets(html) {
+  return html.replace(/\b(href|src)="(\.[^"<>]+)"/g, (match, attr, url) => {
+    const version = assetVersions.get(url.split('/').at(-1));
+    return version ? `${attr}="${url}?v=${version}"` : match;
+  });
+}
+const overview = await readFile('docs/index.html', 'utf8');
+await writeFile('_site/docs/index.html', versionAssets(overview.replace('<!-- DOC_NAV -->', docsNav()).replace('<!-- DOC_CARDS -->', docsCards()).replace('<!-- DOC_TOPBAR -->', docsTopbar('./', '../'))));
 for (const slug of Object.keys(guides)) {
   await mkdir(`_site/docs/${slug}`, { recursive: true });
-  await writeFile(`_site/docs/${slug}/index.html`, guidePage(slug));
+  await writeFile(`_site/docs/${slug}/index.html`, versionAssets(guidePage(slug)));
 }
 const playground = await readFile('demo/index.html', 'utf8');
 const hero = await readFile('demo/hero.html', 'utf8');
@@ -24,6 +37,6 @@ function renderPlayground(isRoot) {
     .replace('<!-- HOME_HERO -->', () => hero)
     .replaceAll('{{home}}', home).replaceAll('{{docs}}', docs);
 }
-await writeFile('_site/index.html', renderPlayground(true));
-await writeFile('_site/demo/index.html', renderPlayground(false));
+await writeFile('_site/index.html', versionAssets(renderPlayground(true)));
+await writeFile('_site/demo/index.html', versionAssets(renderPlayground(false)));
 await writeFile('_site/.nojekyll', '');
