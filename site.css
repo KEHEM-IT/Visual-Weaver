@@ -136,3 +136,16 @@
 .vw-site-root, .docs-site :is(.docs-nav, .table-wrap, pre) { scrollbar-width:thin; scrollbar-color:#70658e transparent; }
 .vw-site-root::-webkit-scrollbar, .docs-site :is(.docs-nav, .table-wrap, pre)::-webkit-scrollbar { width:7px;height:7px; }
 .vw-site-root::-webkit-scrollbar-thumb, .docs-site :is(.docs-nav, .table-wrap, pre)::-webkit-scrollbar-thumb { background:#70658e;border-radius:999px; }
+
+/* Theme switching is local to the home page playground. */
+.home-site .playground[data-playground-theme="light"] {
+  color-scheme:light;
+  --doc-bg:#f5f6fb; --doc-panel:#fff; --doc-text:#20233a; --doc-muted:#525973;
+  --doc-border:#dce0eb; --doc-link:#4336a4; --doc-code:#edf0f8; --doc-focus:#654cdb; --doc-hover:#eeebff;
+  color:var(--doc-text);border-color:var(--doc-border);
+}
+.playground-header-actions { display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap; }
+.playground-theme-switch { display:inline-flex;align-items:center;gap:2px;padding:3px;background:var(--doc-bg);border:1px solid var(--doc-border);border-radius:8px; }
+.playground-theme-switch button { font:650 12px/1.2 system-ui,sans-serif;padding:5px 9px;border:1px solid transparent;border-radius:5px;background:transparent;color:var(--doc-muted);cursor:pointer; }
+.playground-theme-switch button:hover { background:var(--doc-hover);color:var(--doc-text); }
+.playground-theme-switch button[aria-pressed="true"] { background:var(--doc-hover);border-color:var(--doc-border);color:var(--doc-link); }

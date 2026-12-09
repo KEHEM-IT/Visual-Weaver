@@ -2,8 +2,11 @@
 <!-- SITE_TOPBAR -->
 <main class="docs-overview">
 <!-- HOME_HERO -->
-<section class="playground" id="docs-content" tabindex="-1" aria-labelledby="playground-title">
-  <header class="playground-header"><div><p class="eyebrow">LIVE PLAYGROUND</p><h2 id="playground-title">Try the editor</h2></div><a class="playground-docs" href="{{home}}docs/settings/">Editor settings <span aria-hidden="true">↗</span></a></header>
+<section class="playground" data-playground-theme="dark" id="docs-content" tabindex="-1" aria-labelledby="playground-title">
+  <header class="playground-header"><div><p class="eyebrow">LIVE PLAYGROUND</p><h2 id="playground-title">Try the editor</h2></div><div class="playground-header-actions"><div class="playground-theme-switch" role="group" aria-label="Playground theme">
+    <button type="button" data-playground-choice="light" aria-pressed="false">Light</button>
+    <button type="button" data-playground-choice="dark" aria-pressed="true">Dark</button>
+  </div><a class="playground-docs" href="{{home}}docs/settings/">Editor settings <span aria-hidden="true">↗</span></a></div></header>
   <div class="controls playground-controls">
     <label for="variant">Editor <select id="variant"><option value="full">Full</option><option value="lite">Lite</option></select></label>
     <label for="mode">Toolbar <select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select></label>
@@ -20,6 +23,7 @@ if (typeof VisualWeaver !== 'function' || typeof VisualWeaverLite !== 'function'
 } else {
 const variant = byId('variant'), mode = byId('mode'), output = byId('output'), status = byId('status');
 let editor;
+let playgroundTheme = 'dark';
 function refresh() { output.textContent = editor.getValue(); }
 function mount(value) {
   editor?.destroy();
@@ -27,8 +31,21 @@ function mount(value) {
   byId('full-css').disabled = lite;
   byId('lite-css').disabled = !lite;
   const Editor = lite ? VisualWeaverLite : VisualWeaver;
-  editor = new Editor('#editor', {mode:mode.value, theme:'dark', value, onChange:html => { output.textContent = html; }});
+  editor = new Editor('#editor', {mode:mode.value, theme:playgroundTheme, value, onChange:html => { output.textContent = html; }});
   refresh();
+}
+const playground = byId('docs-content');
+const themeButtons = playground.querySelectorAll('[data-playground-choice]');
+for (const button of themeButtons) {
+  button.addEventListener('click', () => {
+    const next = button.dataset.playgroundChoice;
+    if (next === playgroundTheme) return;
+    playgroundTheme = next;
+    playground.dataset.playgroundTheme = next;
+    for (const item of themeButtons) item.setAttribute('aria-pressed', String(item === button));
+    if (editor.setOptions) editor.setOptions({ theme:next });
+    else mount(editor.getValue());
+  });
 }
 variant.onchange = () => { mode.value = variant.value === 'lite' ? 'top' : 'both'; mount(editor.getValue()); };
 mode.onchange = () => mount(editor.getValue());

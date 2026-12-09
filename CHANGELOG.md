@@ -4,6 +4,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Added a Light / Dark switch to the live playground without changing the rest of the site theme.
+
 ## [1.1.3] — 2026-12-09
 
 - Fixed alignment of selected video embeds and pasted iframes. Alignment is preserved when resizing and round-tripping HTML.

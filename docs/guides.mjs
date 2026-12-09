@@ -296,7 +296,7 @@ export class ArticleEditorComponent implements AfterViewInit, OnDestroy {
 editor.setValue('<p>Updated text</p>')
 console.log(editor.getValue())`) + '<p><code>setOptions()</code> is part of the Full API. To change the toolbar mode or layout, save the HTML, destroy the instance, and create a new one. See the <a href="../api/">API overview</a> and the <a href="../dark-mode/">dark mode guide</a>.</p>')],
   'dark-mode': ['Dark mode', 'Choose how the editor appears when you embed it in your own site.',
-    step('Website appearance', '<p>The Visual Weaver website, documentation, and live playground use a fixed dark theme. This does not change the defaults for editors embedded in your app.</p>') + step('Make the editor follow the system', block(`const editor = new VisualWeaver('#article', { theme: 'auto' })
+    step('Website appearance', '<p>The Visual Weaver homepage and documentation stay dark. The live playground alone has a Light / Dark switch for comparing the editor themes. This does not change the defaults for editors embedded in your app.</p>') + step('Make the editor follow the system', block(`const editor = new VisualWeaver('#article', { theme: 'auto' })
 // Or initialize Lite with its separate stylesheet:
 // const editor = new VisualWeaverLite('#article', { theme: 'auto' })`)) + step('Match an app-controlled theme', block(`// Full editor: update without rebuilding the editor.
 editor.setOptions({ theme: isDark ? 'dark' : 'light' })`) + '<p>For standalone Lite, pass the theme when you construct it. To change an existing Lite instance, save its HTML and recreate it using the new theme and saved value.</p>') + step('Customize the Full dark palette', block(`.visual-weaver[data-theme="dark"] {
