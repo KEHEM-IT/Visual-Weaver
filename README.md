@@ -17,9 +17,9 @@ Open `http://localhost:3000/demo/`. Select text to test the floating toolbar, or
 Load Visual Weaver from jsDelivr using the version-pinned GitHub build below. No npm install or bundler is required. To self-host, copy the same CSS and JavaScript files from `dist/`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.css">
 <textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.0.0/cdn/visual-weaver.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver.umd.js"></script>
 <script>
   const editor = new VisualWeaver('#article', {
     mode: 'both', // 'top' or 'floating' to show just one toolbar
@@ -71,9 +71,29 @@ Formatting uses the browser’s native editing engine (`contenteditable` and dep
 
 Run `npm run build:site` to stage the playground and full documentation in `_site/`. Preview with `python3 -m http.server 3000 --directory _site`. In GitHub, select **Settings → Pages → Source → GitHub Actions** to deploy from `main`.
 
-### Lite editor
+### Visual Weaver Lite
 
-Use `new VisualWeaver('#article', { variant: 'lite' })` for essential formatting only. It defaults to a top toolbar; `mode: 'floating'` or `'both'` also works. Lite is a preset in the same bundle and preserves existing rich HTML.
+Lite includes subscript, superscript, and linked citations alongside basic formatting. The separate minified assets can be loaded without the full editor:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver-lite.css">
+<textarea id="article" name="article"></textarea>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.1.0/cdn/visual-weaver-lite.umd.js"></script>
+<script>new VisualWeaverLite('#article')</script>
+```
+
+```ts
+import VisualWeaverLite from 'visual-weaver/lite'
+import 'visual-weaver/lite.css'
+
+const editor = new VisualWeaverLite('#article', { mode: 'both' })
+```
+
+The full bundle still accepts `variant: 'lite'` for the compact toolbar without a smaller download.
+
+### Prepare an npm release
+
+`npm pack` runs the build and produces a tarball containing minified Full and Lite JavaScript (ESM, CommonJS and browser scripts), minified CSS, and TypeScript declarations. The stylesheet entry points are `visual-weaver/style.css` and `visual-weaver/lite.css`. Install the tarball in a test project before running `npm publish` with your npm account.
 
 ### Updating an existing integration
 

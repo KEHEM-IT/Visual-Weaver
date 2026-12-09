@@ -1,6 +1,6 @@
 {
   "name": "visual-weaver",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Free open-source WYSIWYG rich text editor like Summernote & Froala. Zero dependencies. HTML + CSS + TypeScript + SVG icons. Works with CDN, Vanilla JS, TypeScript, React, Vue, Nuxt, Next.js, WordPress, Python and any framework.",
   "license": "MIT",
   "author": "Visual Weaver Contributors",
@@ -23,17 +23,40 @@
   "jsdelivr": "./dist/visual-weaver.umd.js",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
     },
     "./dist/visual-weaver.css": "./dist/visual-weaver.css",
     "./dist/visual-weaver.umd.js": "./dist/visual-weaver.umd.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./lite": {
+      "import": {
+        "types": "./dist/lite.d.mts",
+        "default": "./dist/lite.mjs"
+      },
+      "require": {
+        "types": "./dist/lite.d.ts",
+        "default": "./dist/lite.js"
+      }
+    },
+    "./dist/visual-weaver-lite.css": "./dist/visual-weaver-lite.css",
+    "./dist/visual-weaver-lite.umd.js": "./dist/visual-weaver-lite.umd.js",
+    "./style.css": "./dist/visual-weaver.css",
+    "./lite.css": "./dist/visual-weaver-lite.css"
   },
   "files": [
     "dist",
-    "frameworks",
+    "frameworks/*/*.tsx",
+    "frameworks/*/*.vue",
+    "frameworks/*/*.ts",
+    "frameworks/*/*.php",
+    "frameworks/*/*.py",
     "examples",
     "docs",
     "README.md",
@@ -41,15 +64,16 @@
     "src"
   ],
   "scripts": {
-    "build": "tsup && npm run build:css",
-    "build:css": "cp src/styles.css dist/visual-weaver.css && cp src/styles.css dist/index.css && cp dist/index.global.js dist/visual-weaver.umd.js && cp dist/index.global.js dist/visual-weaver.js",
+    "build": "tsup && node scripts/build-assets.mjs",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "demo": "python3 -m http.server 3000 --bind 0.0.0.0",
-    "prepublishOnly": "npm run build",
-    "build:site": "npm run build && node scripts/build-site.mjs"
+    "build:site": "npm run build && node scripts/build-site.mjs",
+    "prepack": "npm run build",
+    "build:cdn": "npm run build && node scripts/prepare-cdn.mjs"
   },
   "devDependencies": {
+    "esbuild": "^0.25.12",
     "tsup": "^8.3.0",
     "typescript": "^5.6.0"
   },

@@ -1,18 +1,26 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Weaver · Playground</title><link rel="stylesheet" href="../site.css"><link rel="stylesheet" href="../dist/visual-weaver.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Visual Weaver · Playground</title><link rel="stylesheet" href="../site.css"><link id="full-css" rel="stylesheet" href="../dist/visual-weaver.css"><link id="lite-css" rel="stylesheet" href="../dist/visual-weaver-lite.css" disabled></head><body>
 <nav aria-label="Primary"><div><strong>Visual Weaver</strong><a href="./" aria-current="page">Playground</a><a href="../docs/">Documentation</a><a href="https://github.com/KEHEM-IT/Visual-Weaver">GitHub</a></div></nav>
 <main><header><span class="eyebrow">VISUAL WEAVER / LIVE PLAYGROUND</span><h1>Write it your way.</h1><p>Try the top toolbar, select text for contextual formatting, or use both. Inspect the HTML as you edit and copy it into your own project.</p></header>
 <div class="controls"><label for="variant">Editor</label><select id="variant"><option value="full">Full</option><option value="lite">Lite</option></select><label for="mode">Toolbar</label><select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select><label for="theme">Theme</label><select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">System</option></select><button id="reset" type="button">Reset sample</button><button id="copy" type="button">Copy HTML</button><button id="download" type="button">Download HTML</button><output id="status" role="status"></output></div>
 <div id="editor"></div><section class="panel" aria-labelledby="html-title"><h2 id="html-title">HTML output</h2><pre><code id="output"></code></pre></section><footer>Zero runtime dependencies · MIT licensed · <a href="../docs/">Get started with Visual Weaver</a></footer></main>
-<script src="../dist/visual-weaver.umd.js"></script><script>
+<script src="../dist/visual-weaver.umd.js"></script><script src="../dist/visual-weaver-lite.umd.js"></script><script>
 const sample = '<h2>A blank page is a good start.</h2><p>Select <strong>these words</strong> to try the floating toolbar. Switch between toolbar modes without losing your draft.</p><ul><li>Format a heading</li><li>Insert a link or a table</li><li>Copy the resulting HTML</li><li>Select <span>1</span> and click Insert reference to create a linked citation.</li></ul><table><tbody><tr><th>Try it</th><th>How</th></tr><tr><td>Resize a table</td><td>Click a cell to resize the table, or use + to insert a row or column.</td></tr></tbody></table>';
 const byId = id => document.getElementById(id);
 const variant = byId('variant'), mode = byId('mode'), theme = byId('theme'), output = byId('output'), status = byId('status');
 let editor;
 function refresh() { output.textContent = editor.getValue(); }
-function mount(value) { editor?.destroy(); editor = new VisualWeaver('#editor', {variant:variant.value, mode:mode.value, theme:theme.value, value, onChange:html => { output.textContent = html; }}); refresh(); }
+function mount(value) {
+  editor?.destroy();
+  const lite = variant.value === 'lite';
+  byId('full-css').disabled = lite;
+  byId('lite-css').disabled = !lite;
+  const Editor = lite ? VisualWeaverLite : VisualWeaver;
+  editor = new Editor('#editor', {mode:mode.value, theme:theme.value, value, onChange:html => { output.textContent = html; }});
+  refresh();
+}
 variant.onchange = () => { mode.value = variant.value === 'lite' ? 'top' : 'both'; mount(editor.getValue()); };
 mode.onchange = () => mount(editor.getValue());
-theme.onchange = () => editor.setOptions({theme:theme.value});
+theme.onchange = () => editor.setOptions ? editor.setOptions({theme:theme.value}) : mount(editor.getValue());
 byId('editor').addEventListener('input', refresh);
 byId('reset').onclick = () => {mount(sample);status.textContent = 'Sample reset.';};
 byId('copy').onclick = async () => { try {await navigator.clipboard.writeText(editor.getValue());status.textContent = 'HTML copied.';} catch {status.textContent = 'Clipboard unavailable. Select and copy the output below.';} };

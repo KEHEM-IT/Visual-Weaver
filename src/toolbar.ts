@@ -33,14 +33,7 @@ export const FLOATING_TOOLBAR: string[] = [
   'bold', 'italic', 'underline', 'strikethrough', 'link', 'reference', 'color', 'fontsize', 'style'
 ]
 
-export const LITE_TOOLBAR: string[][] = [
-  ['undo', 'redo'],
-  ['bold', 'italic', 'underline'],
-  ['ul', 'ol'],
-  ['link', 'clear']
-]
-
-export const LITE_FLOATING_TOOLBAR: string[] = ['bold', 'italic', 'underline', 'link']
+export { LITE_TOOLBAR, LITE_FLOATING_TOOLBAR } from './lite-tools'
 
 const BUTTON_DEFS: Record<string, { icon: string; label: string; title: string; shortcut?: string }> = {
   bold: { icon: 'bold', label: 'Bold', title: 'Bold (Ctrl+B)', shortcut: 'Ctrl+B' },
