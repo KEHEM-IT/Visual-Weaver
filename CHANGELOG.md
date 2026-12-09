@@ -4,6 +4,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Fixed website icon rendering by embedding Font Awesome paths directly in the HTML.
+
 ## [1.2.0] — 2026-12-09
 
 - Added per-editor tool disabling and custom toolbar layouts in Full and Lite, with examples for CDN, frameworks, server templates, and WordPress.

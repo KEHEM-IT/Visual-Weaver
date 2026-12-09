@@ -177,7 +177,6 @@
 }
 
 /* Decorative Font Awesome SVGs: no icon font or external requests. */
-.site-icon-defs { position:absolute;width:0;height:0;overflow:hidden;pointer-events:none; }
 .site-icon { width:1em;height:1em;fill:currentColor;vertical-align:-.12em;flex:none; }
 .docs-topbar-links .site-icon,.mobile-primary-links .site-icon,.docs-nav .site-icon,.mobile-guide-links .site-icon { margin-inline-end:.18em; }
 .mobile-nav-trigger .site-icon,.mobile-nav-header .site-icon { width:1.2em;height:1.2em; }

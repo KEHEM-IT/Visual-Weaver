@@ -18,12 +18,16 @@ for (const asset of ['site.css', 'docs/site.js', 'dist/visual-weaver.css', 'dist
   assetVersions.set(asset.split('/').at(-1), createHash('sha256').update(bytes).digest('hex').slice(0, 12));
 }
 const iconSprite = await readFile('docs/site-icons.svg', 'utf8');
+const icons = new Map(Array.from(iconSprite.matchAll(/<symbol id="fa-([\w-]+)" viewBox="([^"]+)">([\s\S]*?)<\/symbol>/g),
+  ([, name, viewBox, paths]) => [name, { viewBox, paths }]));
 await copyFile('docs/FONTAWESOME-LICENSE.txt', '_site/FONTAWESOME-LICENSE.txt');
 function versionAssets(html) {
   if (html.includes('<!-- ICON:')) {
-    html = html.replace('</body>', () => `${iconSprite}</body>`).replace(/<!-- ICON:([\w-]+) -->/g, (_, name) => {
-      if (!iconSprite.includes(`id="fa-${name}"`)) throw new Error(`Unknown site icon: ${name}`);
-      return `<svg class="site-icon" aria-hidden="true" focusable="false"><use href="#fa-${name}"/></svg>`;
+    html = html.replace('</head>', '<!-- Icons: Font Awesome Free 6.7.2 by Fonticons, Inc. (CC BY 4.0) --></head>');
+    html = html.replace(/<!-- ICON:([\w-]+) -->/g, (_, name) => {
+      const icon = icons.get(name);
+      if (!icon) throw new Error(`Unknown site icon: ${name}`);
+      return `<svg class="site-icon" viewBox="${icon.viewBox}" fill="currentColor" aria-hidden="true" focusable="false">${icon.paths}</svg>`;
     });
   }
   return html.replace(/\b(href|src)="(\.[^"<>]+)"/g, (match, attr, url) => {
