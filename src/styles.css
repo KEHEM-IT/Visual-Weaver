@@ -550,3 +550,13 @@
 .visual-weaver-math-preview { overflow:auto; padding:.65rem; min-height:2.75rem; border:1px solid var(--visual-weaver-border); border-radius:6px; }
 .visual-weaver-formula { white-space:nowrap; }
 .visual-weaver-formula:has(> math[display="block"]) { display:block; overflow-x:auto; }
+
+.visual-weaver-math-row { display:flex; flex:1 0 100%; min-width:0; flex-wrap:wrap; align-items:center; gap:4px; border-top:1px solid var(--visual-weaver-border); margin-top:3px; padding-top:4px; }
+.visual-weaver-math-buttons,.visual-weaver-math-operands { display:flex; flex-wrap:wrap; align-items:center; gap:3px; min-width:0; }
+.visual-weaver-math-row > [data-command="math"] { border:1px solid var(--visual-weaver-border); margin-inline-end:3px; }
+.visual-weaver-math-button { font:600 17px/1 system-ui,sans-serif; padding-inline:6px; }
+.visual-weaver-math-operands { gap:6px; margin-inline:4px; }
+.visual-weaver-math-operands label { display:flex; align-items:center; gap:4px; font:600 12px/1.2 system-ui,sans-serif; }
+.visual-weaver-math-operands input { width:78px; min-height:28px; padding:3px 5px; border:1px solid var(--visual-weaver-border); border-radius:5px; background:var(--visual-weaver-toolbar-bg); color:inherit; font:inherit; }
+.visual-weaver-math-status { font:400 12px/1.4 system-ui,sans-serif; overflow-wrap:anywhere; }
+.visual-weaver-math-status:empty { display:none; }

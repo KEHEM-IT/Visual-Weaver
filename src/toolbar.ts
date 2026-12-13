@@ -2,6 +2,7 @@
  * Toolbar builder — classic top toolbar.
  * Renders groups, dropdowns (style/font/size/color/align), and buttons with SVG icons.
  */
+import { mathTools, type MathToolId } from './math-tools'
 import { el } from './utils'
 import { getIcon } from './icons'
 import { FONT_NAMES, FONT_SIZES } from './commands'
@@ -11,6 +12,7 @@ import type { VisualWeaverOptions } from './types'
 export interface ToolbarCallbacks {
   onCommand: (name: string, value?: string) => void
   onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math') => void
+  onInsertMathTool: (id: MathToolId, first: string, second: string) => string | null
   onToggleCodeView: () => void
   onToggleFullscreen: () => void
   onHelp: () => void
@@ -275,11 +277,40 @@ export function closeAllDropdowns(root: Document | HTMLElement = document): void
   })
 }
 
+function makeMathRow(cb: ToolbarCallbacks): HTMLElement {
+  const row = el('div', { class: 'visual-weaver-math-row', role: 'group', 'aria-label': 'Math tools' })
+  row.append(makeButton('math', cb))
+  const buttons = el('div', { class: 'visual-weaver-math-buttons' })
+  const operands = el('div', { class: 'visual-weaver-math-operands', role: 'group', 'aria-label': 'Optional formula values' })
+  const first = el('input', { type: 'text', maxlength: '1000', spellcheck: 'false', placeholder: 'Optional', 'aria-label': 'First math value' })
+  const second = el('input', { type: 'text', maxlength: '1000', spellcheck: 'false', placeholder: 'Optional', 'aria-label': 'Second math value' })
+  operands.append(el('label', {}, ['A', first]), el('label', {}, ['B', second]))
+  const status = el('span', { class: 'visual-weaver-math-status', role: 'status' })
+  for (const tool of mathTools) {
+    if (cb.getOptions().disabledTools?.includes(`math-${tool.id}`)) continue
+    const button = el('button', {
+      type: 'button', class: 'visual-weaver-btn visual-weaver-math-button',
+      'data-command': `math-${tool.id}`, 'aria-label': `Insert ${tool.label.toLowerCase()}`, title: `Insert ${tool.label.toLowerCase()}`
+    }, [tool.icon])
+    button.addEventListener('mousedown', event => event.preventDefault())
+    button.addEventListener('click', () => {
+      const error = cb.onInsertMathTool(tool.id, first.value, second.value)
+      status.textContent = error || `${tool.label} inserted.`
+    })
+    buttons.append(button)
+  }
+  if (buttons.childElementCount) row.append(buttons, operands)
+  row.append(status)
+  return row
+}
+
 export function buildToolbar(cb: ToolbarCallbacks, groups: string[][]): HTMLElement {
   const toolbar = el('div', { class: 'visual-weaver-toolbar', role: 'toolbar', 'aria-label': 'Formatting toolbar' })
   const dropdownNames = new Set(['style', 'font', 'fontsize', 'color', 'align'])
 
-  groups.forEach((group, gi) => {
+  const hasMath = groups.some(group => group.includes('math'))
+  const regularGroups = groups.map(group => group.filter(name => name !== 'math')).filter(group => group.length)
+  regularGroups.forEach((group, gi) => {
     const groupEl = el('div', { class: 'visual-weaver-toolbar-group' })
     for (const name of group) {
       if (dropdownNames.has(name)) {
@@ -289,10 +320,12 @@ export function buildToolbar(cb: ToolbarCallbacks, groups: string[][]): HTMLElem
       }
     }
     toolbar.appendChild(groupEl)
-    if (gi < groups.length - 1) {
+    if (gi < regularGroups.length - 1) {
       toolbar.appendChild(el('div', { class: 'visual-weaver-toolbar-divider', 'aria-hidden': 'true' }))
     }
   })
+
+  if (hasMath) toolbar.append(makeMathRow(cb))
 
   // Close dropdowns on outside click
   document.addEventListener('click', (e) => {

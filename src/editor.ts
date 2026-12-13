@@ -1,3 +1,4 @@
+import { mathTools, type MathToolId } from './math-tools'
 import { renderFormula } from './math'
 import { commandTool, nativeTool } from './tool-policy'
 import { addReference } from './references'
@@ -108,6 +109,7 @@ export class VisualWeaver {
     const toolbarCb = {
       onCommand: (name: string, value?: string) => this.execCommand(name, value),
       onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math') => this.openModal(type),
+      onInsertMathTool: (id: MathToolId, first: string, second: string) => this.insertMathTool(id, first, second),
       onToggleCodeView: () => this.toggleCodeView(),
       onToggleFullscreen: () => this.toggleFullscreen(),
       onHelp: () => this.modals.open('help'),
@@ -346,12 +348,29 @@ export class VisualWeaver {
     return this
   }
 
+  private insertMathTool(id: MathToolId, first: string, second: string): string | null {
+    const tool = mathTools.find(item => item.id === id)
+    if (!tool || this.blockedTools.has(`math-${id}`)) return 'This math tool is unavailable.'
+    this.saveSelection()
+    const selected = this.savedRange?.toString().trim()
+    const a = first.trim() || selected || ('a' in tool ? tool.a : '')
+    const b = second.trim() || ('b' in tool ? tool.b : '')
+    const error = this.insertMath(tool.latex(a, b))
+    if (!error) this.saveSelection()
+    return error
+  }
+
   /** Insert a LaTeX formula as portable MathML; return an error or null on success. */
   insertMath(latex: string, display = false): string | null {
     if (this.blockedTools.has('math') || this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'Math insertion is unavailable.'
     try {
       const math = renderFormula(latex, display, this.options.mathRenderer)
-      this.insertHTML(`<span class="visual-weaver-formula" contenteditable="false">${math}</span>`)
+      this.restoreSelection()
+      // A trailing editable space leaves a caret position after the atomic formula.
+      const html = `<span class="visual-weaver-formula" contenteditable="false">${math}</span>&nbsp;`
+      if (!commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)) return 'Place the cursor in the editor and try again.'
+      this.saveSelection()
+      this.emitChange()
       return null
     } catch (error) {
       return error instanceof Error ? error.message : 'Could not render this formula.'

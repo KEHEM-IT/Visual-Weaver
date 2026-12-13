@@ -69,7 +69,7 @@ mathToggle.onclick = async () => {
     if (variant.value === 'full') mount(editor.getValue());
     mathLoading = false;
     syncMathToggle();
-    if (variant.value === 'full') mathStatus.textContent = 'Math enabled. Use Σ Insert math formula in the toolbar.';
+    if (variant.value === 'full') mathStatus.textContent = 'Math enabled. Use the top toolbar’s Σ row for quick formulas, or Σ for custom LaTeX.';
   } catch {
     mathLoading = false;
     syncMathToggle();

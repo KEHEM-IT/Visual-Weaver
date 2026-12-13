@@ -4,6 +4,9 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+## [1.3.1] — 2026-12-09
+
+- Added direct-insert math tools and optional values on the Σ toolbar row while retaining the custom LaTeX modal and API.
 - Added an opt-in Math formulas toggle to the Full editor in the Live Playground.
 
 ## [1.3.0] — 2026-12-09
@@ -85,7 +88,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Linked superscript citations, an automatically generated References section, and backlinks to the article.
 - GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
 
-[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.0...main
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.1...main
+[1.3.1]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.5...v1.2.0
 [1.1.5]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.1.4...v1.1.5
