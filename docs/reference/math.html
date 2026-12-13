@@ -1,0 +1,23 @@
+<section><h2>Enable math in the Full editor</h2>
+<p>The Math formula tool is off by default. Set <code>math: true</code> and load KaTeX before using the tool. Visual Weaver does not bundle KaTeX. The editor inserts native MathML, so this setup does not need KaTeX CSS.</p>
+<h3>HTML via CDN</h3><pre><code class="language-html">&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.0/cdn/visual-weaver.css"&gt;
+&lt;textarea id="editor"&gt;&lt;/textarea&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/katex@0.16.33/dist/katex.min.js"
+  integrity="sha384-YPHNAPyrxGS8BNnA7Q4ommqra8WQPEjooVSLzFgwgs8OXJBvadbyvx4QpfiFurGr"
+  crossorigin="anonymous"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.0/cdn/visual-weaver.umd.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const editor = new VisualWeaver('#editor', { math: true });
+&lt;/script&gt;</code></pre><h3>npm and frameworks</h3><p>Install Visual Weaver 1.3 or later and KaTeX. Use these options in the editor's client-side initialization hook, or pass them through your wrapper's options.</p><pre><code class="language-bash">npm install visual-weaver katex@0.16.33</code></pre><pre><code class="language-javascript">import VisualWeaver from 'visual-weaver'
+import 'visual-weaver/style.css'
+import katex from 'katex'
+
+const editor = new VisualWeaver('#editor', {
+  math: true,
+  mathRenderer: katex.renderToString
+})</code></pre></section>
+<section><h2>Write a formula</h2><p>Open <strong>Insert math formula</strong> (Σ), enter one LaTeX expression without surrounding dollar signs, and check the live preview. Choose <strong>Display on its own line</strong> for larger expressions. Click <strong>Insert formula</strong> when the preview is ready.</p><pre><code class="language-plaintext">\frac{\partial f}{\partial x} = \sum_{k=1}^{n} \sqrt{x_k}
+\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}
+\begin{pmatrix} a &amp; b \\ c &amp; d \end{pmatrix}</code></pre><p>With custom toolbars, add <code>math</code> to <code>toolbar</code> or <code>floatingToolbar</code>. Keep it hidden with <code>disabledTools: ['math']</code>. The standalone Lite build and the Full bundle's Lite preset do not include formula authoring.</p><pre><code class="language-javascript">const error = editor.insertMath(String.raw`\frac{1}{2}`, true)
+if (error) console.error(error)</code></pre></section>
+<section><h2>Save and display formulas</h2><p><code>editor.getValue()</code> and textarea submissions include MathML. The LaTeX source is stored in the MathML annotation. Modern browsers can display saved formulas without running KaTeX or Visual Weaver. Older WebViews and HTML consumers without MathML support may not display them correctly. If you sanitize saved HTML, allow the presentation MathML elements and attributes your app needs; do not enable arbitrary HTML or event handlers inside math.</p><p>See <a href="https://katex.org/docs/supported.html">supported KaTeX commands</a> for syntax and limitations.</p></section>

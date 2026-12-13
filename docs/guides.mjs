@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.2.0/cdn'
+const CDN = 'https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.0/cdn'
 const repo = 'https://github.com/KEHEM-IT/Visual-Weaver/tree/main/frameworks'
 const esc = text => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const siteUrl = 'https://kehem-it.github.io/Visual-Weaver/'
@@ -328,6 +328,7 @@ Object.assign(guides, {
   lite: ['Visual Weaver Lite', 'Load only the essentials with the standalone Lite CSS and JavaScript.', reference('lite')],
   api: ['API and events', 'Read and write HTML, run formatting commands, and listen for editor changes.', reference('api')],
   citations: ['Citations and references', 'Add a linked superscript citation and a reference at the end of an article.', reference('citations')],
+  math: ['Math formulas', 'Enable LaTeX authoring and insert portable MathML in the Full editor.', reference('math')],
   'forms-media': ['Forms & media', 'Submit HTML, insert and resize media and tables, or connect image uploads.', reference('forms-media')],
   troubleshooting: ['Troubleshooting', 'Solve common setup issues and prepare your integration for production.', reference('troubleshooting')],
   development: ['Development & deployment', 'Build the playground and docs locally or deploy them with GitHub Pages.', reference('development')]
@@ -363,6 +364,7 @@ for (const slug of ['quick-start','html-cdn','vanilla','typescript','lite','reac
 }
 
 guides.settings[2] += reference('settings')
+guides['html-cdn'][2] += step('Optional: math formulas', '<p>To enable LaTeX formulas, see the <a href="../math/">Math formulas guide</a> for the CDN setup.</p>')
 
 export const highlightAssets = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css" integrity="sha384-wH75j6z1lH97ZOpMOInqhgKzFkAInZPPSPlZpYKYTOqsaizPvhQZmAtLcPKXpLyH" crossorigin="anonymous"><script id="doc-highlighter" async src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js" integrity="sha384-RH2xi4eIQ/gjtbs9fUXM68sLSi99C7ZWBRX1vDrVv6GQXRibxXLbwO2NGZB74MbU" crossorigin="anonymous"></script>`
 
@@ -370,7 +372,7 @@ export const groups = [
   ['Setup', ['settings','quick-start','html-cdn','vanilla','typescript','lite','dark-mode']],
   ['Frontend frameworks', ['react','next','vue','nuxt','svelte','angular']],
   ['Server & CMS', ['node','python','flask','django','wordpress']],
-  ['Reference', ['api','citations','forms-media','troubleshooting','development']]
+  ['Reference', ['api','citations','forms-media','math','troubleshooting','development']]
 ]
 
 const groupIcons = ['gear', 'layer-group', 'server', 'circle-info']

@@ -1,3 +1,4 @@
+import { renderFormula } from './math'
 import { commandTool, nativeTool } from './tool-policy'
 import { addReference } from './references'
 /**
@@ -82,9 +83,11 @@ export class VisualWeaver {
     this.blockedTools = new Set(this.options.disabledTools)
     if (this.options.codeView === false) this.blockedTools.add('codeview')
     if (this.options.fullscreen === false) this.blockedTools.add('fullscreen')
+    if (!this.options.math || lite) this.blockedTools.add('math')
     const allowed = (name: string) => !this.blockedTools.has(name)
-    const topTools = (this.options.toolbar ?? DEFAULT_TOOLBAR).map(group => group.filter(allowed)).filter(group => group.length)
-    const floatTools = (this.options.floatingToolbar ?? FLOATING_TOOLBAR).filter(allowed)
+    const configuredTop = merged.toolbar ?? (allowed('math') ? [...DEFAULT_TOOLBAR, ['math']] : this.options.toolbar ?? DEFAULT_TOOLBAR)
+    const topTools = configuredTop.map(group => group.filter(allowed)).filter(group => group.length)
+    const floatTools = (merged.floatingToolbar ?? (allowed('math') ? [...FLOATING_TOOLBAR, 'math'] : this.options.floatingToolbar ?? FLOATING_TOOLBAR)).filter(allowed)
     enableStyleWithCSS()
 
     // If target is a textarea, replace it with editor but keep it synced (form-friendly)
@@ -104,7 +107,7 @@ export class VisualWeaver {
 
     const toolbarCb = {
       onCommand: (name: string, value?: string) => this.execCommand(name, value),
-      onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference') => this.openModal(type),
+      onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math') => this.openModal(type),
       onToggleCodeView: () => this.toggleCodeView(),
       onToggleFullscreen: () => this.toggleFullscreen(),
       onHelp: () => this.modals.open('help'),
@@ -192,6 +195,8 @@ export class VisualWeaver {
       onInsertImage: (url, alt, caption) => this.insertImage(url, alt, caption),
       onInsertVideo: (url) => this.insertVideo(url),
       onInsertReference: (number, text, url) => this.insertReference(number, text, url),
+      onRenderMath: (latex, display) => renderFormula(latex, display, this.options.mathRenderer),
+      onInsertMath: (latex, display) => this.insertMath(latex, display),
       onInsertTable: (rows, cols, header) => this.insertTable(rows, cols, header),
       onUploadImage: (file) => this.resolveImageUpload(file)
     }, this.options.theme)
@@ -339,6 +344,18 @@ export class VisualWeaver {
     commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
     this.emitChange()
     return this
+  }
+
+  /** Insert a LaTeX formula as portable MathML; return an error or null on success. */
+  insertMath(latex: string, display = false): string | null {
+    if (this.blockedTools.has('math') || this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'Math insertion is unavailable.'
+    try {
+      const math = renderFormula(latex, display, this.options.mathRenderer)
+      this.insertHTML(`<span class="visual-weaver-formula" contenteditable="false">${math}</span>`)
+      return null
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not render this formula.'
+    }
   }
 
   insertImage(url: string, alt = '', caption = ''): this {
@@ -788,7 +805,7 @@ export class VisualWeaver {
     return true
   }
 
-  private openModal(type: 'link' | 'image' | 'video' | 'table' | 'reference'): void {
+  private openModal(type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math'): void {
     if (this.blockedTools.has(type)) return
     this.saveSelection()
     const sel = window.getSelection()

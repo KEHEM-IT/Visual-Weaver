@@ -546,3 +546,7 @@
 :is(.visual-weaver-editable, .visual-weaver-dropdown-menu, .visual-weaver-codeview, .visual-weaver-modal, .visual-weaver-editable pre)::-webkit-scrollbar-thumb { background:var(--visual-weaver-scroll-thumb, #8a96aa); border-radius:999px; }
 .visual-weaver-dropdown-menu { overscroll-behavior:contain; }
 .visual-weaver-dropdown[data-dropdown="font"] .visual-weaver-dropdown-menu { max-height:min(236px, 45vh, var(--visual-weaver-height, 300px)); }
+
+.visual-weaver-math-preview { overflow:auto; padding:.65rem; min-height:2.75rem; border:1px solid var(--visual-weaver-border); border-radius:6px; }
+.visual-weaver-formula { white-space:nowrap; }
+.visual-weaver-formula:has(> math[display="block"]) { display:block; overflow-x:auto; }

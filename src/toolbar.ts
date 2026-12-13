@@ -10,7 +10,7 @@ import type { VisualWeaverOptions } from './types'
 
 export interface ToolbarCallbacks {
   onCommand: (name: string, value?: string) => void
-  onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference') => void
+  onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math') => void
   onToggleCodeView: () => void
   onToggleFullscreen: () => void
   onHelp: () => void
@@ -61,6 +61,7 @@ const BUTTON_DEFS: Record<string, { icon: string; label: string; title: string; 
   redo: { icon: 'redo', label: 'Redo', title: 'Redo (Ctrl+Y)' },
   codeview: { icon: 'codeview', label: 'Code view', title: 'Code view (HTML)' },
   fullscreen: { icon: 'fullscreen', label: 'Fullscreen', title: 'Fullscreen' },
+  math: { icon: 'math', label: 'Insert math formula', title: 'Insert math formula (LaTeX)' },
   help: { icon: 'help', label: 'Help', title: 'Help & shortcuts' }
 }
 
@@ -89,6 +90,7 @@ function handleButton(name: string, cb: ToolbarCallbacks) {
     case 'video':
     case 'table':
     case 'reference':
+    case 'math':
       cb.onOpenModal(name)
       break
     case 'codeview':

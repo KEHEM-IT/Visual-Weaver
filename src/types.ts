@@ -1,3 +1,5 @@
+import type { MathRenderer } from './math'
+
 /**
  * VisualWeaver — public types
  * Zero-dependency WYSIWYG editor. HTML + CSS + TypeScript + SVG.
@@ -47,6 +49,7 @@ export type ToolbarButtonName =
   | 'code'
   | 'undo'
   | 'redo'
+  | 'math'
   | 'codeview'
   | 'fullscreen'
   | 'wordcount'
@@ -106,6 +109,10 @@ export interface VisualWeaverOptions extends VisualWeaverCallbacks {
   value?: string
   /** Show word/character count footer. Default: true */
   wordCount?: boolean
+  /** Enable LaTeX formulas in Full. Off by default; load KaTeX or provide mathRenderer. */
+  math?: boolean
+  /** Optional imported KaTeX renderToString function (instead of the browser global). */
+  mathRenderer?: MathRenderer
   /** Show HTML code view toggle. Default: true */
   codeView?: boolean
   /** Show fullscreen toggle. Default: true */

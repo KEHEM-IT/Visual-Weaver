@@ -44,3 +44,5 @@ declare global {
 if (typeof window !== 'undefined' && typeof document !== 'undefined') {
   window.VisualWeaver = VisualWeaver
 }
+
+export type { MathRenderer } from './math'

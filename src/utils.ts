@@ -1,3 +1,4 @@
+import { cleanMath, MATH_NAMESPACE } from './math'
 /**
  * Small DOM + HTML helpers. No dependencies.
  */
@@ -55,6 +56,15 @@ export function sanitizeHtml(html: string): string {
   while (walker.nextNode()) {
     const node = walker.currentNode as Element
     const tag = node.tagName.toLowerCase()
+    if (node.namespaceURI === MATH_NAMESPACE && tag === 'math') {
+      cleanMath(node)
+      // The subtree was sanitized independently using the MathML allowlist.
+      // Move the walker to the last element in this MathML subtree.
+      let last = node
+      while (last.lastElementChild) last = last.lastElementChild
+      walker.currentNode = last
+      continue
+    }
     if (!ALLOWED_TAGS.has(tag)) {
       toRemove.push(node)
       continue

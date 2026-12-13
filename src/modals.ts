@@ -8,13 +8,15 @@ import type { VisualWeaverOptions } from './types'
 
 type ModalTheme = NonNullable<VisualWeaverOptions['theme']>
 
-export type ModalType = 'link' | 'image' | 'video' | 'table' | 'reference' | 'help'
+export type ModalType = 'link' | 'image' | 'video' | 'table' | 'reference' | 'math' | 'help'
 
 export interface ModalCallbacks {
   onInsertLink: (url: string, text: string, targetBlank: boolean) => void
   onInsertImage: (url: string, alt: string, caption: string) => void
   onInsertVideo: (url: string) => void
   onInsertReference: (number: string, text: string, url: string) => string | null
+  onRenderMath: (latex: string, display: boolean) => string
+  onInsertMath: (latex: string, display: boolean) => string | null
   onInsertTable: (rows: number, cols: number, header: boolean) => void
   onUploadImage?: (file: File) => Promise<string> | string
 }
@@ -46,6 +48,7 @@ export class ModalManager {
       video: 'Insert video',
       table: 'Insert table',
       reference: 'Insert reference',
+      math: 'Insert math formula',
       help: 'Help & keyboard shortcuts'
     }
     header.appendChild(el('h3', { class: 'visual-weaver-modal-title' }, [titles[type]]))
@@ -63,6 +66,7 @@ export class ModalManager {
     else if (type === 'video') this.buildVideoForm(body)
     else if (type === 'table') this.buildTableForm(body)
     else if (type === 'reference') this.buildReferenceForm(body, selectedText)
+    else if (type === 'math') this.buildMathForm(body)
     else if (type === 'help') this.buildHelp(body)
 
     overlay.appendChild(dialog)
@@ -76,7 +80,7 @@ export class ModalManager {
     this.overlay = overlay
 
     // Focus first input
-    const firstInput = overlay.querySelector('input, select, button:not(.visual-weaver-modal-close)') as HTMLElement | null
+    const firstInput = overlay.querySelector('textarea, input, select, button:not(.visual-weaver-modal-close)') as HTMLElement | null
     firstInput?.focus()
   }
 
@@ -278,6 +282,41 @@ export class ModalManager {
         preview.append(frame)
       }, 350)
     })
+  }
+
+  private buildMathForm(body: HTMLElement): void {
+    const input = el('textarea', { class: 'visual-weaver-input', rows: '4', maxlength: '4000', spellcheck: 'false' })
+    input.placeholder = String.raw`\frac{a}{b} + \sqrt{x}`
+    const display = el('input', { type: 'checkbox' })
+    const preview = el('div', { class: 'visual-weaver-math-preview', 'aria-label': 'Formula preview' })
+    const status = el('p', { class: 'visual-weaver-status', role: 'status' }, ['Enter LaTeX without dollar signs to preview your formula.'])
+    body.append(this.field('LaTeX formula', input), el('label', { class: 'visual-weaver-check' }, [display, 'Display on its own line']), preview, status)
+    const submit = this.footer(body, () => {
+      const error = this.cb.onInsertMath(input.value, display.checked)
+      if (error) { status.textContent = error; return }
+      this.close()
+    }, 'Insert formula')
+    submit.disabled = true
+    let timer = 0
+    const update = () => {
+      window.clearTimeout(timer)
+      submit.disabled = true
+      preview.replaceChildren()
+      if (!input.value.trim()) { status.textContent = 'Enter LaTeX to preview your formula.'; return }
+      status.textContent = 'Rendering formula…'
+      timer = window.setTimeout(() => {
+        if (!body.isConnected) return
+        try {
+          preview.innerHTML = this.cb.onRenderMath(input.value, display.checked)
+          status.textContent = 'Formula preview ready.'
+          submit.disabled = false
+        } catch (error) {
+          status.textContent = error instanceof Error ? error.message : 'Invalid LaTeX formula.'
+        }
+      }, 180)
+    }
+    input.addEventListener('input', update)
+    display.addEventListener('change', update)
   }
 
   private buildTableForm(body: HTMLElement): void {
