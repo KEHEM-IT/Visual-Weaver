@@ -4,6 +4,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Added an opt-in Math formulas toggle to the Full editor in the Live Playground.
+
 ## [1.3.0] — 2026-12-09
 
 - Added opt-in LaTeX formula authoring with live preview and native MathML export in the Full editor.

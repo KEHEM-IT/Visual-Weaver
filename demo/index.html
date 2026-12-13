@@ -10,6 +10,8 @@
   <div class="controls playground-controls">
     <label for="variant">Editor <select id="variant"><option value="full">Full</option><option value="lite">Lite</option></select></label>
     <label for="mode">Toolbar <select id="mode"><option value="both">Both</option><option value="top">Top only</option><option value="floating">Floating only</option></select></label>
+    <button id="playground-math" type="button" aria-pressed="false" disabled><span aria-hidden="true">Σ</span> Math formulas</button>
+    <span id="playground-math-status" class="playground-math-status" role="status"></span>
     <button id="reset" type="button"> <!-- ICON:rotate-left --> Reset sample</button>
   </div>
   <div id="editor"><p role="status">Loading the playground…</p></div>
@@ -28,6 +30,52 @@ if (typeof VisualWeaver !== 'function' || typeof VisualWeaverLite !== 'function'
 const variant = byId('variant'), mode = byId('mode'), output = byId('output'), status = byId('status');
 let editor;
 let playgroundTheme = 'dark';
+const mathToggle = byId('playground-math'), mathStatus = byId('playground-math-status');
+let mathEnabled = false, mathLoading = false;
+function syncMathToggle() {
+  const full = variant.value === 'full';
+  mathToggle.disabled = !full || mathLoading;
+  mathToggle.setAttribute('aria-pressed', String(full && mathEnabled));
+  mathStatus.textContent = !full ? 'Math formulas are available in Full.' : mathLoading ? 'Loading math formulas…' : '';
+}
+function loadMathRenderer() {
+  if (typeof window.katex?.renderToString === 'function') return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/katex@0.16.33/dist/katex.min.js';
+    script.integrity = 'sha384-YPHNAPyrxGS8BNnA7Q4ommqra8WQPEjooVSLzFgwgs8OXJBvadbyvx4QpfiFurGr';
+    script.crossOrigin = 'anonymous';
+    const fail = () => { script.remove(); reject(new Error('KaTeX did not load.')); };
+    const timeout = setTimeout(fail, 12000);
+    script.onload = () => { clearTimeout(timeout); if (typeof window.katex?.renderToString === 'function') resolve(); else fail(); };
+    script.onerror = () => { clearTimeout(timeout); fail(); };
+    document.head.append(script);
+  });
+}
+mathToggle.onclick = async () => {
+  if (mathToggle.disabled) return;
+  if (mathEnabled) {
+    mathEnabled = false;
+    mount(editor.getValue());
+    syncMathToggle();
+    mathStatus.textContent = 'Math toolbar hidden. Existing formulas are kept.';
+    return;
+  }
+  mathLoading = true;
+  syncMathToggle();
+  try {
+    await loadMathRenderer();
+    mathEnabled = true;
+    if (variant.value === 'full') mount(editor.getValue());
+    mathLoading = false;
+    syncMathToggle();
+    if (variant.value === 'full') mathStatus.textContent = 'Math enabled. Use Σ Insert math formula in the toolbar.';
+  } catch {
+    mathLoading = false;
+    syncMathToggle();
+    if (variant.value === 'full') mathStatus.textContent = 'Could not load math formulas. Click Math formulas to retry.';
+  }
+};
 function refresh() { output.textContent = editor.getValue(); }
 function mount(value) {
   editor?.destroy();
@@ -35,7 +83,7 @@ function mount(value) {
   byId('full-css').disabled = lite;
   byId('lite-css').disabled = !lite;
   const Editor = lite ? VisualWeaverLite : VisualWeaver;
-  editor = new Editor('#editor', {mode:mode.value, theme:playgroundTheme, value, onChange:html => { output.textContent = html; }});
+  editor = new Editor('#editor', {mode:mode.value, theme:playgroundTheme, math:!lite && mathEnabled, value, onChange:html => { output.textContent = html; }});
   refresh();
 }
 const playground = byId('docs-content');
@@ -51,7 +99,7 @@ for (const button of themeButtons) {
     else mount(editor.getValue());
   });
 }
-variant.onchange = () => { mode.value = variant.value === 'lite' ? 'top' : 'both'; mount(editor.getValue()); };
+variant.onchange = () => { mode.value = variant.value === 'lite' ? 'top' : 'both'; mount(editor.getValue()); syncMathToggle(); };
 mode.onchange = () => mount(editor.getValue());
 byId('editor').addEventListener('input', refresh);
 byId('reset').onclick = () => {mount(sample);status.textContent = 'Sample reset.';};
@@ -77,5 +125,6 @@ byId('close-html-preview').onclick = () => {
 };
 byId('download').onclick = () => { const url = URL.createObjectURL(new Blob([editor.getValue()], {type:'text/html;charset=utf-8'})); const link = document.createElement('a');link.href=url;link.download='visual-weaver-draft.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='HTML downloaded.'; };
 mount(sample);
+syncMathToggle();
 }
 </script></body></html>
