@@ -20,9 +20,9 @@ Open `http://localhost:3000/`. The documentation is available at `http://localho
 Load Visual Weaver from jsDelivr using the version-pinned GitHub build below. No npm install or bundler is required. To self-host, copy the same CSS and JavaScript files from `dist/`.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.2/cdn/visual-weaver.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver.css">
 <textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.2/cdn/visual-weaver.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver.umd.js"></script>
 <script>
   const editor = new VisualWeaver('#article', {
     mode: 'both', // 'top' or 'floating' to show just one toolbar
@@ -77,7 +77,7 @@ new VisualWeaver('#editor', { math: true })
 
 Use the **Σ toolbar row** to insert fractions, roots, powers, integrals, and other formula templates directly. Use **Σ Insert math formula** for custom LaTeX or display equations. Select an existing formula to edit its LaTeX, toggle bold, or change its font size. Saved HTML contains MathML that renders in modern browsers without KaTeX. See the [Math formulas guide](https://kehem-it.github.io/Visual-Weaver/docs/math/) for CDN and npm setup.
 
-The **Live Playground** also previews unreleased math features: edit a fraction’s numerator or denominator without LaTeX, or type LaTeX and see valid changes appear in the document automatically.
+In **v1.3.3**, select a fraction and choose **Edit values** to change its numerator or denominator without LaTeX. In the LaTeX dialog, valid changes appear in the document automatically. Try both in the [Live Playground](https://kehem-it.github.io/Visual-Weaver/).
 
 ### Choose your editor tools
 
@@ -102,9 +102,9 @@ Run `npm run build:site` to stage the playground and full documentation in `_sit
 Lite includes subscript, superscript, and linked citations alongside basic formatting. The separate minified assets can be loaded without the full editor:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.2/cdn/visual-weaver-lite.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver-lite.css">
 <textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.2/cdn/visual-weaver-lite.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver-lite.umd.js"></script>
 <script>new VisualWeaverLite('#article')</script>
 ```
 

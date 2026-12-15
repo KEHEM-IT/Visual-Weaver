@@ -4,6 +4,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+## [1.3.3] — 2026-12-09
+
 - Added inline value editing for toolbar formulas and existing fractions, without opening the LaTeX modal.
 - LaTeX changes now update the document live, with no separate Insert or Save step.
 - Added nth root, derivative, partial derivative, absolute value, logarithm, vector, product, and inequality tools.
@@ -96,7 +98,8 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 - Linked superscript citations, an automatically generated References section, and backlinks to the article.
 - GitHub Pages playground, framework integration examples, and version-pinned jsDelivr assets.
 
-[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.2...main
+[Unreleased]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.3...main
+[1.3.3]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/KEHEM-IT/Visual-Weaver/compare/v1.2.0...v1.3.0
