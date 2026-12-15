@@ -12,6 +12,7 @@ import type { VisualWeaverOptions } from './types'
 export interface ToolbarCallbacks {
   onCommand: (name: string, value?: string) => void
   onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math') => void
+  onEditMathValues: () => void
   onInsertMathTool: (id: MathToolId, first: string, second: string) => string | null
   onToggleCodeView: () => void
   onToggleFullscreen: () => void
@@ -280,6 +281,11 @@ export function closeAllDropdowns(root: Document | HTMLElement = document): void
 function makeMathRow(cb: ToolbarCallbacks): HTMLElement {
   const row = el('div', { class: 'visual-weaver-math-row', role: 'group', 'aria-label': 'Math tools' })
   row.append(makeButton('math', cb))
+  const edit = el('button', { type: 'button', class: 'visual-weaver-btn-secondary visual-weaver-edit-math-values', 'data-command': 'math-edit-values' }, ['Edit values'])
+  edit.hidden = true
+  edit.addEventListener('mousedown', event => event.preventDefault())
+  edit.addEventListener('click', () => cb.onEditMathValues())
+  row.append(edit)
   const buttons = el('div', { class: 'visual-weaver-math-buttons' })
   const operands = el('div', { class: 'visual-weaver-math-operands', role: 'group', 'aria-label': 'Optional formula values' })
   const first = el('input', { type: 'text', maxlength: '1000', spellcheck: 'false', placeholder: 'Optional', 'aria-label': 'First math value' })

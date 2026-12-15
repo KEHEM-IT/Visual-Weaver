@@ -77,6 +77,8 @@ new VisualWeaver('#editor', { math: true })
 
 Use the **Σ toolbar row** to insert fractions, roots, powers, integrals, and other formula templates directly. Use **Σ Insert math formula** for custom LaTeX or display equations. Select an existing formula to edit its LaTeX, toggle bold, or change its font size. Saved HTML contains MathML that renders in modern browsers without KaTeX. See the [Math formulas guide](https://kehem-it.github.io/Visual-Weaver/docs/math/) for CDN and npm setup.
 
+The **Live Playground** also previews unreleased math features: edit a fraction’s numerator or denominator without LaTeX, or type LaTeX and see valid changes appear in the document automatically.
+
 ### Choose your editor tools
 
 Use `disabledTools` to remove individual tools and their editor shortcuts, or use `toolbar` and `floatingToolbar` to show just the buttons you want. These options work in both Full and Lite.

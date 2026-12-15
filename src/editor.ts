@@ -1,4 +1,4 @@
-import { mathTools, type MathToolId } from './math-tools'
+import { fractionValues, mathTools, mathValueLabels, type MathToolId, type MathValues } from './math-tools'
 import { renderFormula } from './math'
 import { commandTool, nativeTool } from './tool-policy'
 import { addReference } from './references'
@@ -35,6 +35,7 @@ export class VisualWeaver {
   private options: VisualWeaverOptions
   private root: HTMLElement
   private editingFormula: HTMLElement | null = null
+  private inlineMath: { formula: HTMLElement; panel: HTMLElement } | null = null
   private blockedTools: Set<string>
   private toolbarEl: HTMLElement | null = null
   private floatingEl: HTMLElement | null = null
@@ -110,6 +111,7 @@ export class VisualWeaver {
     const toolbarCb = {
       onCommand: (name: string, value?: string) => this.execCommand(name, value),
       onOpenModal: (type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math') => this.openModal(type),
+      onEditMathValues: () => this.openInlineMath(),
       onInsertMathTool: (id: MathToolId, first: string, second: string) => this.insertMathTool(id, first, second),
       onToggleCodeView: () => this.toggleCodeView(),
       onToggleFullscreen: () => this.toggleFullscreen(),
@@ -199,7 +201,12 @@ export class VisualWeaver {
       onInsertVideo: (url) => this.insertVideo(url),
       onInsertReference: (number, text, url) => this.insertReference(number, text, url),
       onRenderMath: (latex, display) => renderFormula(latex, display, this.options.mathRenderer),
-      onInsertMath: (latex, display) => this.editingFormula ? this.updateMath(this.editingFormula, latex, display) : this.insertMath(latex, display),
+      onCloseMath: (editingExisting) => {
+        const formula = this.editingFormula
+        this.editingFormula = null
+        if (!this.isDestroyed && editingExisting && formula && this.editable.contains(formula)) this.selectFormula(formula)
+      },
+      onLiveMath: (latex, math) => this.applyLiveMath(latex, math),
       onInsertTable: (rows, cols, header) => this.insertTable(rows, cols, header),
       onUploadImage: (file) => this.resolveImageUpload(file)
     }, this.options.theme)
@@ -245,6 +252,7 @@ export class VisualWeaver {
 
   /** Set HTML content */
   setValue(html: string): this {
+    this.closeInlineMath()
     this.objects.clear()
     const clean = this.options.sanitize ? sanitizeHtml(html) : html
     this.editable.innerHTML = clean || '<p><br></p>'
@@ -387,46 +395,137 @@ export class VisualWeaver {
     return weight === 'bold' || Number(weight) >= 600
   }
 
-  private updateMath(formula: HTMLElement, latex: string, display: boolean): string | null {
-    if (!this.editable.contains(formula) || this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'The selected formula is no longer editable.'
-    try {
-      formula.innerHTML = renderFormula(latex, display, this.options.mathRenderer)
-      this.editingFormula = null
-      this.selectFormula(formula)
-      this.emitChange()
-      return null
-    } catch (error) {
-      return error instanceof Error ? error.message : 'Could not render this formula.'
+  private formulaSource(formula: HTMLElement): string {
+    return formula.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? ''
+  }
+
+  private formulaValues(formula: HTMLElement): MathValues | null {
+    const latex = this.formulaSource(formula)
+    const tool = mathTools.find(item => item.id === formula.dataset.mathTool)
+    const a = formula.dataset.mathA ?? '', b = formula.dataset.mathB ?? ''
+    if (tool && 'a' in tool && tool.latex(a, b).trim() === latex.trim()) return { id: tool.id, a, b }
+    return fractionValues(latex)
+  }
+
+  private closeInlineMath(focus = false): void {
+    const state = this.inlineMath
+    this.inlineMath = null
+    state?.panel.remove()
+    if (focus && state && this.editable.contains(state.formula)) this.selectFormula(state.formula)
+  }
+
+  private positionInlineMath(): void {
+    const state = this.inlineMath
+    if (!state) return
+    if (!this.editable.contains(state.formula)) { this.closeInlineMath(); return }
+    const bounds = this.editable.parentElement!.getBoundingClientRect(), anchor = state.formula.getBoundingClientRect()
+    if (anchor.bottom < bounds.top || anchor.top > bounds.bottom) { this.closeInlineMath(); return }
+    const left = Math.max(4, Math.min(anchor.left - bounds.left, bounds.width - state.panel.offsetWidth - 4))
+    const below = anchor.bottom - bounds.top + 6, above = anchor.top - bounds.top - state.panel.offsetHeight - 6
+    state.panel.style.left = `${left}px`
+    state.panel.style.top = `${Math.max(4, below + state.panel.offsetHeight > bounds.height && above >= 4 ? above : below)}px`
+  }
+
+  private openInlineMath(part = 0): boolean {
+    if (this.blockedTools.has('math') || this.isCodeView || !this.editable.isContentEditable) return false
+    const formula = this.selectedFormula(), values = formula && this.formulaValues(formula)
+    const tool = values && mathTools.find(item => item.id === values.id)
+    if (!formula || !values || !tool || !('a' in tool)) return false
+    this.closeInlineMath()
+    this.floatingCtrl?.hide()
+    const labels = mathValueLabels(values.id)
+    const panel = el('div', { class: 'visual-weaver-inline-math', role: 'group', 'aria-label': `Edit ${tool.label.toLowerCase()} values` })
+    const field = (name: string, value: string) => {
+      const input = el('input', { type: 'text', maxlength: '1000', spellcheck: 'false', 'aria-label': name })
+      input.value = value
+      return input
     }
+    const a = field(labels[0], values.a), b = field(labels[1], values.b)
+    const fields = el('div', { class: 'visual-weaver-inline-math-fields' }, [el('label', {}, [labels[0], a])])
+    if ('b' in tool) fields.append(el('label', {}, [labels[1], b]))
+    const done = el('button', { type: 'button', class: 'visual-weaver-btn-secondary' }, ['Done'])
+    const status = el('span', { class: 'visual-weaver-inline-math-status', role: 'status' })
+    panel.append(fields, done, status)
+    const display = formula.querySelector('math')?.getAttribute('display') === 'block'
+    const update = () => {
+      if (!this.editable.contains(formula) || !this.editable.isContentEditable) { this.closeInlineMath(); return }
+      try {
+        if (!a.value.trim() || ('b' in tool && !b.value.trim())) { status.textContent = 'Enter a value to update the formula.'; return }
+        const math = renderFormula(tool.latex(a.value, b.value), display, this.options.mathRenderer)
+        formula.innerHTML = math
+        formula.dataset.mathTool = values.id
+        formula.dataset.mathA = a.value
+        formula.dataset.mathB = b.value
+        status.textContent = ''
+        this.emitChange()
+      } catch (error) { status.textContent = error instanceof Error ? error.message : 'Invalid formula value.' }
+      this.positionInlineMath()
+    }
+    a.addEventListener('input', update)
+    b.addEventListener('input', update)
+    done.onclick = () => this.closeInlineMath(true)
+    panel.addEventListener('keydown', event => {
+      if (event.key === 'Escape' || (event.key === 'Enter' && event.target instanceof HTMLInputElement)) { event.preventDefault(); this.closeInlineMath(true) }
+    })
+    this.editable.parentElement!.append(panel)
+    this.inlineMath = { formula, panel }
+    this.positionInlineMath()
+    const input = part === 1 && 'b' in tool ? b : a
+    input.focus({ preventScroll: true })
+    input.select()
+    return true
+  }
+
+  private applyLiveMath(latex: string, math: string): string | null {
+    if (this.blockedTools.has('math') || this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'Math editing is unavailable.'
+    const formula = this.editingFormula
+    if (!formula) {
+      this.editingFormula = this.insertMathMarkup(math)
+      if (!this.editingFormula) return 'Place the cursor in the editor and try again.'
+    } else {
+      if (!this.editable.contains(formula)) return 'The formula is no longer in the editor.'
+      if (this.formulaSource(formula) !== latex) {
+        delete formula.dataset.mathTool
+        delete formula.dataset.mathA
+        delete formula.dataset.mathB
+      }
+      formula.innerHTML = math
+      this.emitChange()
+    }
+    return null
   }
 
   private insertMathTool(id: MathToolId, first: string, second: string): string | null {
     const tool = mathTools.find(item => item.id === id)
-    if (!tool || this.blockedTools.has(`math-${id}`)) return 'This math tool is unavailable.'
+    if (!tool || this.blockedTools.has('math') || this.blockedTools.has(`math-${id}`) || this.isCodeView || !this.editable.isContentEditable) return 'This math tool is unavailable.'
     this.saveSelection()
     const selected = this.savedRange?.toString().trim()
     const a = first.trim() || selected || ('a' in tool ? tool.a : '')
     const b = second.trim() || ('b' in tool ? tool.b : '')
-    const error = this.insertMath(tool.latex(a, b))
-    if (!error) this.saveSelection()
-    return error
+    try {
+      const markup = renderFormula(tool.latex(a, b), false, this.options.mathRenderer)
+      return this.insertMathMarkup(markup, 'a' in tool ? { id, a, b } : undefined) ? null : 'Place the cursor in the editor and try again.'
+    } catch (error) { return error instanceof Error ? error.message : 'Could not render this formula.' }
+  }
+
+  private insertMathMarkup(math: string, values?: MathValues): HTMLElement | null {
+    this.restoreSelection()
+    const existing = new Set(this.editable.querySelectorAll<HTMLElement>('.visual-weaver-formula'))
+    const metadata = values ? ` data-math-tool="${values.id}" data-math-a="${escapeAttr(values.a)}" data-math-b="${escapeAttr(values.b)}"` : ''
+    const html = `<span class="visual-weaver-formula" contenteditable="false"${metadata}>${math}</span>&nbsp;`
+    if (!commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)) return null
+    const formula = Array.from(this.editable.querySelectorAll<HTMLElement>('.visual-weaver-formula')).find(node => !existing.has(node))
+    this.saveSelection()
+    this.emitChange()
+    return formula ?? null
   }
 
   /** Insert a LaTeX formula as portable MathML; return an error or null on success. */
   insertMath(latex: string, display = false): string | null {
     if (this.blockedTools.has('math') || this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'Math insertion is unavailable.'
     try {
-      const math = renderFormula(latex, display, this.options.mathRenderer)
-      this.restoreSelection()
-      // A trailing editable space leaves a caret position after the atomic formula.
-      const html = `<span class="visual-weaver-formula" contenteditable="false">${math}</span>&nbsp;`
-      if (!commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)) return 'Place the cursor in the editor and try again.'
-      this.saveSelection()
-      this.emitChange()
-      return null
-    } catch (error) {
-      return error instanceof Error ? error.message : 'Could not render this formula.'
-    }
+      return this.insertMathMarkup(renderFormula(latex, display, this.options.mathRenderer)) ? null : 'Place the cursor in the editor and try again.'
+    } catch (error) { return error instanceof Error ? error.message : 'Could not render this formula.' }
   }
 
   insertImage(url: string, alt = '', caption = ''): this {
@@ -521,6 +620,7 @@ export class VisualWeaver {
 
   toggleCodeView(): this {
     if (!this.codeViewEl) return this
+    this.closeInlineMath()
     this.objects.clear()
     this.isCodeView = !this.isCodeView
     if (this.isCodeView) {
@@ -755,13 +855,23 @@ export class VisualWeaver {
     })
 
     // Click on links inside editor should not navigate
+    this.addListener(document, 'pointerdown', event => {
+      const state = this.inlineMath, target = event.target
+      if (state && target instanceof Node && !state.panel.contains(target) && !state.formula.contains(target)) this.closeInlineMath()
+    })
+    this.addListener(this.editable, 'scroll', () => this.positionInlineMath(), { passive: true })
+    this.addListener(window, 'resize', () => this.positionInlineMath())
     this.addListener(this.editable, 'click', (e) => {
       const target = e.target as Element
       const formula = target.closest<HTMLElement>('.visual-weaver-formula')
       if (formula && this.editable.isContentEditable) {
         e.preventDefault()
         this.selectFormula(formula)
-        if ((e as MouseEvent).detail >= 2) this.openModal('math')
+        if ((e as MouseEvent).detail >= 2) {
+          const fraction = formula.querySelector('mfrac')
+          const part = fraction?.children[1]?.contains(target) ? 1 : 0
+          if (!this.openInlineMath(part)) this.openModal('math')
+        }
         return
       }
       const anchor = target.closest('a')
@@ -823,7 +933,7 @@ export class VisualWeaver {
   }
 
   private handleKeydown(e: KeyboardEvent): void {
-    if (e.key === 'F2' && !this.blockedTools.has('math') && this.selectedFormula()) { e.preventDefault(); this.openModal('math'); return }
+    if (e.key === 'F2' && !this.blockedTools.has('math') && this.selectedFormula()) { e.preventDefault(); if (!this.openInlineMath()) this.openModal('math'); return }
     const key = e.key.toLowerCase()
     if ((e.ctrlKey || e.metaKey) && !e.altKey && ((key === 'z' && this.blockedTools.has(e.shiftKey ? 'redo' : 'undo')) || (key === 'y' && this.blockedTools.has('redo')))) { e.preventDefault(); return }
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey
@@ -888,6 +998,8 @@ export class VisualWeaver {
     if (this.blockedTools.has(type)) return
     this.saveSelection()
     if (type === 'math') {
+      this.closeInlineMath()
+      this.modals.close()
       if (this.isCodeView || !this.editable.isContentEditable) return
       const formula = this.selectedFormula()
       const math = formula?.querySelector('math')
@@ -926,6 +1038,8 @@ export class VisualWeaver {
     updateActiveStates(this.root)
     if (this.floatingEl) updateActiveStates(this.floatingEl)
     const formula = this.selectedFormula()
+    const editValues = this.root.querySelector<HTMLButtonElement>('[data-command="math-edit-values"]')
+    if (editValues) editValues.hidden = !formula || !this.formulaValues(formula)
     for (const button of this.root.querySelectorAll('[data-command="math"]')) {
       button.setAttribute('aria-label', formula ? 'Edit math formula' : 'Insert math formula')
       button.setAttribute('title', formula ? 'Edit selected formula (F2)' : 'Insert math formula (LaTeX)')

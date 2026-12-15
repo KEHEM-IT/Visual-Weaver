@@ -18,13 +18,15 @@ export interface ModalCallbacks {
   onInsertVideo: (url: string) => void
   onInsertReference: (number: string, text: string, url: string) => string | null
   onRenderMath: (latex: string, display: boolean) => string
-  onInsertMath: (latex: string, display: boolean) => string | null
+  onCloseMath: (editingExisting: boolean) => void
+  onLiveMath: (latex: string, math: string) => string | null
   onInsertTable: (rows: number, cols: number, header: boolean) => void
   onUploadImage?: (file: File) => Promise<string> | string
 }
 
 export class ModalManager {
   private overlay: HTMLElement | null = null
+  private mathSession: boolean | null = null
   private lastFocus: HTMLElement | null = null
   private cb: ModalCallbacks
 
@@ -39,6 +41,7 @@ export class ModalManager {
 
   open(type: ModalType, selectedText = '', mathDraft?: MathDraft): void {
     this.close()
+    if (type === 'math') this.mathSession = !!mathDraft
     this.lastFocus = document.activeElement as HTMLElement
 
     const overlay = el('div', { class: 'visual-weaver-modal-overlay', 'data-theme': this.theme, role: 'dialog', 'aria-modal': 'true' })
@@ -96,6 +99,9 @@ export class ModalManager {
       this.lastFocus.focus()
     }
     this.lastFocus = null
+    const mathSession = this.mathSession
+    this.mathSession = null
+    if (mathSession !== null) this.cb.onCloseMath(mathSession)
   }
 
   isOpen(): boolean {
@@ -295,29 +301,34 @@ export class ModalManager {
     const preview = el('div', { class: 'visual-weaver-math-preview', 'aria-label': 'Formula preview' })
     const status = el('p', { class: 'visual-weaver-status', role: 'status' }, ['Enter LaTeX without dollar signs to preview your formula.'])
     body.append(this.field('LaTeX formula', input), el('label', { class: 'visual-weaver-check' }, [display, 'Display on its own line']), preview, status)
-    const submit = this.footer(body, () => {
-      const error = this.cb.onInsertMath(input.value, display.checked)
-      if (error) { status.textContent = error; return }
-      this.close()
-    }, draft ? 'Save formula' : 'Insert formula')
-    submit.disabled = true
-    let timer = 0
+    const footer = el('div', { class: 'visual-weaver-modal-footer' })
+    const done = el('button', { type: 'button', class: 'visual-weaver-btn-primary' }, ['Done'])
+    done.onclick = () => this.close()
+    footer.append(done)
+    body.append(footer)
+    let applied = draft ? JSON.stringify([draft.latex.trim(), draft.display]) : ''
     const update = () => {
-      window.clearTimeout(timer)
-      submit.disabled = true
-      preview.replaceChildren()
-      if (!input.value.trim()) { status.textContent = 'Enter LaTeX to preview your formula.'; return }
-      status.textContent = 'Rendering formula…'
-      timer = window.setTimeout(() => {
-        if (!body.isConnected) return
-        try {
-          preview.innerHTML = this.cb.onRenderMath(input.value, display.checked)
-          status.textContent = 'Formula preview ready.'
-          submit.disabled = false
-        } catch (error) {
-          status.textContent = error instanceof Error ? error.message : 'Invalid LaTeX formula.'
+      const latex = input.value.trim()
+      if (!latex) {
+        preview.replaceChildren()
+        status.textContent = 'Enter LaTeX. Valid formulas update the editor automatically.'
+        return
+      }
+      try {
+        const math = this.cb.onRenderMath(latex, display.checked)
+        const key = JSON.stringify([latex, display.checked])
+        if (applied !== key) {
+          const active = document.activeElement
+          const error = this.cb.onLiveMath(latex, math)
+          if (active instanceof HTMLElement && body.contains(active) && document.activeElement !== active) active.focus({ preventScroll: true })
+          if (error) throw new Error(error)
+          applied = key
         }
-      }, 180)
+        preview.innerHTML = math
+        status.textContent = 'Formula is up to date in the editor.'
+      } catch (error) {
+        status.textContent = (error instanceof Error ? error.message : 'Invalid LaTeX formula.') + ' The last valid equation is unchanged.'
+      }
     }
     input.addEventListener('input', update)
     display.addEventListener('change', update)

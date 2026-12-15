@@ -4,6 +4,10 @@ User-facing changes are listed by release, newest first. Changes under **Unrelea
 
 ## [Unreleased]
 
+- Added inline value editing for toolbar formulas and existing fractions, without opening the LaTeX modal.
+- LaTeX changes now update the document live, with no separate Insert or Save step.
+- Added nth root, derivative, partial derivative, absolute value, logarithm, vector, product, and inequality tools.
+
 ## [1.3.2] — 2026-12-09
 
 - Added in-place formula editing and Bold and Font size formatting for selected equations.
