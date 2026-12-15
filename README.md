@@ -1,126 +1,132 @@
 # Visual Weaver
 
-![Visual Weaver technology showcase](src/Visual-Weaver-Technology-Showcase.png)
+A rich-text editor for JavaScript and TypeScript apps. Add a toolbar above the editor, show it when text is selected, or use both. Configure the tools per editor instance and save the result as HTML. MIT licensed, with zero runtime dependencies for the core editor.
 
-Visual Weaver is an MIT-licensed rich-text editor for the browser. Built with HTML, CSS, TypeScript and inline SVG, with zero runtime dependencies.
+[Live playground](https://kehem-it.github.io/Visual-Weaver/) · [Documentation](https://kehem-it.github.io/Visual-Weaver/docs/) · [GitHub](https://github.com/KEHEM-IT/Visual-Weaver) · [Changelog](https://github.com/KEHEM-IT/Visual-Weaver/blob/main/CHANGELOG.md)
 
-See the [changelog](CHANGELOG.md) for release history.
+## Quick start
 
-## Build and try
+Install the package in your frontend project:
 
-```sh
-npm ci
-npm run demo
+```bash
+npm install visual-weaver
 ```
 
-Open `http://localhost:3000/`. The documentation is available at `http://localhost:3000/docs/`. Select text to test the floating toolbar, or switch to the top toolbar using the playground controls.
-
-## Plain HTML or CDN
-
-Load Visual Weaver from jsDelivr using the version-pinned GitHub build below. No npm install or bundler is required. To self-host, copy the same CSS and JavaScript files from `dist/`.
+Add a mount element to your page:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver.css">
-<textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver.umd.js"></script>
-<script>
-  const editor = new VisualWeaver('#article', {
-    mode: 'both', // 'top' or 'floating' to show just one toolbar
-    placeholder: 'Write your article…'
-  });
-</script>
+<div id="editor"></div>
 ```
 
-A mounted textarea continues to submit under its original `name` when inside a form.
-
-## JavaScript and TypeScript packages
-
-Run `npm install visual-weaver` in your app. Import the class and stylesheet in your browser bundle:
+Import both the editor and its stylesheet in your client entry point:
 
 ```ts
 import VisualWeaver from 'visual-weaver'
 import 'visual-weaver/style.css'
 
-const editor = new VisualWeaver('#article', { mode: 'floating' })
-editor.setValue('<p>Hello, world.</p>')
-console.log(editor.getValue())
-// Call editor.destroy() when removing its host.
-```
-
-CommonJS: `const { VisualWeaver } = require('visual-weaver')`. Node.js can import the package and build or serve it, but constructing the editor requires a browser DOM. For SSR or other frontend frameworks, construct it after client mount and destroy it on unmount.
-
-## Documentation and integrations
-
-The [documentation site](https://kehem-it.github.io/Visual-Weaver/docs/) has separate step-by-step guides for:
-
-- [HTML & CDN](https://kehem-it.github.io/Visual-Weaver/docs/html-cdn/), [Vanilla JavaScript](https://kehem-it.github.io/Visual-Weaver/docs/vanilla/), and [TypeScript](https://kehem-it.github.io/Visual-Weaver/docs/typescript/)
-- [React](https://kehem-it.github.io/Visual-Weaver/docs/react/), [Next.js](https://kehem-it.github.io/Visual-Weaver/docs/next/), [Vue](https://kehem-it.github.io/Visual-Weaver/docs/vue/), [Nuxt](https://kehem-it.github.io/Visual-Weaver/docs/nuxt/), [Svelte](https://kehem-it.github.io/Visual-Weaver/docs/svelte/), and [Angular](https://kehem-it.github.io/Visual-Weaver/docs/angular/)
-- [Node.js](https://kehem-it.github.io/Visual-Weaver/docs/node/), [Python](https://kehem-it.github.io/Visual-Weaver/docs/python/), [Flask](https://kehem-it.github.io/Visual-Weaver/docs/flask/), [Django](https://kehem-it.github.io/Visual-Weaver/docs/django/), and [WordPress](https://kehem-it.github.io/Visual-Weaver/docs/wordpress/)
-- [Editor settings](https://kehem-it.github.io/Visual-Weaver/docs/settings/) and [dark mode](https://kehem-it.github.io/Visual-Weaver/docs/dark-mode/)
-
-## API at a glance
-
-- `new VisualWeaver(selectorOrElement, options)` — options include `mode`, `height`, `value`, `placeholder`, `theme`, `toolbar`, `floatingToolbar`, `onChange` and `onImageUpload`.
-- `getValue()`, `getText()`, `setValue(html)`, `focus()`, `destroy()`.
-- `insertLink()`, `insertImage()`, `insertVideo()`, `insertTable()` and `exec()`.
-- For image uploads, supply `onImageUpload(file)` returning an image URL, or use `imageUploadUrl` for a multipart endpoint returning `{ "url": "…" }` or an ImgBB-style `{ "data": { "url": "…" } }`. Use `imageUploadField` for a custom file field. Keep provider keys in a server-side proxy.
-
-Formatting uses the browser’s native editing engine (`contenteditable` and deprecated `execCommand`), so some behavior varies by browser. The built-in HTML filtering is not a trust boundary: validate permissions and sanitize submitted HTML server-side before storing or rendering it. Treat the integration files as starter examples.
-
-### Math formulas (optional)
-
-The Full editor supports LaTeX formulas with a live preview. Math is **off by default**. Load [KaTeX](https://katex.org/) first (or pass its imported `renderToString` function as `mathRenderer`), then enable it:
-
-```js
-new VisualWeaver('#editor', { math: true })
-```
-
-Use the **Σ toolbar row** to insert fractions, roots, powers, integrals, and other formula templates directly. Use **Σ Insert math formula** for custom LaTeX or display equations. Select an existing formula to edit its LaTeX, toggle bold, or change its font size. Saved HTML contains MathML that renders in modern browsers without KaTeX. See the [Math formulas guide](https://kehem-it.github.io/Visual-Weaver/docs/math/) for CDN and npm setup.
-
-In **v1.3.3**, select a fraction and choose **Edit values** to change its numerator or denominator without LaTeX. In the LaTeX dialog, valid changes appear in the document automatically. Try both in the [Live Playground](https://kehem-it.github.io/Visual-Weaver/).
-
-### Choose your editor tools
-
-Use `disabledTools` to remove individual tools and their editor shortcuts, or use `toolbar` and `floatingToolbar` to show just the buttons you want. These options work in both Full and Lite.
-
-```js
-new VisualWeaver('#editor', {
-  disabledTools: ['undo', 'redo', 'italic', 'table'],
-  toolbar: [['bold', 'underline'], ['link']],
-  floatingToolbar: ['bold', 'link']
+const editor = new VisualWeaver('#editor', {
+  mode: 'both',
+  placeholder: 'Write an article…',
+  value: '<p>Start editing here.</p>',
+  onChange(html) {
+    // Keep your app's draft state in sync here.
+    console.log(html)
+  }
 })
+
+// Read the current HTML when the user saves.
+const html = editor.getValue()
 ```
 
-See [Editor settings](https://kehem-it.github.io/Visual-Weaver/docs/settings/#editor-tools) for tool IDs and framework-specific guides.
+You can also mount on a `<textarea id="editor" name="article"></textarea>` inside a form. Visual Weaver keeps the original field in sync so a regular form submission includes the HTML.
 
-## GitHub Pages
+**Using React, Vue, or another framework?** Create the editor after the component mounts in the browser and call `editor.destroy()` on unmount. Don’t construct it during server rendering. TypeScript declarations are included.
 
-Run `npm run build:site` to stage the playground and full documentation in `_site/`. Preview with `python3 -m http.server 3000 --directory _site`. In GitHub, select **Settings → Pages → Source → GitHub Actions** to deploy from `main`.
+## Full or Lite?
 
-### Visual Weaver Lite
+| Build | Choose it when you need… | Imports |
+| --- | --- | --- |
+| **Full** | Rich formatting, resizable tables and media, HTML source view, citations, or optional math formulas. | `visual-weaver` and `visual-weaver/style.css` |
+| **Lite** | A smaller editor for everyday formatting, lists, links, subscript, superscript, and citations. | `visual-weaver/lite` and `visual-weaver/lite.css` |
 
-Lite includes subscript, superscript, and linked citations alongside basic formatting. The separate minified assets can be loaded without the full editor:
-
-```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver-lite.css">
-<textarea id="article" name="article"></textarea>
-<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver-lite.umd.js"></script>
-<script>new VisualWeaverLite('#article')</script>
-```
+To switch to the standalone Lite build, replace both imports and use its constructor:
 
 ```ts
 import VisualWeaverLite from 'visual-weaver/lite'
 import 'visual-weaver/lite.css'
 
-const editor = new VisualWeaverLite('#article', { mode: 'both' })
+const editor = new VisualWeaverLite('#editor', { mode: 'both' })
 ```
 
-The full bundle still accepts `variant: 'lite'` for the compact toolbar without a smaller download.
+## Choose which tools to show
 
-### Prepare an npm release
+Use `disabledTools` to remove tools and their editor shortcuts while keeping the rest of the default toolbar:
 
-`npm pack` runs the build and produces a tarball containing minified Full and Lite JavaScript (ESM, CommonJS and browser scripts), minified CSS, and TypeScript declarations. The stylesheet entry points are `visual-weaver/style.css` and `visual-weaver/lite.css`. Install the tarball in a test project before running `npm publish` with your npm account.
+```ts
+new VisualWeaver('#editor', {
+  mode: 'both', // 'top', 'floating', or 'both'
+  theme: 'auto', // 'light', 'dark', or 'auto'
+  height: 320,
+  disabledTools: ['video', 'table', 'fullscreen']
+})
+```
 
-### Updating an existing integration
+To define the exact layout instead, pass `toolbar` as groups (for example, `[['undo', 'redo'], ['bold', 'italic'], ['link']]`) and `floatingToolbar` as a flat list (for example, `['bold', 'link']`). Use `[]` to hide either toolbar. Toolbar layout alone doesn’t disable a command. See [Editor settings](https://kehem-it.github.io/Visual-Weaver/docs/settings/#editor-tools) for the tool IDs.
 
-Use the `visual-weaver` package, `VisualWeaver` constructor, and `visual-weaver.css` / `visual-weaver.umd.js` assets together. Update any editor-specific CSS overrides to the `visual-weaver-` prefix. For WordPress, use `[visual_weaver]`. Use the assets from the same build rather than mixing old and new files. If you migrate saved article markup, update generated editor class names to the new prefix. For references, keep citation IDs and fragment links in sync whenever you rename them.
+## Optional: math formulas and image uploads
+
+**Math formulas** are off by default. In the Full editor, install KaTeX alongside Visual Weaver and pass its renderer:
+
+```bash
+npm install katex
+```
+
+```ts
+import katex from 'katex'
+import VisualWeaver from 'visual-weaver'
+import 'visual-weaver/style.css'
+
+new VisualWeaver('#editor', {
+  math: true,
+  mathRenderer: katex.renderToString
+})
+```
+
+Use the **Σ** row to insert or edit formula templates, or open the LaTeX dialog for custom equations. Valid LaTeX changes appear in the document as you type. Saved formulas are MathML, so modern browsers can display them without loading KaTeX. See the [math guide](https://kehem-it.github.io/Visual-Weaver/docs/math/).
+
+**Image uploads:** Set `imageUploadUrl: '/api/images'` to POST a multipart file to your backend. The default field name is `file`; set `imageUploadField` if yours differs. Return `{ "url": "https://example.com/image.png" }`, or supply `onImageUpload(file)` to handle the request yourself. Keep provider keys on the server. See the [upload and ImgBB guide](https://kehem-it.github.io/Visual-Weaver/docs/forms-media/#imgbb).
+
+## Use without a bundler
+
+Load matching CSS and JavaScript from the same release. The browser script exposes `VisualWeaver` globally:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver.css">
+<textarea id="editor" name="article"></textarea>
+<script src="https://cdn.jsdelivr.net/gh/KEHEM-IT/Visual-Weaver@v1.3.3/cdn/visual-weaver.umd.js"></script>
+<script>
+  new VisualWeaver('#editor', { mode: 'both' })
+</script>
+```
+
+See the [HTML/CDN guide](https://kehem-it.github.io/Visual-Weaver/docs/html-cdn/) for self-hosting and the [Lite guide](https://kehem-it.github.io/Visual-Weaver/docs/lite/) for Lite CDN assets.
+
+## API essentials
+
+| Method | Use it to… |
+| --- | --- |
+| `editor.getValue()` | Read the current HTML. |
+| `editor.getText()` | Read plain text. |
+| `editor.setValue(html)` | Replace the content, such as when loading a saved draft. |
+| `editor.focus()` | Move focus to the editor. |
+| `editor.destroy()` | Clean up before removing or remounting the editor. |
+
+See the [API reference](https://kehem-it.github.io/Visual-Weaver/docs/api/) for events and insertion methods. **Before rendering user-submitted HTML, sanitize it on the server.** The editor’s filtering is not a security boundary. Editing behavior can also vary by browser because Visual Weaver uses native browser editing APIs.
+
+## Integration guides
+
+- **Frontend:** [React](https://kehem-it.github.io/Visual-Weaver/docs/react/) · [Next.js](https://kehem-it.github.io/Visual-Weaver/docs/next/) · [Vue](https://kehem-it.github.io/Visual-Weaver/docs/vue/) · [Nuxt](https://kehem-it.github.io/Visual-Weaver/docs/nuxt/) · [Svelte](https://kehem-it.github.io/Visual-Weaver/docs/svelte/) · [Angular](https://kehem-it.github.io/Visual-Weaver/docs/angular/)
+- **Server-rendered pages:** [Node.js](https://kehem-it.github.io/Visual-Weaver/docs/node/) · [Python](https://kehem-it.github.io/Visual-Weaver/docs/python/) · [Flask](https://kehem-it.github.io/Visual-Weaver/docs/flask/) · [Django](https://kehem-it.github.io/Visual-Weaver/docs/django/) · [WordPress](https://kehem-it.github.io/Visual-Weaver/docs/wordpress/)
+- **Contributing or building from source:** [Development and deployment](https://kehem-it.github.io/Visual-Weaver/docs/development/)
+
+![Visual Weaver technology showcase](https://kehem-it.github.io/Visual-Weaver/Visual-Weaver-Technology-Showcase.png)
