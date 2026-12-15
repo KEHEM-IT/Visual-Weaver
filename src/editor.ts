@@ -34,6 +34,7 @@ export class VisualWeaver {
   private originalTextarea: HTMLTextAreaElement | null = null
   private options: VisualWeaverOptions
   private root: HTMLElement
+  private editingFormula: HTMLElement | null = null
   private blockedTools: Set<string>
   private toolbarEl: HTMLElement | null = null
   private floatingEl: HTMLElement | null = null
@@ -198,7 +199,7 @@ export class VisualWeaver {
       onInsertVideo: (url) => this.insertVideo(url),
       onInsertReference: (number, text, url) => this.insertReference(number, text, url),
       onRenderMath: (latex, display) => renderFormula(latex, display, this.options.mathRenderer),
-      onInsertMath: (latex, display) => this.insertMath(latex, display),
+      onInsertMath: (latex, display) => this.editingFormula ? this.updateMath(this.editingFormula, latex, display) : this.insertMath(latex, display),
       onInsertTable: (rows, cols, header) => this.insertTable(rows, cols, header),
       onUploadImage: (file) => this.resolveImageUpload(file)
     }, this.options.theme)
@@ -289,6 +290,19 @@ export class VisualWeaver {
   execCommand(name: string, value?: string): boolean {
     if (this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return false
     if (this.blockedTools.has(commandTool(name, value))) return false
+    if (name === 'bold' || name === 'fontSize') {
+      const formula = this.selectedFormula()
+      if (formula) {
+        if (name === 'bold') formula.style.fontWeight = this.isFormulaBold(formula) ? 'normal' : 'bold'
+        else {
+          formula.style.fontSize = value || '16px'
+          if (!formula.style.fontSize) return false
+        }
+        this.selectFormula(formula)
+        this.emitChange()
+        return true
+      }
+    }
     const alignment = name === 'justifyCenter' ? 'center' : name === 'justifyLeft' ? 'left' : name === 'justifyRight' ? 'right' : undefined
     if (alignment && this.objects.alignMedia(alignment)) {
       this.emitChange()
@@ -346,6 +360,44 @@ export class VisualWeaver {
     commands.insertHTML(this.options.sanitize ? sanitizeHtml(html) : html)
     this.emitChange()
     return this
+  }
+
+  private selectedFormula(): HTMLElement | null {
+    const selection = window.getSelection()
+    const live = selection?.rangeCount ? selection.getRangeAt(0) : null
+    const range = live && this.editable.contains(live.commonAncestorContainer) ? live : this.savedRange
+    if (!range || !this.editable.contains(range.commonAncestorContainer) || range.collapsed || range.startContainer !== range.endContainer || range.endOffset !== range.startOffset + 1) return null
+    const node = range.startContainer.childNodes[range.startOffset]
+    return node instanceof HTMLElement && node.matches('.visual-weaver-formula') && node.firstElementChild?.localName === 'math' ? node : null
+  }
+
+  private selectFormula(formula: HTMLElement): void {
+    this.editable.focus({ preventScroll: true })
+    const range = document.createRange()
+    range.selectNode(formula)
+    const selection = window.getSelection()
+    selection?.removeAllRanges()
+    selection?.addRange(range)
+    this.savedRange = range.cloneRange()
+    this.refreshStates()
+  }
+
+  private isFormulaBold(formula: HTMLElement): boolean {
+    const weight = getComputedStyle(formula).fontWeight
+    return weight === 'bold' || Number(weight) >= 600
+  }
+
+  private updateMath(formula: HTMLElement, latex: string, display: boolean): string | null {
+    if (!this.editable.contains(formula) || this.isDestroyed || this.isCodeView || !this.editable.isContentEditable) return 'The selected formula is no longer editable.'
+    try {
+      formula.innerHTML = renderFormula(latex, display, this.options.mathRenderer)
+      this.editingFormula = null
+      this.selectFormula(formula)
+      this.emitChange()
+      return null
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not render this formula.'
+    }
   }
 
   private insertMathTool(id: MathToolId, first: string, second: string): string | null {
@@ -704,7 +756,14 @@ export class VisualWeaver {
 
     // Click on links inside editor should not navigate
     this.addListener(this.editable, 'click', (e) => {
-      const target = e.target as HTMLElement
+      const target = e.target as Element
+      const formula = target.closest<HTMLElement>('.visual-weaver-formula')
+      if (formula && this.editable.isContentEditable) {
+        e.preventDefault()
+        this.selectFormula(formula)
+        if ((e as MouseEvent).detail >= 2) this.openModal('math')
+        return
+      }
       const anchor = target.closest('a')
       if (anchor) {
         e.preventDefault()
@@ -764,6 +823,7 @@ export class VisualWeaver {
   }
 
   private handleKeydown(e: KeyboardEvent): void {
+    if (e.key === 'F2' && !this.blockedTools.has('math') && this.selectedFormula()) { e.preventDefault(); this.openModal('math'); return }
     const key = e.key.toLowerCase()
     if ((e.ctrlKey || e.metaKey) && !e.altKey && ((key === 'z' && this.blockedTools.has(e.shiftKey ? 'redo' : 'undo')) || (key === 'y' && this.blockedTools.has('redo')))) { e.preventDefault(); return }
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey
@@ -827,6 +887,15 @@ export class VisualWeaver {
   private openModal(type: 'link' | 'image' | 'video' | 'table' | 'reference' | 'math'): void {
     if (this.blockedTools.has(type)) return
     this.saveSelection()
+    if (type === 'math') {
+      if (this.isCodeView || !this.editable.isContentEditable) return
+      const formula = this.selectedFormula()
+      const math = formula?.querySelector('math')
+      const latex = math?.querySelector('annotation[encoding="application/x-tex"]')?.textContent
+      this.editingFormula = formula && latex ? formula : null
+      this.modals.open('math', '', this.editingFormula && latex ? { latex, display: math?.getAttribute('display') === 'block' } : undefined)
+      return
+    }
     const sel = window.getSelection()
     const selectedText = this.savedRange?.toString() || ''
     if (type === 'reference') {
@@ -856,6 +925,18 @@ export class VisualWeaver {
     if (this.isDestroyed) return
     updateActiveStates(this.root)
     if (this.floatingEl) updateActiveStates(this.floatingEl)
+    const formula = this.selectedFormula()
+    for (const button of this.root.querySelectorAll('[data-command="math"]')) {
+      button.setAttribute('aria-label', formula ? 'Edit math formula' : 'Insert math formula')
+      button.setAttribute('title', formula ? 'Edit selected formula (F2)' : 'Insert math formula (LaTeX)')
+    }
+    if (formula) {
+      for (const button of this.root.querySelectorAll('[data-command="bold"]')) {
+        const bold = this.isFormulaBold(formula)
+        button.classList.toggle('visual-weaver-active', bold)
+        button.setAttribute('aria-pressed', String(bold))
+      }
+    }
     // Code view button active state
     const codeBtn = this.root.querySelector('[data-command="codeview"]')
     if (codeBtn) {

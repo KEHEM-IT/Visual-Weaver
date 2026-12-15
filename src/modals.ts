@@ -10,6 +10,8 @@ type ModalTheme = NonNullable<VisualWeaverOptions['theme']>
 
 export type ModalType = 'link' | 'image' | 'video' | 'table' | 'reference' | 'math' | 'help'
 
+export interface MathDraft { latex: string; display: boolean }
+
 export interface ModalCallbacks {
   onInsertLink: (url: string, text: string, targetBlank: boolean) => void
   onInsertImage: (url: string, alt: string, caption: string) => void
@@ -35,7 +37,7 @@ export class ModalManager {
     this.overlay?.setAttribute('data-theme', theme)
   }
 
-  open(type: ModalType, selectedText = ''): void {
+  open(type: ModalType, selectedText = '', mathDraft?: MathDraft): void {
     this.close()
     this.lastFocus = document.activeElement as HTMLElement
 
@@ -48,7 +50,7 @@ export class ModalManager {
       video: 'Insert video',
       table: 'Insert table',
       reference: 'Insert reference',
-      math: 'Insert math formula',
+      math: mathDraft ? 'Edit math formula' : 'Insert math formula',
       help: 'Help & keyboard shortcuts'
     }
     header.appendChild(el('h3', { class: 'visual-weaver-modal-title' }, [titles[type]]))
@@ -66,7 +68,7 @@ export class ModalManager {
     else if (type === 'video') this.buildVideoForm(body)
     else if (type === 'table') this.buildTableForm(body)
     else if (type === 'reference') this.buildReferenceForm(body, selectedText)
-    else if (type === 'math') this.buildMathForm(body)
+    else if (type === 'math') this.buildMathForm(body, mathDraft)
     else if (type === 'help') this.buildHelp(body)
 
     overlay.appendChild(dialog)
@@ -284,10 +286,12 @@ export class ModalManager {
     })
   }
 
-  private buildMathForm(body: HTMLElement): void {
+  private buildMathForm(body: HTMLElement, draft?: MathDraft): void {
     const input = el('textarea', { class: 'visual-weaver-input', rows: '4', maxlength: '4000', spellcheck: 'false' })
     input.placeholder = String.raw`\frac{a}{b} + \sqrt{x}`
     const display = el('input', { type: 'checkbox' })
+    input.value = draft?.latex ?? ''
+    display.checked = draft?.display ?? false
     const preview = el('div', { class: 'visual-weaver-math-preview', 'aria-label': 'Formula preview' })
     const status = el('p', { class: 'visual-weaver-status', role: 'status' }, ['Enter LaTeX without dollar signs to preview your formula.'])
     body.append(this.field('LaTeX formula', input), el('label', { class: 'visual-weaver-check' }, [display, 'Display on its own line']), preview, status)
@@ -295,7 +299,7 @@ export class ModalManager {
       const error = this.cb.onInsertMath(input.value, display.checked)
       if (error) { status.textContent = error; return }
       this.close()
-    }, 'Insert formula')
+    }, draft ? 'Save formula' : 'Insert formula')
     submit.disabled = true
     let timer = 0
     const update = () => {
@@ -317,6 +321,7 @@ export class ModalManager {
     }
     input.addEventListener('input', update)
     display.addEventListener('change', update)
+    if (draft) update()
   }
 
   private buildTableForm(body: HTMLElement): void {

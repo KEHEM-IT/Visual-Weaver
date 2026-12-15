@@ -560,3 +560,6 @@
 .visual-weaver-math-operands input { width:78px; min-height:28px; padding:3px 5px; border:1px solid var(--visual-weaver-border); border-radius:5px; background:var(--visual-weaver-toolbar-bg); color:inherit; font:inherit; }
 .visual-weaver-math-status { font:400 12px/1.4 system-ui,sans-serif; overflow-wrap:anywhere; }
 .visual-weaver-math-status:empty { display:none; }
+
+.visual-weaver-editable .visual-weaver-formula { cursor:pointer; }
+.visual-weaver-formula > math { font-size:inherit; font-weight:inherit; }
