@@ -96,7 +96,7 @@ Use the **Σ** row to insert or edit formula templates, or open the LaTeX dialog
 
 **Image uploads:** Set `imageUploadUrl: '/api/images'` to POST a multipart file to your backend. The default field name is `file`; set `imageUploadField` if yours differs. Return `{ "url": "https://example.com/image.png" }`, or supply `onImageUpload(file)` to handle the request yourself. Keep provider keys on the server. See the [upload and ImgBB guide](https://kehem-it.github.io/Visual-Weaver/docs/forms-media/#imgbb).
 
-## Use without a bundler
+## Use without a bundler (CDN Link)
 
 Load matching CSS and JavaScript from the same release. The browser script exposes `VisualWeaver` globally:
 
